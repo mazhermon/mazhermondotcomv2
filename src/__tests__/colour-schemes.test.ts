@@ -9,8 +9,8 @@ describe('COLOUR_SCHEMES', () => {
     expect(COLOUR_SCHEMES).toHaveLength(7)
   })
 
-  it('first scheme is "Original"', () => {
-    expect(COLOUR_SCHEMES[0].name).toBe('Original')
+  it('first scheme is "Coastal"', () => {
+    expect(COLOUR_SCHEMES[0].name).toBe('Coastal')
   })
 
   it('every scheme has all required fields', () => {
