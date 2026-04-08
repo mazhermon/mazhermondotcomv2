@@ -1,0 +1,124 @@
+'use client'
+
+import { useRef, useCallback } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { COLOUR_SCHEMES, getNextSchemeIndex } from './colour-schemes'
+import type { ColourScheme } from '@/lib/types'
+
+gsap.registerPlugin(useGSAP)
+
+const FLIP_GROUP_ORDER = [
+  'hair',
+  'head_base',
+  'rest_brows',
+  'smile_brows',
+  'rest_face',
+  'smile_face',
+  'smile_eyes_bg',
+  'smile_eye-pupils',
+  'smile_eyes',
+  'glasses',
+]
+
+interface UseFaceAnimationOptions {
+  containerRef: React.RefObject<HTMLDivElement | null>
+  onStaggerStep?: (index: number) => void
+  reducedMotion: boolean
+}
+
+export function useFaceAnimation({
+  containerRef,
+  onStaggerStep,
+  reducedMotion,
+}: UseFaceAnimationOptions) {
+  const isAnimatingRef = useRef(false)
+  const isFlippedRef = useRef(false)
+  const schemeIndexRef = useRef(0)
+
+  const { contextSafe } = useGSAP({ scope: containerRef })
+
+  const applyColourScheme = useCallback(
+    (scheme: ColourScheme) => {
+      const el = containerRef.current
+      if (!el) return
+
+      el.style.setProperty('--face-skin', scheme.skin)
+      el.style.setProperty('--face-shadow-1', scheme.shadow[0])
+      el.style.setProperty('--face-shadow-2', scheme.shadow[1])
+      el.style.setProperty('--face-shadow-3', scheme.shadow[2])
+      el.style.setProperty('--face-dark-1', scheme.dark[0])
+      el.style.setProperty('--face-dark-2', scheme.dark[1])
+      el.style.setProperty('--face-highlight-1', scheme.highlight[0])
+      el.style.setProperty('--face-highlight-2', scheme.highlight[1])
+      el.style.setProperty('--face-feature', scheme.feature)
+
+      document.documentElement.style.setProperty('--bg', scheme.background)
+    },
+    [containerRef],
+  )
+
+  const triggerFlip = contextSafe(() => {
+    if (isAnimatingRef.current) return
+    isAnimatingRef.current = true
+
+    const container = containerRef.current
+    if (!container) return
+
+    const nextIndex = getNextSchemeIndex(schemeIndexRef.current)
+    const nextScheme = COLOUR_SCHEMES[nextIndex]
+    const targetScaleX = isFlippedRef.current ? 1 : -1
+
+    if (reducedMotion) {
+      FLIP_GROUP_ORDER.forEach((groupClass) => {
+        const group = container.querySelector(`.${CSS.escape(groupClass)}`)
+        if (group) {
+          gsap.set(group, { scaleX: targetScaleX })
+        }
+      })
+      applyColourScheme(nextScheme)
+      isFlippedRef.current = !isFlippedRef.current
+      schemeIndexRef.current = nextIndex
+      isAnimatingRef.current = false
+      return
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isFlippedRef.current = !isFlippedRef.current
+        schemeIndexRef.current = nextIndex
+        isAnimatingRef.current = false
+      },
+    })
+
+    FLIP_GROUP_ORDER.forEach((groupClass, i) => {
+      const group = container.querySelector(`.${CSS.escape(groupClass)}`)
+      if (!group) return
+
+      tl.to(
+        group,
+        {
+          scaleX: targetScaleX,
+          duration: 0.2,
+          ease: 'power2.inOut',
+          onStart: () => {
+            onStaggerStep?.(i)
+          },
+        },
+        i * 0.1,
+      )
+    })
+
+    tl.call(
+      () => applyColourScheme(nextScheme),
+      [],
+      (FLIP_GROUP_ORDER.length * 0.1) / 2,
+    )
+  })
+
+  return {
+    triggerFlip,
+    getSchemeIndex: () => schemeIndexRef.current,
+    getIsFlipped: () => isFlippedRef.current,
+  }
+}
