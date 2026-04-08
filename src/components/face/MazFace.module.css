@@ -1,0 +1,74 @@
+.faceContainer {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.faceContainer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* SVG colour classes — use CSS custom properties for dynamic theming */
+.faceContainer :global(.cls-1) { fill: var(--face-highlight-2); }
+.faceContainer :global(.cls-2) { fill: var(--face-skin); }
+.faceContainer :global(.cls-3) { fill: var(--face-shadow-1); }
+.faceContainer :global(.cls-4) { fill: var(--face-shadow-2); }
+.faceContainer :global(.cls-5) { fill: var(--face-white); fill-opacity: 0.09; }
+.faceContainer :global(.cls-6) { fill: var(--face-highlight-1); }
+.faceContainer :global(.cls-7) { fill: var(--face-dark-2); }
+.faceContainer :global(.cls-8) { fill: var(--face-shadow-3); }
+.faceContainer :global(.cls-9) { fill: var(--face-dark-1); }
+.faceContainer :global(.cls-10) { fill-opacity: 0.4; }
+.faceContainer :global(.cls-11) { opacity: 0.26; }
+.faceContainer :global(.cls-12) { fill-opacity: 0.19; }
+.faceContainer :global(.cls-13) { fill: var(--face-white); }
+.faceContainer :global(.cls-14) { opacity: 0.08; }
+.faceContainer :global(.cls-15) { fill: var(--face-feature); }
+
+/* Mood visibility — controlled by data-mood attribute on container */
+.faceContainer [class^='smile_'] {
+  opacity: 0;
+  transform: translate(-3px, -1px);
+  transition: opacity 0.3s ease;
+}
+
+.faceContainer [class^='rest_'] {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.faceContainer[data-mood='happy'] [class^='smile_'] {
+  opacity: 1;
+}
+
+.faceContainer[data-mood='happy'] [class^='rest_'] {
+  opacity: 0;
+}
+
+/* Pupil positioning */
+.faceContainer :global(.smile_eye-pupils) {
+  opacity: 1;
+  transition: transform 0.15s ease-out;
+}
+
+/* SVG groups need transform-origin at viewBox centre for flip animation */
+.faceContainer svg g {
+  transform-origin: 222.625px 217.095px;
+}
+
+/* Accessibility: focus indicators for interactive regions */
+.faceContainer [data-region]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faceContainer [class^='smile_'],
+  .faceContainer [class^='rest_'],
+  .faceContainer :global(.smile_eye-pupils) {
+    transition: none;
+  }
+}
