@@ -1,0 +1,20 @@
+.about {
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+}
+
+.title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: 1.5rem;
+  color: var(--primary-dark);
+}
+
+.text {
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.text p + p {
+  margin-top: 1rem;
+}

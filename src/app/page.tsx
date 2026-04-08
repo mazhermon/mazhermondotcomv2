@@ -1,6 +1,7 @@
 import MazFace from '@/components/face/MazFace'
 import Nav from '@/components/layout/Nav'
 import ScrollHint from '@/components/layout/ScrollHint'
+import AboutSection from '@/components/about/AboutSection'
 import styles from './page.module.css'
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
         </div>
         <ScrollHint />
       </section>
+      <AboutSection />
     </>
   )
 }
