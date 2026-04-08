@@ -94,8 +94,6 @@ export const SOUND_THEMES: SoundTheme[] = [
   },
 ]
 
-export const DEFAULT_SOUND_THEME: SoundTheme = SOUND_THEMES[0]
-
 export function getSoundTheme(schemeIndex: number): SoundTheme {
   return SOUND_THEMES[schemeIndex % SOUND_THEMES.length]
 }
