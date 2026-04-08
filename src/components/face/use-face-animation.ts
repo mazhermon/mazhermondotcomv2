@@ -23,12 +23,14 @@ const FLIP_GROUP_ORDER = [
 
 interface UseFaceAnimationOptions {
   containerRef: React.RefObject<HTMLDivElement | null>
+  heroRef?: React.RefObject<HTMLElement | null>
   onStaggerStep?: (index: number) => void
   reducedMotion: boolean
 }
 
 export function useFaceAnimation({
   containerRef,
+  heroRef,
   onStaggerStep,
   reducedMotion,
 }: UseFaceAnimationOptions) {
@@ -53,9 +55,12 @@ export function useFaceAnimation({
       el.style.setProperty('--face-highlight-2', scheme.highlight[1])
       el.style.setProperty('--face-feature', scheme.feature)
 
-      document.documentElement.style.setProperty('--bg', scheme.background)
+      const hero = heroRef?.current
+      if (hero) {
+        hero.style.setProperty('--hero-bg', scheme.background)
+      }
     },
-    [containerRef],
+    [containerRef, heroRef],
   )
 
   // contextSafe wraps an event handler, not render-time code — refs are only read on invocation

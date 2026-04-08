@@ -11,7 +11,11 @@ import { useMouseTracking } from './use-mouse-tracking'
 import { getSoundTheme } from './sound-themes'
 import { COLOUR_SCHEMES } from './colour-schemes'
 
-export default function MazFace() {
+interface MazFaceProps {
+  heroRef?: React.RefObject<HTMLElement | null>
+}
+
+export default function MazFace({ heroRef }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -36,6 +40,7 @@ export default function MazFace() {
 
   const { triggerFlip, getSchemeIndex } = useFaceAnimation({
     containerRef,
+    heroRef,
     onStaggerStep: (i) => playNote(i),
     reducedMotion,
   })
