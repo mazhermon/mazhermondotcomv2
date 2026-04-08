@@ -71,11 +71,14 @@ export function useFaceAnimation({
     const nextScheme = COLOUR_SCHEMES[nextIndex]
     const targetScaleX = isFlippedRef.current ? 1 : -1
 
+    // SVG viewBox centre — all groups must flip around this shared origin
+    const svgOrigin = '222.625 217.095'
+
     if (reducedMotion) {
       FLIP_GROUP_ORDER.forEach((groupClass) => {
         const group = container.querySelector(`.${CSS.escape(groupClass)}`)
         if (group) {
-          gsap.set(group, { scaleX: targetScaleX })
+          gsap.set(group, { scaleX: targetScaleX, svgOrigin })
         }
       })
       applyColourScheme(nextScheme)
@@ -101,6 +104,7 @@ export function useFaceAnimation({
         group,
         {
           scaleX: targetScaleX,
+          svgOrigin,
           duration: 0.2,
           ease: 'power2.inOut',
           onStart: () => {
