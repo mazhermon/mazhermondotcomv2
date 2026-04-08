@@ -1,0 +1,41 @@
+import { describe, it, expect } from 'vitest'
+import {
+  COLOUR_SCHEMES,
+  getNextSchemeIndex,
+} from '@/components/face/colour-schemes'
+
+describe('COLOUR_SCHEMES', () => {
+  it('contains exactly 7 schemes', () => {
+    expect(COLOUR_SCHEMES).toHaveLength(7)
+  })
+
+  it('first scheme is "Original"', () => {
+    expect(COLOUR_SCHEMES[0].name).toBe('Original')
+  })
+
+  it('every scheme has all required fields', () => {
+    for (const scheme of COLOUR_SCHEMES) {
+      expect(scheme.name).toBeTruthy()
+      expect(scheme.skin).toMatch(/^#/)
+      expect(scheme.shadow).toHaveLength(3)
+      expect(scheme.dark).toHaveLength(2)
+      expect(scheme.highlight).toHaveLength(2)
+      expect(scheme.feature).toMatch(/^#/)
+      expect(scheme.background).toMatch(/^#/)
+    }
+  })
+})
+
+describe('getNextSchemeIndex', () => {
+  it('advances from 0 to 1', () => {
+    expect(getNextSchemeIndex(0)).toBe(1)
+  })
+
+  it('wraps from 6 back to 0', () => {
+    expect(getNextSchemeIndex(6)).toBe(0)
+  })
+
+  it('advances from 3 to 4', () => {
+    expect(getNextSchemeIndex(3)).toBe(4)
+  })
+})
