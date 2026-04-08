@@ -8,7 +8,7 @@ import { getNextMood } from './moods'
 import { useFaceAudio } from './use-face-audio'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
-import { DEFAULT_SOUND_THEME } from './sound-themes'
+import { getSoundTheme } from './sound-themes'
 import { COLOUR_SCHEMES } from './colour-schemes'
 
 export default function MazFace() {
@@ -17,6 +17,7 @@ export default function MazFace() {
 
   const [mood, setMood] = useState<Mood>('happy')
   const [hasInteracted, setHasInteracted] = useState(false)
+  const [schemeIndex, setSchemeIndex] = useState(0)
 
   // Reduced motion detection via useSyncExternalStore
   const reducedMotion = useSyncExternalStore(
@@ -30,7 +31,8 @@ export default function MazFace() {
   )
 
   // Hooks
-  const { playNote } = useFaceAudio(DEFAULT_SOUND_THEME)
+  const soundTheme = getSoundTheme(schemeIndex)
+  const { playNote } = useFaceAudio(soundTheme, mood)
 
   const { triggerFlip, getSchemeIndex } = useFaceAnimation({
     containerRef,
@@ -64,6 +66,7 @@ export default function MazFace() {
         triggerFlip()
         const nextIndex =
           (getSchemeIndex() + 1) % COLOUR_SCHEMES.length
+        setSchemeIndex(nextIndex)
         announce(
           `Colour scheme changed to ${COLOUR_SCHEMES[nextIndex].name}`,
         )
