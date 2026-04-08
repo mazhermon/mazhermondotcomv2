@@ -58,6 +58,8 @@ export function useFaceAnimation({
     [containerRef],
   )
 
+  // contextSafe wraps an event handler, not render-time code — refs are only read on invocation
+  // eslint-disable-next-line react-hooks/refs
   const triggerFlip = contextSafe(() => {
     if (isAnimatingRef.current) return
     isAnimatingRef.current = true

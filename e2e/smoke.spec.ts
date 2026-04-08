@@ -7,7 +7,7 @@ test('home page loads with correct title', async ({ page }) => {
 
 test('SVG face is visible in hero', async ({ page }) => {
   await page.goto('/')
-  const svg = page.locator('svg')
+  const svg = page.locator('[data-mood] svg')
   await expect(svg).toBeVisible()
 })
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useCallback, useEffect } from 'react'
+import { useRef, useState, useCallback, useSyncExternalStore } from 'react'
 import styles from './MazFace.module.css'
 import type { Mood, FaceRegion } from '@/lib/types'
 import { getRegionFromTarget } from './face-regions'
@@ -17,16 +17,17 @@ export default function MazFace() {
 
   const [mood, setMood] = useState<Mood>('happy')
   const [hasInteracted, setHasInteracted] = useState(false)
-  const [reducedMotion, setReducedMotion] = useState(false)
 
-  // Reduced motion detection
-  useEffect(() => {
-    const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mql.matches)
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
-    mql.addEventListener('change', handler)
-    return () => mql.removeEventListener('change', handler)
-  }, [])
+  // Reduced motion detection via useSyncExternalStore
+  const reducedMotion = useSyncExternalStore(
+    (callback) => {
+      const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
+      mql.addEventListener('change', callback)
+      return () => mql.removeEventListener('change', callback)
+    },
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  )
 
   // Hooks
   const { playNote } = useFaceAudio(DEFAULT_SOUND_THEME)
