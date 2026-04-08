@@ -22,7 +22,8 @@ export interface ColourScheme {
 
 export interface SoundTheme {
   name: string
-  notes: number[]
+  majorNotes: number[]
+  minorNotes: number[]
   waveform: OscillatorType
   attack: number
   decay: number

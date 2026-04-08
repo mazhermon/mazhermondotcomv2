@@ -29,6 +29,23 @@ describe('SOUND_THEMES', () => {
       expect(theme.gain).toBeLessThanOrEqual(1)
     }
   })
+
+  it('every theme has majorNotes and minorNotes arrays', () => {
+    for (const theme of SOUND_THEMES) {
+      expect(theme.majorNotes.length).toBeGreaterThanOrEqual(1)
+      expect(theme.minorNotes.length).toBeGreaterThanOrEqual(1)
+      for (const note of theme.majorNotes) {
+        expect(note).toBeGreaterThan(0)
+      }
+      for (const note of theme.minorNotes) {
+        expect(note).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('has exactly 7 themes matching the 7 colour schemes', () => {
+    expect(SOUND_THEMES).toHaveLength(7)
+  })
 })
 
 describe('DEFAULT_SOUND_THEME', () => {
