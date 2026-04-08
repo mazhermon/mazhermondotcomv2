@@ -1,22 +1,109 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState, useCallback, useEffect } from 'react'
 import styles from './MazFace.module.css'
-import type { Mood } from '@/lib/types'
+import type { Mood, FaceRegion } from '@/lib/types'
+import { getRegionFromTarget } from './face-regions'
+import { getNextMood } from './moods'
+import { useFaceAudio } from './use-face-audio'
+import { useFaceAnimation } from './use-face-animation'
+import { useMouseTracking } from './use-mouse-tracking'
+import { DEFAULT_SOUND_THEME } from './sound-themes'
+import { COLOUR_SCHEMES } from './colour-schemes'
 
-interface MazFaceProps {
-  mood?: Mood
-}
-
-export default function MazFace({ mood = 'happy' }: MazFaceProps) {
+export default function MazFace() {
+  const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+
+  const [mood, setMood] = useState<Mood>('happy')
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+
+  // Reduced motion detection
+  useEffect(() => {
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReducedMotion(mql.matches)
+    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
+    mql.addEventListener('change', handler)
+    return () => mql.removeEventListener('change', handler)
+  }, [])
+
+  // Hooks
+  const { playNote } = useFaceAudio(DEFAULT_SOUND_THEME)
+
+  const { triggerFlip, getSchemeIndex } = useFaceAnimation({
+    containerRef,
+    onStaggerStep: (i) => playNote(i),
+    reducedMotion,
+  })
+
+  const { leftPupilRef, rightPupilRef } = useMouseTracking({
+    svgRef,
+    leftEyeCentre: { x: 172.25, y: 169.19 },
+    rightEyeCentre: { x: 248.25, y: 168.19 },
+    maxRadius: 4,
+    enabled: !reducedMotion,
+  })
+
+  // Announce accessibility changes
+  const announce = useCallback((message: string) => {
+    const el = document.getElementById('face-announcer')
+    if (el) el.textContent = message
+  }, [])
+
+  // Shared interaction logic
+  const handleInteraction = useCallback(
+    (target: Element) => {
+      const region: FaceRegion | null = getRegionFromTarget(target)
+      if (!region) return
+
+      if (!hasInteracted) setHasInteracted(true)
+
+      if (region === 'cheek') {
+        triggerFlip()
+        const nextIndex =
+          (getSchemeIndex() + 1) % COLOUR_SCHEMES.length
+        announce(
+          `Colour scheme changed to ${COLOUR_SCHEMES[nextIndex].name}`,
+        )
+      } else if (region === 'eye' || region === 'mouth') {
+        const nextMood = getNextMood(mood)
+        setMood(nextMood)
+        playNote(0)
+        announce(`Expression changed to ${nextMood}`)
+      }
+    },
+    [hasInteracted, mood, triggerFlip, getSchemeIndex, playNote, announce],
+  )
+
+  // Click handler
+  const handleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      handleInteraction(e.target as Element)
+    },
+    [handleInteraction],
+  )
+
+  // Keyboard handler
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        handleInteraction(e.target as Element)
+      }
+    },
+    [handleInteraction],
+  )
 
   return (
     <div
+      ref={containerRef}
       className={styles.faceContainer}
       data-mood={mood}
       aria-label="Interactive face illustration of Maz Hermon"
       role="img"
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
     >
       <svg
         ref={svgRef}
@@ -89,8 +176,8 @@ export default function MazFace({ mood = 'happy' }: MazFaceProps) {
             <path className="cls-13" d="M175.35,166.45c-8,.65-17.5,6.91-17.44,7.69s6.8,5.18,14.27,6.14a19.33,19.33,0,0,0,4.3.12,17.7,17.7,0,0,0,4.4-1,23.12,23.12,0,0,0,10-7.18C188.37,166.18,175.35,166.45,175.35,166.45Z" transform="translate(0 -5.27)" />
           </g>
           <g className="smile_eye-pupils" data-region="eye">
-            <circle cx="172.25" cy="169.19" r="7" />
-            <circle cx="248.25" cy="168.19" r="7" />
+            <circle cx="172.25" cy="169.19" r="7" ref={(el) => { leftPupilRef.current = el }} />
+            <circle cx="248.25" cy="168.19" r="7" ref={(el) => { rightPupilRef.current = el }} />
           </g>
           <g className="smile_eyes" data-region="eye">
             <path className="cls-9" d="M192.79,171.16s-17-11.64-34.95,2.07c0,0-7.85,2.17-4.17-1.95,0,0,9.28-9.18,22.37-8.71,0,0,12-1,17.56,6.23l1.18,2.2A1.69,1.69,0,0,1,192.79,171.16Z" transform="translate(0 -5.27)" />
@@ -111,6 +198,9 @@ export default function MazFace({ mood = 'happy' }: MazFaceProps) {
           </g>
       </svg>
       <div className="visually-hidden" aria-live="polite" id="face-announcer" />
+      {!hasInteracted && (
+        <p className={styles.interactionHint}>Click my face to play</p>
+      )}
     </div>
   )
 }

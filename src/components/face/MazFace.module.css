@@ -72,3 +72,12 @@
     transition: none;
   }
 }
+
+.interactionHint {
+  text-align: center;
+  color: var(--face-shadow-1);
+  font-size: 0.85rem;
+  font-style: italic;
+  opacity: 0.7;
+  margin-bottom: 0.5rem;
+}
