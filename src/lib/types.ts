@@ -13,6 +13,7 @@ export const MOODS: Mood[] = [
 export interface ColourScheme {
   name: string
   skin: string
+  shirt: string
   shadow: [string, string, string]
   dark: [string, string]
   highlight: [string, string]

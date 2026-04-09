@@ -17,11 +17,25 @@ describe('COLOUR_SCHEMES', () => {
     for (const scheme of COLOUR_SCHEMES) {
       expect(scheme.name).toBeTruthy()
       expect(scheme.skin).toMatch(/^#/)
+      expect(scheme.shirt).toMatch(/^#/)
       expect(scheme.shadow).toHaveLength(3)
       expect(scheme.dark).toHaveLength(2)
       expect(scheme.highlight).toHaveLength(2)
       expect(scheme.feature).toMatch(/^#/)
       expect(scheme.background).toMatch(/^#/)
+    }
+  })
+
+  it('every scheme shirt contrasts with its background', () => {
+    function luma(hex: string) {
+      const r = parseInt(hex.slice(1, 3), 16)
+      const g = parseInt(hex.slice(3, 5), 16)
+      const b = parseInt(hex.slice(5, 7), 16)
+      return 0.299 * r + 0.587 * g + 0.114 * b
+    }
+    for (const scheme of COLOUR_SCHEMES) {
+      const diff = Math.abs(luma(scheme.shirt) - luma(scheme.background))
+      expect(diff).toBeGreaterThan(60)
     }
   })
 })

@@ -31,8 +31,8 @@ describe('SOUND_THEMES', () => {
     }
   })
 
-  it('first theme is Xylophone Pentatonic', () => {
-    expect(SOUND_THEMES[0].name).toBe('Xylophone Pentatonic')
+  it('first theme is Coastal Xylophone', () => {
+    expect(SOUND_THEMES[0].name).toBe('Coastal Xylophone')
   })
 
   it('each theme has a unique name', () => {
@@ -43,12 +43,12 @@ describe('SOUND_THEMES', () => {
 
 describe('getSoundTheme', () => {
   it('returns theme at the given index', () => {
-    expect(getSoundTheme(0).name).toBe('Xylophone Pentatonic')
-    expect(getSoundTheme(3).name).toBe('Synth Pulse')
+    expect(getSoundTheme(0).name).toBe('Coastal Xylophone')
+    expect(getSoundTheme(3).name).toBe('Harbour Bells')
   })
 
   it('wraps around when index exceeds theme count', () => {
-    expect(getSoundTheme(7).name).toBe('Xylophone Pentatonic')
-    expect(getSoundTheme(10).name).toBe('Synth Pulse')
+    expect(getSoundTheme(7).name).toBe('Coastal Xylophone')
+    expect(getSoundTheme(10).name).toBe('Harbour Bells')
   })
 })

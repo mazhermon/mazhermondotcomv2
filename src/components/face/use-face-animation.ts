@@ -46,6 +46,7 @@ export function useFaceAnimation({
       if (!el) return
 
       el.style.setProperty('--face-skin', scheme.skin)
+      el.style.setProperty('--face-shirt', scheme.shirt)
       el.style.setProperty('--face-shadow-1', scheme.shadow[0])
       el.style.setProperty('--face-shadow-2', scheme.shadow[1])
       el.style.setProperty('--face-shadow-3', scheme.shadow[2])

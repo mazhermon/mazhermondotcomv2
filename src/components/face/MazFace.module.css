@@ -13,7 +13,7 @@
 
 /* SVG colour classes — use CSS custom properties for dynamic theming */
 .faceContainer :global(.cls-1) { fill: var(--face-highlight-2); }
-.faceContainer :global(.cls-2) { fill: var(--face-skin); }
+.faceContainer :global(.cls-2) { fill: var(--face-shirt); }
 .faceContainer :global(.cls-3) { fill: var(--face-shadow-1); }
 .faceContainer :global(.cls-4) { fill: var(--face-shadow-2); }
 .faceContainer :global(.cls-5) { fill: var(--face-white); fill-opacity: 0.09; }

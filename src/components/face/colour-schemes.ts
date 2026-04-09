@@ -8,12 +8,14 @@ import type { ColourScheme } from '@/lib/types'
 // shadow[2] → cls-8  — facial contour details  (mid shadow)
 // dark[0]   → cls-9  — eyebrows / glasses
 // dark[1]   → cls-7  — pupils / deepest darks  (darkest overall)
+// shirt     → cls-2  — t-shirt / body shape    (must contrast with background)
 
 export const COLOUR_SCHEMES: ColourScheme[] = [
   {
     // Source: navy / teal / coral palette
     name: 'Coastal',
     skin: '#F0FBFA',           // ~248  near-white teal
+    shirt: '#2B3A5E',          // deep navy — high contrast against light bg
     shadow: [
       '#3D8882',               // ~113  deepest shadow
       '#62C4A8',               // ~164  main face fill   ← lightest shadow
@@ -28,6 +30,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: forest / olive / yellow / red-orange palette
     name: 'Meadow',
     skin: '#F5FAE8',           // ~246  near-white yellow-green
+    shirt: '#2E6B58',          // forest green — earthy contrast
     shadow: [
       '#527840',               // ~102  deepest shadow
       '#B2C762',               // ~181  main face fill   ← lightest shadow
@@ -42,6 +45,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: charcoal / slate teal / steel / amber / burnt orange palette
     name: 'Industrial',
     skin: '#FBF2E4',           // ~243  near-white warm cream
+    shirt: '#393939',          // charcoal — strong contrast on warm bg
     shadow: [
       '#2E6272',               // ~84   deepest shadow
       '#8A9FA2',               // ~153  main face fill   ← lightest shadow
@@ -56,6 +60,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: purple-grey / slate teal / sky blue / aqua / cream palette
     name: 'Harbour',
     skin: '#FBF2E0',           // ~243  near-white cream
+    shirt: '#3D7870',          // slate teal — contrasts with warm cream bg
     shadow: [
       '#3D7870',               // ~101  deepest shadow
       '#70B3A5',               // ~157  main face fill   ← lightest shadow
@@ -70,6 +75,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: coral red / dark teal / aqua / light cyan / grey palette
     name: 'Retro Pop',
     skin: '#EDFAFA',           // ~246  near-white cyan
+    shirt: '#E84850',          // coral red — pops against cyan bg
     shadow: [
       '#2E6E6E',               // ~91   deepest shadow
       '#50C8C0',               // ~163  main face fill   ← lightest shadow
@@ -84,6 +90,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: dark charcoal-navy / navy / teal blue / salmon / terracotta palette
     name: 'Dusk',
     skin: '#F0F7FA',           // ~245  near-white cool
+    shirt: '#E87A50',          // warm salmon — warm/cool contrast against cool bg
     shadow: [
       '#2A7E9C',               // ~104  deepest shadow
       '#50A0BC',               // ~139  main face fill   ← lightest shadow
@@ -98,6 +105,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: seafoam / rosy brown / salmon pink / bright red / near black palette
     name: 'Terra',
     skin: '#FBF0EE',           // ~243  near-white warm
+    shirt: '#68B0A0',          // seafoam — cool contrast against warm bg
     shadow: [
       '#8A5A50',               // ~103  deepest shadow  (derived darker earthy)
       '#D49A88',               // ~169  main face fill  ← lightest shadow (derived lighter)
