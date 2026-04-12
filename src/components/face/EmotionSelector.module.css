@@ -13,6 +13,34 @@
   text-align: center;
 }
 
+/* ── Mood buttons ─────────────────────────────── */
+
+.moodRow {
+  display: flex;
+  gap: 8px;
+}
+
+.moodButton {
+  width: 72px;
+  height: 72px;
+  border: none;
+  border-radius: 8px;
+  background: #1e1e2a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 0 #000, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: box-shadow 0.1s ease, transform 0.1s ease;
+}
+
+.moodButton[aria-pressed='true'] {
+  box-shadow: 0 1px 0 #000, inset 0 3px 8px rgba(0, 0, 0, 0.6);
+  transform: translateY(4px);
+}
+
+/* ── Scheme buttons ───────────────────────────── */
+
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -20,43 +48,19 @@
 }
 
 .button {
-  width: 48px;
-  height: 48px;
+  width: 72px;
+  height: 72px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 600;
   color: #fff;
-  transition: opacity 0.15s ease, box-shadow 0.15s ease;
-}
-
-.button:hover {
-  opacity: 0.85;
+  box-shadow: 0 5px 0 #000, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: box-shadow 0.1s ease, transform 0.1s ease;
 }
 
 .button[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px currentColor;
-  outline: none;
-}
-
-.moodRow {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-}
-
-.moodButton {
-  flex: 1;
-  padding: 6px 4px;
-  font-size: 0.7rem;
-  text-transform: capitalize;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.moodButton[aria-pressed='true'] {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  box-shadow: 0 1px 0 #000, inset 0 3px 8px rgba(0, 0, 0, 0.6);
+  transform: translateY(4px);
 }
