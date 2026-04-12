@@ -43,9 +43,13 @@ export function useMouseTracking({
   const leftPupilRef = useRef<SVGElement | null>(null)
   const rightPupilRef = useRef<SVGElement | null>(null)
   const rafRef = useRef<number | null>(null)
+  const isLockedRef = useRef(false)
+  const lockTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const updatePupils = useCallback(
     (clientX: number, clientY: number) => {
+      if (isLockedRef.current) return
+
       const svg = svgRef.current
       if (!svg || !enabled) return
 
@@ -88,6 +92,20 @@ export function useMouseTracking({
     [svgRef, leftEyeCentre, rightEyeCentre, maxRadius, enabled],
   )
 
+  const lockPupils = useCallback((x: number, y: number, durationMs: number) => {
+    const leftPupil = leftPupilRef.current
+    const rightPupil = rightPupilRef.current
+
+    if (leftPupil) leftPupil.setAttribute('transform', `translate(${x}, ${y})`)
+    if (rightPupil) rightPupil.setAttribute('transform', `translate(${x}, ${y})`)
+
+    isLockedRef.current = true
+    if (lockTimeoutRef.current) clearTimeout(lockTimeoutRef.current)
+    lockTimeoutRef.current = setTimeout(() => {
+      isLockedRef.current = false
+    }, durationMs)
+  }, [])
+
   useEffect(() => {
     if (!enabled) return
 
@@ -114,8 +132,9 @@ export function useMouseTracking({
       document.removeEventListener('mousemove', handleMove)
       document.removeEventListener('touchmove', handleTouch)
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      if (lockTimeoutRef.current) clearTimeout(lockTimeoutRef.current)
     }
   }, [enabled, updatePupils])
 
-  return { leftPupilRef, rightPupilRef }
+  return { leftPupilRef, rightPupilRef, lockPupils }
 }
