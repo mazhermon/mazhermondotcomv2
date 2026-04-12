@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useCallback, useEffect, useSyncExternalStore } from 'react'
+import gsap from 'gsap'
 import styles from './MazFace.module.css'
 import type { Mood, FaceRegion } from '@/lib/types'
 import { getRegionFromTarget } from './face-regions'
@@ -35,6 +36,7 @@ const FLIP_GROUP_ORDER = [
 export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSchemeChange, playNote }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
+  const hoveredGroupRef = useRef<Element | null>(null)
 
   const [hasInteracted, setHasInteracted] = useState(false)
 
@@ -86,13 +88,34 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
   const handleMouseEnter = useCallback(
     (e: React.MouseEvent<SVGSVGElement>) => {
       const target = e.target as Element
-      const groupEl = FLIP_GROUP_ORDER
+      const match = FLIP_GROUP_ORDER
         .map((cls, i) => ({ cls, i }))
         .find(({ cls }) => target.closest(`.${CSS.escape(cls)}`))
-      if (groupEl) playNote(groupEl.i)
+      if (!match) return
+
+      playNote(match.i)
+
+      const groupEl = target.closest(`.${CSS.escape(match.cls)}`)!
+      if (reducedMotion) {
+        ;(groupEl as SVGElement).style.opacity = '0.7'
+      } else {
+        gsap.to(groupEl, { opacity: 0.7, duration: 0.1 })
+      }
+      hoveredGroupRef.current = groupEl
     },
-    [playNote],
+    [playNote, reducedMotion],
   )
+
+  const handleMouseLeave = useCallback(() => {
+    const el = hoveredGroupRef.current
+    if (!el) return
+    if (reducedMotion) {
+      ;(el as SVGElement).style.opacity = '1'
+    } else {
+      gsap.to(el, { opacity: 1, duration: 0.15 })
+    }
+    hoveredGroupRef.current = null
+  }, [reducedMotion])
 
   // Shared interaction logic
   const handleInteraction = useCallback(
@@ -152,6 +175,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 445.25 434.19"
         onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         <defs>
           <clipPath id="leftEyeClip">
