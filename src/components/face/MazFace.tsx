@@ -5,10 +5,8 @@ import styles from './MazFace.module.css'
 import type { Mood, FaceRegion } from '@/lib/types'
 import { getRegionFromTarget } from './face-regions'
 import { getNextMood } from './moods'
-import { useFaceAudio } from './use-face-audio'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
-import { getSoundTheme } from './sound-themes'
 import { COLOUR_SCHEMES } from './colour-schemes'
 
 interface MazFaceProps {
@@ -17,9 +15,10 @@ interface MazFaceProps {
   schemeIndex: number
   onMoodChange: (nextMood: Mood) => void
   onSchemeChange: (nextIndex: number) => void
+  playNote: (index: number) => void
 }
 
-export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSchemeChange }: MazFaceProps) {
+export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSchemeChange, playNote }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -37,9 +36,6 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
   )
 
   // Hooks
-  const soundTheme = getSoundTheme(schemeIndex)
-  const { playNote } = useFaceAudio(soundTheme, mood)
-
   const { triggerFlip, getSchemeIndex } = useFaceAnimation({
     containerRef,
     heroRef,
@@ -70,6 +66,30 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
     const el = document.getElementById('face-announcer')
     if (el) el.textContent = message
   }, [])
+
+  const FLIP_GROUP_ORDER = [
+    'hair',
+    'head_base',
+    'rest_brows',
+    'smile_brows',
+    'rest_face',
+    'smile_face',
+    'smile_eyes_bg',
+    'smile_eye-pupils',
+    'smile_eyes',
+    'glasses',
+  ]
+
+  const handleMouseEnter = useCallback(
+    (e: React.MouseEvent<SVGSVGElement>) => {
+      const target = e.target as Element
+      const groupEl = FLIP_GROUP_ORDER
+        .map((cls, i) => ({ cls, i }))
+        .find(({ cls }) => target.closest(`.${CSS.escape(cls)}`))
+      if (groupEl) playNote(groupEl.i)
+    },
+    [playNote],
+  )
 
   // Shared interaction logic
   const handleInteraction = useCallback(
@@ -128,6 +148,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 445.25 434.19"
+        onMouseEnter={handleMouseEnter}
       >
         <defs>
           <clipPath id="leftEyeClip">
