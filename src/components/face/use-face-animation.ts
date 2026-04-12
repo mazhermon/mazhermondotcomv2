@@ -66,14 +66,14 @@ export function useFaceAnimation({
 
   // contextSafe wraps an event handler, not render-time code — refs are only read on invocation
   // eslint-disable-next-line react-hooks/refs
-  const triggerFlip = contextSafe(() => {
+  const triggerFlip = contextSafe((targetIndex?: number) => {
     if (isAnimatingRef.current) return
     isAnimatingRef.current = true
 
     const container = containerRef.current
     if (!container) return
 
-    const nextIndex = getNextSchemeIndex(schemeIndexRef.current)
+    const nextIndex = targetIndex ?? getNextSchemeIndex(schemeIndexRef.current)
     const nextScheme = COLOUR_SCHEMES[nextIndex]
     const targetScaleX = isFlippedRef.current ? 1 : -1
 

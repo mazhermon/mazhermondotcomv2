@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useCallback, useSyncExternalStore } from 'react'
+import { useRef, useState, useCallback, useEffect, useSyncExternalStore } from 'react'
 import styles from './MazFace.module.css'
 import type { Mood, FaceRegion } from '@/lib/types'
 import { getRegionFromTarget } from './face-regions'
@@ -13,15 +13,17 @@ import { COLOUR_SCHEMES } from './colour-schemes'
 
 interface MazFaceProps {
   heroRef?: React.RefObject<HTMLElement | null>
+  mood: Mood
+  schemeIndex: number
+  onMoodChange: (nextMood: Mood) => void
+  onSchemeChange: (nextIndex: number) => void
 }
 
-export default function MazFace({ heroRef }: MazFaceProps) {
+export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSchemeChange }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
-  const [mood, setMood] = useState<Mood>('happy')
   const [hasInteracted, setHasInteracted] = useState(false)
-  const [schemeIndex, setSchemeIndex] = useState(0)
 
   // Reduced motion detection via useSyncExternalStore
   const reducedMotion = useSyncExternalStore(
@@ -44,6 +46,16 @@ export default function MazFace({ heroRef }: MazFaceProps) {
     onStaggerStep: (i) => playNote(i),
     reducedMotion,
   })
+
+  // Trigger flip animation whenever schemeIndex changes (from any source)
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      return
+    }
+    triggerFlip(schemeIndex)
+  }, [schemeIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { leftPupilRef, rightPupilRef } = useMouseTracking({
     svgRef,
@@ -68,21 +80,19 @@ export default function MazFace({ heroRef }: MazFaceProps) {
       if (!hasInteracted) setHasInteracted(true)
 
       if (region === 'cheek') {
-        triggerFlip()
-        const nextIndex =
-          (getSchemeIndex() + 1) % COLOUR_SCHEMES.length
-        setSchemeIndex(nextIndex)
+        const nextIndex = (getSchemeIndex() + 1) % COLOUR_SCHEMES.length
+        onSchemeChange(nextIndex)
         announce(
           `Colour scheme changed to ${COLOUR_SCHEMES[nextIndex].name}`,
         )
       } else if (region === 'eye' || region === 'mouth') {
         const nextMood = getNextMood(mood)
-        setMood(nextMood)
+        onMoodChange(nextMood)
         playNote(0)
         announce(`Expression changed to ${nextMood}`)
       }
     },
-    [hasInteracted, mood, triggerFlip, getSchemeIndex, playNote, announce],
+    [hasInteracted, mood, getSchemeIndex, onSchemeChange, onMoodChange, playNote, announce],
   )
 
   // Click handler
@@ -119,6 +129,14 @@ export default function MazFace({ heroRef }: MazFaceProps) {
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 445.25 434.19"
       >
+        <defs>
+          <clipPath id="leftEyeClip">
+            <ellipse cx="172.25" cy="170" rx="17" ry="9" />
+          </clipPath>
+          <clipPath id="rightEyeClip">
+            <ellipse cx="248.25" cy="169" rx="17" ry="9" />
+          </clipPath>
+        </defs>
         <g className="head_base" data-region="cheek" tabIndex={0} role="button" aria-label="Change colour scheme and flip face">
             <path className="cls-1" d="M135.5,36.6a1,1,0,0,0,.41.67C135.66,36.59,135.5,36.2,135.5,36.6Z" transform="translate(0 -5.27)" />
             <path className="cls-2" d="M408.79,354.86s-26.2-22.92-33.84-27.29-22.93-10.92-27.29-13.1-15.28-2.18-17.47-4.36-1.09-9.83-5.45-7.65-14.19-4.36-14.19-4.36l-14.19-5.46-7.77-3.28L171.92,285s-25.11,13.1-28.38,17.46-14.19,5.46-17.47,7.65-20.74,15.28-26.19,17.46S80.23,334.12,77,337.39s-13.09,2.19-26.19,14.19-37.12,19.65-38.21,27.29S0,439.45,0,439.45H445.25S418.61,362.5,408.79,354.86Z" transform="translate(0 -5.27)" />
@@ -185,8 +203,8 @@ export default function MazFace({ heroRef }: MazFaceProps) {
             <path className="cls-13" d="M175.35,166.45c-8,.65-17.5,6.91-17.44,7.69s6.8,5.18,14.27,6.14a19.33,19.33,0,0,0,4.3.12,17.7,17.7,0,0,0,4.4-1,23.12,23.12,0,0,0,10-7.18C188.37,166.18,175.35,166.45,175.35,166.45Z" transform="translate(0 -5.27)" />
           </g>
           <g className="smile_eye-pupils" data-region="eye">
-            <circle cx="172.25" cy="169.19" r="7" ref={(el) => { leftPupilRef.current = el }} />
-            <circle cx="248.25" cy="168.19" r="7" ref={(el) => { rightPupilRef.current = el }} />
+            <circle cx="172.25" cy="169.19" r="7" clipPath="url(#leftEyeClip)" ref={(el) => { leftPupilRef.current = el }} />
+            <circle cx="248.25" cy="168.19" r="7" clipPath="url(#rightEyeClip)" ref={(el) => { rightPupilRef.current = el }} />
           </g>
           <g className="smile_eyes" data-region="eye">
             <path className="cls-9" d="M192.79,171.16s-17-11.64-34.95,2.07c0,0-7.85,2.17-4.17-1.95,0,0,9.28-9.18,22.37-8.71,0,0,12-1,17.56,6.23l1.18,2.2A1.69,1.69,0,0,1,192.79,171.16Z" transform="translate(0 -5.27)" />

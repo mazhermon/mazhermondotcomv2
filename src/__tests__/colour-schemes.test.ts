@@ -26,6 +26,14 @@ describe('COLOUR_SCHEMES', () => {
     }
   })
 
+  it('every scheme shirt does not match any shadow colour', () => {
+    for (const scheme of COLOUR_SCHEMES) {
+      for (const shadow of scheme.shadow) {
+        expect(scheme.shirt).not.toBe(shadow)
+      }
+    }
+  })
+
   it('every scheme shirt contrasts with its background', () => {
     function luma(hex: string) {
       const r = parseInt(hex.slice(1, 3), 16)

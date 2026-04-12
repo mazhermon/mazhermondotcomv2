@@ -60,7 +60,7 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     // Source: purple-grey / slate teal / sky blue / aqua / cream palette
     name: 'Harbour',
     skin: '#FBF2E0',           // ~243  near-white cream
-    shirt: '#3D7870',          // slate teal — contrasts with warm cream bg
+    shirt: '#4A4860',          // purple-grey — contrasts with warm cream bg, distinct from teal shadows
     shadow: [
       '#3D7870',               // ~101  deepest shadow
       '#70B3A5',               // ~157  main face fill   ← lightest shadow
