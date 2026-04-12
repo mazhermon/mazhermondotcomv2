@@ -3,12 +3,13 @@
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { MOOD_TRANSFORMS } from './moods'
+import type { RefObject } from 'react'
 import type { Mood } from '@/lib/types'
 
 gsap.registerPlugin(useGSAP)
 
 interface UseMoodAnimationOptions {
-  containerRef: React.RefObject<HTMLDivElement | null>
+  containerRef: RefObject<HTMLDivElement | null>
   mood: Mood
   reducedMotion: boolean
 }
