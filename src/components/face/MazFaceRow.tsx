@@ -30,6 +30,7 @@ export default function MazFaceRow() {
           onSelect={(i) => {
             if (i !== schemeIndex) setSchemeIndex(i)
           }}
+          onMoodChange={setMood}
         />
       </div>
     </section>
