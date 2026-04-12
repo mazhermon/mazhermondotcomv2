@@ -36,11 +36,11 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
   sad: {
     brows: {
       browGroupTranslateY: 0,
-      left: { rotate: 10, translateY: 5 },
-      right: { rotate: -10, translateY: 5 },
+      left: { rotate: -12, translateY: -3 },
+      right: { rotate: 5, translateY: 2 },
     },
     mouth: { scaleY: -0.6, translateY: 12, rotate: 0 },
-    pupils: { translateX: 0, translateY: 3 },
+    pupils: { translateX: 0, translateY: 4 },
   },
   thoughtful: {
     brows: {
@@ -53,9 +53,9 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
   },
   grumpy: {
     brows: {
-      browGroupTranslateY: 15,
-      left: { rotate: 25, translateY: 0 },
-      right: { rotate: -25, translateY: 0 },
+      browGroupTranslateY: 0,
+      left: { rotate: 10, translateY: 5 },
+      right: { rotate: -10, translateY: 5 },
     },
     mouth: { scaleY: -0.4, translateY: 8, rotate: 0 },
     pupils: { translateX: 0, translateY: 2 },
@@ -67,6 +67,6 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
       right: { rotate: 0, translateY: 0 },
     },
     mouth: { scaleY: 0.2, translateY: 2, rotate: -3 },
-    pupils: { translateX: 3, translateY: -3 },
+    pupils: { translateX: 0, translateY: -4 },
   },
 }

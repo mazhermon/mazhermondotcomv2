@@ -45,11 +45,23 @@ describe('MOOD_TRANSFORMS', () => {
     }
   })
 
-  it('grumpy browGroupTranslateY is 15', () => {
-    expect(MOOD_TRANSFORMS.grumpy.brows.browGroupTranslateY).toBe(15)
+  it('grumpy browGroupTranslateY is 0', () => {
+    expect(MOOD_TRANSFORMS.grumpy.brows.browGroupTranslateY).toBe(0)
   })
 
   it('thinking browGroupTranslateY is -10', () => {
     expect(MOOD_TRANSFORMS.thinking.brows.browGroupTranslateY).toBe(-10)
+  })
+
+  it('sad left brow rotate is -12', () => {
+    expect(MOOD_TRANSFORMS.sad.brows.left.rotate).toBe(-12)
+  })
+
+  it('sad pupils look straight down', () => {
+    expect(MOOD_TRANSFORMS.sad.pupils).toEqual({ translateX: 0, translateY: 4 })
+  })
+
+  it('thinking pupils look straight up', () => {
+    expect(MOOD_TRANSFORMS.thinking.pupils).toEqual({ translateX: 0, translateY: -4 })
   })
 })
