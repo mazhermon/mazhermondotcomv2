@@ -7,6 +7,7 @@ import { getRegionFromTarget } from './face-regions'
 import { getNextMood } from './moods'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
+import { useMoodAnimation } from './use-mood-animation'
 import { COLOUR_SCHEMES } from './colour-schemes'
 
 interface MazFaceProps {
@@ -73,6 +74,8 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
     maxRadius: 4,
     enabled: !reducedMotion,
   })
+
+  useMoodAnimation({ containerRef, mood, reducedMotion })
 
   // Announce accessibility changes
   const announce = useCallback((message: string) => {
