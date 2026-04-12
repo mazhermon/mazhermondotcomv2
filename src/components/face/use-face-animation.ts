@@ -11,6 +11,7 @@ gsap.registerPlugin(useGSAP)
 const FLIP_GROUP_ORDER = [
   'hair',
   'head_base',
+  'rest_mouth',
   'rest_brows',
   'smile_brows',
   'rest_face',

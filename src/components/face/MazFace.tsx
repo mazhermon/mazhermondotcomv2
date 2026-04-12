@@ -5,7 +5,7 @@ import gsap from 'gsap'
 import styles from './MazFace.module.css'
 import type { Mood, FaceRegion } from '@/lib/types'
 import { getRegionFromTarget } from './face-regions'
-import { getNextMood } from './moods'
+import { getNextMood, MOOD_TRANSFORMS } from './moods'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
 import { useMoodAnimation } from './use-mood-animation'
@@ -23,6 +23,7 @@ interface MazFaceProps {
 const FLIP_GROUP_ORDER = [
   'hair',
   'head_base',
+  'rest_mouth',
   'rest_brows',
   'smile_brows',
   'rest_face',
@@ -69,7 +70,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
     triggerFlip(schemeIndex)
   }, [schemeIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { leftPupilRef, rightPupilRef } = useMouseTracking({
+  const { leftPupilRef, rightPupilRef, lockPupils } = useMouseTracking({
     svgRef,
     leftEyeCentre: { x: 172.25, y: 169.19 },
     rightEyeCentre: { x: 248.25, y: 168.19 },
@@ -78,6 +79,17 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
   })
 
   useMoodAnimation({ containerRef, mood, reducedMotion })
+
+  // When mood changes, lock pupils to the mood's preset direction for 5 seconds
+  const eyeLockMountedRef = useRef(false)
+  useEffect(() => {
+    if (!eyeLockMountedRef.current) {
+      eyeLockMountedRef.current = true
+      return
+    }
+    const { pupils } = MOOD_TRANSFORMS[mood]
+    lockPupils(pupils.translateX, pupils.translateY, 5000)
+  }, [mood, lockPupils])
 
   // Announce accessibility changes
   const announce = useCallback((message: string) => {
@@ -193,7 +205,6 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
             <path className="cls-4" d="M213,42.1s-102,5-83,135c0,0-10-10-12,6,0,0-2,24,8,47a14,14,0,0,0,7,6s28,88,76,89l14.51-1.83C280,317.1,287,233.1,287,233.1c5-2,3.51-4.83,3.51-4.83,10-23,8-47,8-47-2-16-8.51-8.17-8.51-8.17,9-133-77.49-130.83-77.49-130.83" transform="translate(0 -5.27)" />
             <path className="cls-5" d="M191.5,269.6s16,6,39,1c0,0,9,0,10-1s7,2,7,0,2-5,0-6-9-3-11-3-8-1-10-1-14,3-20,2-11,1-12,1-9-1-12,1,5,7,5,7Z" transform="translate(0 -5.27)" />
             <path className="cls-6" d="M261.5,320.6" transform="translate(0 -5.27)" />
-            <path className="cls-7" d="M246.5,260.6h-9s-14-2-16-1-10.56,2.38-11.28,2.19-9.72-1.19-10.72-1.19h-7l-6,1-5-2h6s20,0,24,1,9-4,20-2S246.5,260.6,246.5,260.6Z" transform="translate(0 -5.27)" />
             <path className="cls-8" d="M161.5,153.6s-17,4-17,6,7,4,6,5-4,0-6,5,3,10,5,9,15,4,17,5,18-3,18-1,4,3-2,6-14,5-12,6,12,0,12,0,9-5,11-9,5-13,2-19S170.5,146.6,161.5,153.6Z" transform="translate(0 -5.27)" />
             <path className="cls-8" d="M226.5,176.6c.59,2.16,7,12,11,14s10,5,13,5,6,0-1-4-13-8-7-9,14-2,14-2,14,0,18-2,6-12,6-12-4-9-8-10-34-3-36-2S223.5,165.6,226.5,176.6Z" transform="translate(0 -5.27)" />
             <path className="cls-8" d="M129.5,182.6s-6-6-8,2a81.2,81.2,0,0,0-2,17s2,15,5,17,2,1,0-3-5-17-2-25,1.08-8,5-6S130.5,183.6,129.5,182.6Z" transform="translate(0 -5.27)" />
@@ -214,15 +225,9 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
               <path className="cls-12" d="M225.79,218.3c-6-2-10-2-11-3s-7-3-12,0a36.85,36.85,0,0,1-9,4,49.18,49.18,0,0,0-4,5.21,8.17,8.17,0,0,0,1.43,2c6.42,6.62,16.4,6,16.4,6a7.93,7.93,0,0,0,3.73,1.62v.15a4.84,4.84,0,0,0,.68-.1c.23,0,.45,0,.69,0V234a7.87,7.87,0,0,0,3.51-2.06s7.65-.47,13.29-5.53C229.6,223.09,228.92,219.34,225.79,218.3Z" transform="translate(0 -5.27)" />
             </g>
           </g>
-          <g className="rest_brows" data-region="eye">
-            <path className="cls-9" d="M181.5,155.6c2,0,6-1,7-2s1-3,0-5-5-4-7-4-17,0-18,1-7,2-9,2-7,3-8,4,0,5,2,5,13,1,16,0S180.5,155.6,181.5,155.6Z" transform="translate(0 -5.27)" />
-            <path className="cls-9" d="M273.5,144.6c-2-1-7-5-10-5a27.69,27.69,0,0,0-9,1c-3,1-9-1-11-1s-3,0-8,4a41.19,41.19,0,0,1-10,6c-2,1,0,1,1,2s2,1,1,2,7,1,7,1,6-4,9-4,10,0,12-1,5-2,10,1,9,4,10,4,5,3,4-1a11.85,11.85,0,0,0-4-7Z" transform="translate(0 -5.27)" />
-            <path className="cls-9" d="M181.5,155.6c2,0,6-1,7-2s1-3,0-5-5-4-7-4-17,0-18,1-7,2-9,2-7,3-8,4,0,5,2,5,13,1,16,0S180.5,155.6,181.5,155.6Z" transform="translate(0 -5.27)" />
-            <path className="cls-9" d="M273.5,144.6c-2-1-7-5-10-5a27.69,27.69,0,0,0-9,1c-3,1-9-1-11-1s-3,0-8,4a41.19,41.19,0,0,1-10,6c-2,1,0,1,1,2s2,1,1,2,7,1,7,1,6-4,9-4,10,0,12-1,5-2,10,1,9,4,10,4,5,3,4-1a11.85,11.85,0,0,0-4-7Z" transform="translate(0 -5.27)" />
-          </g>
-          <g className="smile_brows" data-region="eye">
-            <path className="cls-9" d="M180.42,151.64c2-.21,5.87-1.62,6.76-2.72s.68-3.09-.52-5-5.39-3.46-7.38-3.25-16.91,1.76-17.8,2.86-6.75,2.72-8.74,2.92-6.65,3.72-7.54,4.81.51,5,2.5,4.77,13-.36,15.92-1.66S179.43,151.74,180.42,151.64Z" transform="translate(0 -5.27)" />
-            <path className="cls-9" d="M277.69,145.64c-1.89-1.19-6.49-5.64-9.48-5.93a27.81,27.81,0,0,0-9,.14c-3.08.71-8.87-1.85-10.86-2s-3-.28-8.34,3.23a41.55,41.55,0,0,1-10.53,5c-2.08.8-.09,1,.81,2.08s1.9,1.19.81,2.09,6.87,1.66,6.87,1.66,6.35-3.41,9.34-3.13,9.95,1,12,.15,5.17-1.52,9.86,1.94,8.58,4.84,9.57,4.93,4.7,3.47,4.08-.61a11.87,11.87,0,0,0-3.32-7.35Z" transform="translate(0 -5.27)" />
+          <g className="rest_mouth">
+            <path className="cls-7 rest_mouth_default" d="M246.5,260.6h-9s-14-2-16-1-10.56,2.38-11.28,2.19-9.72-1.19-10.72-1.19h-7l-6,1-5-2h6s20,0,24,1,9-4,20-2S246.5,260.6,246.5,260.6Z" transform="translate(0 -5.27)" />
+            <path className="cls-7 rest_mouth_frown" d="M183,256 C193,268 233,268 245,256 L244,260 C233,264 193,264 184,260 Z" transform="translate(0 -5.27)" />
           </g>
           <g className="rest_face" data-region="cheek">
             <path className="cls-13" d="M233.5,170.6s9-10,18-9,11.43,4,14.22,7c0,0-7.22,8-15.22,8S233.5,170.6,233.5,170.6Z" transform="translate(0 -5.27)" />
@@ -272,7 +277,17 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
             <circle className="cls-13" cx="132.99" cy="158.37" r="1.49" />
             <circle className="cls-13" cx="130.99" cy="154.37" r="1.49" />
           </g>
-      </svg>
+          <g className="rest_brows" data-region="eye">
+            <path className="cls-9" d="M181.5,155.6c2,0,6-1,7-2s1-3,0-5-5-4-7-4-17,0-18,1-7,2-9,2-7,3-8,4,0,5,2,5,13,1,16,0S180.5,155.6,181.5,155.6Z" transform="translate(0 -5.27)" />
+            <path className="cls-9" d="M273.5,144.6c-2-1-7-5-10-5a27.69,27.69,0,0,0-9,1c-3,1-9-1-11-1s-3,0-8,4a41.19,41.19,0,0,1-10,6c-2,1,0,1,1,2s2,1,1,2,7,1,7,1,6-4,9-4,10,0,12-1,5-2,10,1,9,4,10,4,5,3,4-1a11.85,11.85,0,0,0-4-7Z" transform="translate(0 -5.27)" />
+            <path className="cls-9" d="M181.5,155.6c2,0,6-1,7-2s1-3,0-5-5-4-7-4-17,0-18,1-7,2-9,2-7,3-8,4,0,5,2,5,13,1,16,0S180.5,155.6,181.5,155.6Z" transform="translate(0 -5.27)" />
+            <path className="cls-9" d="M273.5,144.6c-2-1-7-5-10-5a27.69,27.69,0,0,0-9,1c-3,1-9-1-11-1s-3,0-8,4a41.19,41.19,0,0,1-10,6c-2,1,0,1,1,2s2,1,1,2,7,1,7,1,6-4,9-4,10,0,12-1,5-2,10,1,9,4,10,4,5,3,4-1a11.85,11.85,0,0,0-4-7Z" transform="translate(0 -5.27)" />
+          </g>
+          <g className="smile_brows" data-region="eye">
+            <path className="cls-9" d="M180.42,151.64c2-.21,5.87-1.62,6.76-2.72s.68-3.09-.52-5-5.39-3.46-7.38-3.25-16.91,1.76-17.8,2.86-6.75,2.72-8.74,2.92-6.65,3.72-7.54,4.81.51,5,2.5,4.77,13-.36,15.92-1.66S179.43,151.74,180.42,151.64Z" transform="translate(0 -5.27)" />
+            <path className="cls-9" d="M277.69,145.64c-1.89-1.19-6.49-5.64-9.48-5.93a27.81,27.81,0,0,0-9,.14c-3.08.71-8.87-1.85-10.86-2s-3-.28-8.34,3.23a41.55,41.55,0,0,1-10.53,5c-2.08.8-.09,1,.81,2.08s1.9,1.19.81,2.09,6.87,1.66,6.87,1.66,6.35-3.41,9.34-3.13,9.95,1,12,.15,5.17-1.52,9.86,1.94,8.58,4.84,9.57,4.93,4.7,3.47,4.08-.61a11.87,11.87,0,0,0-3.32-7.35Z" transform="translate(0 -5.27)" />
+          </g>
+        </svg>
       <div className="visually-hidden" aria-live="polite" id="face-announcer" />
       {!hasInteracted && (
         <p className={styles.interactionHint}>Click my face to play</p>
