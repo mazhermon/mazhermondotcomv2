@@ -23,6 +23,8 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
       const t = MOOD_TRANSFORMS[mood].brows
       const browGroup = container.querySelector('.rest_brows')
 
+      // Use transformOrigin (not svgOrigin) — rotates each path around its own bounding-box centre,
+      // not the shared SVG viewBox centre used by the flip animation.
       // Selectors: rest_brows has 4 path children — child 1 & 3 are left brow, 2 & 4 are right brow
       const leftPaths = container.querySelectorAll(
         '.rest_brows path:nth-child(1), .rest_brows path:nth-child(3)',

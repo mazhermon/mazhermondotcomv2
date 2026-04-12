@@ -115,6 +115,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
       gsap.to(el, { opacity: 1, duration: 0.15 })
     }
     hoveredGroupRef.current = null
+    // hoveredGroupRef intentionally omitted from deps — ref identity is stable across renders
   }, [reducedMotion])
 
   // Shared interaction logic
