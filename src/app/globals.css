@@ -26,9 +26,8 @@
   --primary: #8c7ebf;
   --primary-dark: #464a8c;
 
-  --font-serif-bold: 'clarendon-urw-extra-narrow', serif;
-  --font-serif: 'clarendon-urw', serif;
-  --font-sans: 'itc-avant-garde-gothic-pro', sans-serif;
+  --font-heading: var(--font-quicksand), sans-serif;
+  --font-body: var(--font-quicksand), sans-serif;
 }
 
 html {
@@ -38,7 +37,7 @@ html {
 body {
   background-color: var(--bg);
   color: var(--copy);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 100%;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -46,7 +45,8 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif-bold);
+  font-family: var(--font-heading);
+  font-weight: 700;
   line-height: 1.1;
 }
 

@@ -1,5 +1,12 @@
 import type { Metadata } from 'next'
+import { Quicksand } from 'next/font/google'
 import './globals.css'
+
+const quicksand = Quicksand({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-quicksand',
+})
 
 export const metadata: Metadata = {
   title: 'Maz Hermon — Front-End Developer & Digital Creative',
@@ -24,13 +31,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://use.typekit.net/atm4hil.css"
-        />
-      </head>
+    <html lang="en" className={quicksand.variable}>
       <body>
         <main>{children}</main>
       </body>
