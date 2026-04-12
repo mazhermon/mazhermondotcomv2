@@ -38,4 +38,18 @@ describe('MOOD_TRANSFORMS', () => {
       expect(transforms).toHaveProperty('mouth')
     }
   })
+
+  it('each brows entry has browGroupTranslateY', () => {
+    for (const transforms of Object.values(MOOD_TRANSFORMS)) {
+      expect(typeof transforms.brows.browGroupTranslateY).toBe('number')
+    }
+  })
+
+  it('grumpy browGroupTranslateY is 15', () => {
+    expect(MOOD_TRANSFORMS.grumpy.brows.browGroupTranslateY).toBe(15)
+  })
+
+  it('thinking browGroupTranslateY is -10', () => {
+    expect(MOOD_TRANSFORMS.thinking.brows.browGroupTranslateY).toBe(-10)
+  })
 })

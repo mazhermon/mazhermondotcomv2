@@ -8,6 +8,7 @@ export function getNextMood(current: Mood): Mood {
 
 export interface MoodTransform {
   brows: {
+    browGroupTranslateY: number
     left: { rotate: number; translateY: number }
     right: { rotate: number; translateY: number }
   }
@@ -25,6 +26,7 @@ export interface MoodTransform {
 export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
   happy: {
     brows: {
+      browGroupTranslateY: 0,
       left: { rotate: 0, translateY: 0 },
       right: { rotate: 0, translateY: 0 },
     },
@@ -33,6 +35,7 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
   },
   sad: {
     brows: {
+      browGroupTranslateY: 0,
       left: { rotate: 10, translateY: 5 },
       right: { rotate: -10, translateY: 5 },
     },
@@ -41,6 +44,7 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
   },
   thoughtful: {
     brows: {
+      browGroupTranslateY: 0,
       left: { rotate: -12, translateY: -3 },
       right: { rotate: 5, translateY: 2 },
     },
@@ -49,16 +53,18 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
   },
   grumpy: {
     brows: {
-      left: { rotate: -15, translateY: 8 },
-      right: { rotate: 15, translateY: 8 },
+      browGroupTranslateY: 15,
+      left: { rotate: 25, translateY: 0 },
+      right: { rotate: -25, translateY: 0 },
     },
     mouth: { scaleY: -0.4, translateY: 8, rotate: 0 },
     pupils: { translateX: 0, translateY: 2 },
   },
   thinking: {
     brows: {
-      left: { rotate: -8, translateY: -5 },
-      right: { rotate: -8, translateY: -5 },
+      browGroupTranslateY: -10,
+      left: { rotate: 0, translateY: 0 },
+      right: { rotate: 0, translateY: 0 },
     },
     mouth: { scaleY: 0.2, translateY: 2, rotate: -3 },
     pupils: { translateX: 3, translateY: -3 },
