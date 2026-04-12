@@ -22,12 +22,23 @@ vi.mock('@gsap/react', () => ({
 
 function makeContainer() {
   const container = document.createElement('div')
+
   const browGroup = document.createElement('g')
   browGroup.className = 'rest_brows'
   for (let i = 0; i < 4; i++) {
     browGroup.appendChild(document.createElement('path'))
   }
   container.appendChild(browGroup)
+
+  // mouth elements — needed for Task 2 mouth animation tests
+  const defaultMouth = document.createElement('path')
+  defaultMouth.className = 'rest_mouth_default'
+  container.appendChild(defaultMouth)
+
+  const frownMouth = document.createElement('path')
+  frownMouth.className = 'rest_mouth_frown'
+  container.appendChild(frownMouth)
+
   return container
 }
 
@@ -102,6 +113,61 @@ describe('useMoodAnimation', () => {
     expect(() =>
       renderHook(() => useMoodAnimation({ containerRef, mood: 'happy', reducedMotion: false })),
     ).not.toThrow()
+    expect(mockTo).not.toHaveBeenCalled()
+  })
+
+  it('fades in frown mouth and fades out default mouth for sad mood', () => {
+    const container = makeContainer()
+    const containerRef = { current: container }
+    renderHook(() => useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: false }))
+
+    const defaultMouth = container.querySelector('.rest_mouth_default')!
+    const frownMouth = container.querySelector('.rest_mouth_frown')!
+
+    expect(mockTo).toHaveBeenCalledWith(
+      defaultMouth,
+      expect.objectContaining({ opacity: 0, duration: 0.3 }),
+    )
+    expect(mockTo).toHaveBeenCalledWith(
+      frownMouth,
+      expect.objectContaining({ opacity: 1, duration: 0.3 }),
+    )
+  })
+
+  it('shows default mouth and hides frown for non-sad mood', () => {
+    const container = makeContainer()
+    const containerRef = { current: container }
+    renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }))
+
+    const defaultMouth = container.querySelector('.rest_mouth_default')!
+    const frownMouth = container.querySelector('.rest_mouth_frown')!
+
+    expect(mockTo).toHaveBeenCalledWith(
+      defaultMouth,
+      expect.objectContaining({ opacity: 1, duration: 0.3 }),
+    )
+    expect(mockTo).toHaveBeenCalledWith(
+      frownMouth,
+      expect.objectContaining({ opacity: 0, duration: 0.3 }),
+    )
+  })
+
+  it('uses gsap.set for mouth elements when reducedMotion is true', () => {
+    const container = makeContainer()
+    const containerRef = { current: container }
+    renderHook(() => useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: true }))
+
+    const defaultMouth = container.querySelector('.rest_mouth_default')!
+    const frownMouth = container.querySelector('.rest_mouth_frown')!
+
+    expect(mockSet).toHaveBeenCalledWith(
+      defaultMouth,
+      expect.objectContaining({ opacity: 0 }),
+    )
+    expect(mockSet).toHaveBeenCalledWith(
+      frownMouth,
+      expect.objectContaining({ opacity: 1 }),
+    )
     expect(mockTo).not.toHaveBeenCalled()
   })
 })

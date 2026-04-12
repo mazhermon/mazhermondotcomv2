@@ -33,6 +33,10 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
         '.rest_brows path:nth-child(2), .rest_brows path:nth-child(4)',
       )
 
+      const defaultMouth = container.querySelector('.rest_mouth_default')
+      const frownMouth = container.querySelector('.rest_mouth_frown')
+      const isSad = mood === 'sad'
+
       if (reducedMotion) {
         if (browGroup) gsap.set(browGroup, { y: t.browGroupTranslateY })
         leftPaths.forEach((el) =>
@@ -41,6 +45,8 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
         rightPaths.forEach((el) =>
           gsap.set(el, { rotation: t.right.rotate, y: t.right.translateY, transformOrigin: '50% 50%' }),
         )
+        if (defaultMouth) gsap.set(defaultMouth, { opacity: isSad ? 0 : 1 })
+        if (frownMouth) gsap.set(frownMouth, { opacity: isSad ? 1 : 0 })
       } else {
         if (browGroup) gsap.to(browGroup, { y: t.browGroupTranslateY, duration: 0.3, ease: 'power2.out' })
         leftPaths.forEach((el) =>
@@ -61,6 +67,8 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
             ease: 'power2.out',
           }),
         )
+        if (defaultMouth) gsap.to(defaultMouth, { opacity: isSad ? 0 : 1, duration: 0.3, ease: 'power2.out' })
+        if (frownMouth) gsap.to(frownMouth, { opacity: isSad ? 1 : 0, duration: 0.3, ease: 'power2.out' })
       }
     },
     { scope: containerRef, dependencies: [mood, reducedMotion] },
