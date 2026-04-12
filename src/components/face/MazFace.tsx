@@ -18,6 +18,19 @@ interface MazFaceProps {
   playNote: (index: number) => void
 }
 
+const FLIP_GROUP_ORDER = [
+  'hair',
+  'head_base',
+  'rest_brows',
+  'smile_brows',
+  'rest_face',
+  'smile_face',
+  'smile_eyes_bg',
+  'smile_eye-pupils',
+  'smile_eyes',
+  'glasses',
+]
+
 export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSchemeChange, playNote }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -66,19 +79,6 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
     const el = document.getElementById('face-announcer')
     if (el) el.textContent = message
   }, [])
-
-  const FLIP_GROUP_ORDER = [
-    'hair',
-    'head_base',
-    'rest_brows',
-    'smile_brows',
-    'rest_face',
-    'smile_face',
-    'smile_eyes_bg',
-    'smile_eye-pupils',
-    'smile_eyes',
-    'glasses',
-  ]
 
   const handleMouseEnter = useCallback(
     (e: React.MouseEvent<SVGSVGElement>) => {
