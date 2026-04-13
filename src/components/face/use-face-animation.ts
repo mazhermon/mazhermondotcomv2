@@ -37,7 +37,7 @@ export function useFaceAnimation({
 }: UseFaceAnimationOptions) {
   const isAnimatingRef = useRef(false)
   const isFlippedRef = useRef(false)
-  const schemeIndexRef = useRef(0)
+  const colourIndexRef = useRef(0)
 
   const { contextSafe } = useGSAP({ scope: containerRef })
 
@@ -74,7 +74,7 @@ export function useFaceAnimation({
     const container = containerRef.current
     if (!container) return
 
-    const nextIndex = targetIndex ?? getNextSchemeIndex(schemeIndexRef.current)
+    const nextIndex = targetIndex ?? getNextSchemeIndex(colourIndexRef.current)
     const nextScheme = COLOUR_SCHEMES[nextIndex]
     const targetScaleX = isFlippedRef.current ? 1 : -1
 
@@ -90,7 +90,7 @@ export function useFaceAnimation({
       })
       applyColourScheme(nextScheme)
       isFlippedRef.current = !isFlippedRef.current
-      schemeIndexRef.current = nextIndex
+      colourIndexRef.current = nextIndex
       isAnimatingRef.current = false
       return
     }
@@ -98,7 +98,7 @@ export function useFaceAnimation({
     const tl = gsap.timeline({
       onComplete: () => {
         isFlippedRef.current = !isFlippedRef.current
-        schemeIndexRef.current = nextIndex
+        colourIndexRef.current = nextIndex
         isAnimatingRef.current = false
       },
     })
@@ -131,7 +131,7 @@ export function useFaceAnimation({
 
   return {
     triggerFlip,
-    getSchemeIndex: () => schemeIndexRef.current,
+    getColourIndex: () => colourIndexRef.current,
     getIsFlipped: () => isFlippedRef.current,
   }
 }

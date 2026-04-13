@@ -53,7 +53,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
   )
 
   // Hooks
-  const { triggerFlip, getSchemeIndex } = useFaceAnimation({
+  const { triggerFlip, getColourIndex } = useFaceAnimation({
     containerRef,
     heroRef,
     onStaggerStep: (i) => playNote(i),
@@ -139,7 +139,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
       if (!hasInteracted) setHasInteracted(true)
 
       if (region === 'cheek') {
-        const nextIndex = (getSchemeIndex() + 1) % COLOUR_SCHEMES.length
+        const nextIndex = (getColourIndex() + 1) % COLOUR_SCHEMES.length
         onSchemeChange(nextIndex)
         announce(
           `Colour scheme changed to ${COLOUR_SCHEMES[nextIndex].name}`,
@@ -151,7 +151,7 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
         announce(`Expression changed to ${nextMood}`)
       }
     },
-    [hasInteracted, mood, getSchemeIndex, onSchemeChange, onMoodChange, playNote, announce],
+    [hasInteracted, mood, getColourIndex, onSchemeChange, onMoodChange, playNote, announce],
   )
 
   // Click handler
