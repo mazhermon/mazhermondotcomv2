@@ -9,18 +9,23 @@ afterEach(() => {
 
 const defaultProps = {
   mood: 'happy' as const,
-  schemeIndex: 0,
-  onSelect: vi.fn(),
-  onMoodChange: vi.fn(),
+  colourIndex: 0,
+  onMoodPresetSelect: vi.fn(),
+  onSchemeSelect: vi.fn(),
 }
 
 describe('EmotionSelector mood buttons', () => {
-  it('renders 5 mood buttons with correct aria-labels', () => {
+  it('renders 4 mood buttons with correct aria-labels', () => {
     render(<EmotionSelector {...defaultProps} />)
-    const moods = ['happy', 'sad', 'thoughtful', 'grumpy', 'thinking']
+    const moods = ['happy', 'sad', 'grumpy', 'thinking']
     for (const m of moods) {
       expect(screen.getByRole('button', { name: m })).toBeInTheDocument()
     }
+  })
+
+  it('does not render a thoughtful button', () => {
+    render(<EmotionSelector {...defaultProps} />)
+    expect(screen.queryByRole('button', { name: 'thoughtful' })).toBeNull()
   })
 
   it('marks the active mood button as aria-pressed=true', () => {
@@ -30,19 +35,19 @@ describe('EmotionSelector mood buttons', () => {
   })
 
   it('only one mood button is pressed at a time', () => {
-    render(<EmotionSelector {...defaultProps} mood="thoughtful" />)
-    const moods = ['happy', 'sad', 'thoughtful', 'grumpy', 'thinking']
+    render(<EmotionSelector {...defaultProps} mood="grumpy" />)
+    const moods = ['happy', 'sad', 'grumpy', 'thinking']
     for (const m of moods) {
       const btn = screen.getByRole('button', { name: m })
-      expect(btn).toHaveAttribute('aria-pressed', m === 'thoughtful' ? 'true' : 'false')
+      expect(btn).toHaveAttribute('aria-pressed', m === 'grumpy' ? 'true' : 'false')
     }
   })
 
-  it('calls onMoodChange with the clicked mood', async () => {
-    const onMoodChange = vi.fn()
-    render(<EmotionSelector {...defaultProps} onMoodChange={onMoodChange} />)
-    await userEvent.click(screen.getByRole('button', { name: 'thoughtful' }))
-    expect(onMoodChange).toHaveBeenCalledWith('thoughtful')
+  it('calls onMoodPresetSelect with the clicked mood', async () => {
+    const onMoodPresetSelect = vi.fn()
+    render(<EmotionSelector {...defaultProps} onMoodPresetSelect={onMoodPresetSelect} />)
+    await userEvent.click(screen.getByRole('button', { name: 'grumpy' }))
+    expect(onMoodPresetSelect).toHaveBeenCalledWith('grumpy')
   })
 
   it('renders SVG inside mood buttons', () => {
