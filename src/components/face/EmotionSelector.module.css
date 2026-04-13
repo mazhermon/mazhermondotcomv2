@@ -17,26 +17,31 @@
 
 .moodRow {
   display: flex;
+  flex-flow: row wrap;
   gap: 8px;
+  width: 300px;
+  border: 1px solid red;
 }
 
 .moodButton {
-  width: 72px;
-  height: 72px;
+  width: 112px;
+  height: 112px;
+  /* flex: 1 0 auto; */
   border: none;
-  border-radius: 8px;
-  background: #1e1e2a;
+  border-radius: 50%;
+  /* background: #1e1e2a; */
+  background: var(--face-highlight-2);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 5px 0 #000, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  /* box-shadow: 0 5px 0 #000, 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07); */
   transition: box-shadow 0.1s ease, transform 0.1s ease;
 }
 
 .moodButton[aria-pressed='true'] {
-  box-shadow: 0 1px 0 #000, inset 0 3px 8px rgba(0, 0, 0, 0.6);
-  transform: translateY(4px);
+  box-shadow: 0 1px 0 #000, inset 0 5px 9px rgba(0, 0, 0, 0.6);
+  /* transform: translateY(4px); */
 }
 
 .moodButton:focus-visible {
