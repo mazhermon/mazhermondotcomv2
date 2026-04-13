@@ -1,11 +1,10 @@
 export type FaceRegion = 'cheek' | 'eye' | 'mouth'
 
-export type Mood = 'happy' | 'sad' | 'thoughtful' | 'grumpy' | 'thinking'
+export type Mood = 'happy' | 'sad' | 'grumpy' | 'thinking'
 
 export const MOODS: Mood[] = [
   'happy',
   'sad',
-  'thoughtful',
   'grumpy',
   'thinking',
 ]

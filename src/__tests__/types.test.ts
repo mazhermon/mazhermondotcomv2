@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { MOODS } from '@/lib/types'
 
 describe('MOODS', () => {
-  it('contains exactly 5 moods', () => {
-    expect(MOODS).toHaveLength(5)
+  it('contains exactly 4 moods', () => {
+    expect(MOODS).toHaveLength(4)
   })
 
   it('starts with happy', () => {
@@ -11,12 +11,6 @@ describe('MOODS', () => {
   })
 
   it('contains all expected moods', () => {
-    expect(MOODS).toEqual([
-      'happy',
-      'sad',
-      'thoughtful',
-      'grumpy',
-      'thinking',
-    ])
+    expect(MOODS).toEqual(['happy', 'sad', 'grumpy', 'thinking'])
   })
 })
