@@ -24,7 +24,8 @@ vi.mock('@/components/face/use-mood-animation', () => ({
 
 const defaultProps = {
   mood: 'happy' as const,
-  schemeIndex: 0,
+  colourIndex: 0,
+  flipKey: 0,
   onMoodChange: vi.fn(),
   onSchemeChange: vi.fn(),
   playNote: vi.fn(),

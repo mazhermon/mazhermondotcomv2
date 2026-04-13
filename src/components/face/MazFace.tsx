@@ -14,7 +14,8 @@ import { COLOUR_SCHEMES } from './colour-schemes'
 interface MazFaceProps {
   heroRef?: React.RefObject<HTMLElement | null>
   mood: Mood
-  schemeIndex: number
+  colourIndex: number
+  flipKey: number
   onMoodChange: (nextMood: Mood) => void
   onSchemeChange: (nextIndex: number) => void
   playNote: (index: number) => void
@@ -34,7 +35,7 @@ const FLIP_GROUP_ORDER = [
   'glasses',
 ]
 
-export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSchemeChange, playNote }: MazFaceProps) {
+export default function MazFace({ heroRef, mood, colourIndex, flipKey, onMoodChange, onSchemeChange, playNote }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const hoveredGroupRef = useRef<Element | null>(null)
@@ -60,15 +61,15 @@ export default function MazFace({ heroRef, mood, schemeIndex, onMoodChange, onSc
     reducedMotion,
   })
 
-  // Trigger flip animation whenever schemeIndex changes (from any source)
+  // Trigger flip animation whenever colourIndex or flipKey changes
   const mountedRef = useRef(false)
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true
       return
     }
-    triggerFlip(schemeIndex)
-  }, [schemeIndex]) // eslint-disable-line react-hooks/exhaustive-deps
+    triggerFlip(colourIndex)
+  }, [colourIndex, flipKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { leftPupilRef, rightPupilRef, lockPupils } = useMouseTracking({
     svgRef,
