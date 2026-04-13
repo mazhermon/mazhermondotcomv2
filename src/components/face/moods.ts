@@ -42,15 +42,6 @@ export const MOOD_TRANSFORMS: Record<Mood, MoodTransform> = {
     mouth: { scaleY: -0.6, translateY: 12, rotate: 0 },
     pupils: { translateX: 0, translateY: 4 },
   },
-  thoughtful: {
-    brows: {
-      browGroupTranslateY: 0,
-      left: { rotate: -12, translateY: -3 },
-      right: { rotate: 5, translateY: 2 },
-    },
-    mouth: { scaleY: 0.3, translateY: 4, rotate: 5 },
-    pupils: { translateX: -3, translateY: -2 },
-  },
   grumpy: {
     brows: {
       browGroupTranslateY: 0,

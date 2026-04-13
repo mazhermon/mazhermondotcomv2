@@ -7,12 +7,8 @@ describe('getNextMood', () => {
     expect(getNextMood('happy')).toBe('sad')
   })
 
-  it('cycles sad → thoughtful', () => {
-    expect(getNextMood('sad')).toBe('thoughtful')
-  })
-
-  it('cycles thoughtful → grumpy', () => {
-    expect(getNextMood('thoughtful')).toBe('grumpy')
+  it('cycles sad → grumpy', () => {
+    expect(getNextMood('sad')).toBe('grumpy')
   })
 
   it('cycles grumpy → thinking', () => {
@@ -26,7 +22,7 @@ describe('getNextMood', () => {
 
 describe('MOOD_TRANSFORMS', () => {
   it('has an entry for every mood', () => {
-    const moods: Mood[] = ['happy', 'sad', 'thoughtful', 'grumpy', 'thinking']
+    const moods: Mood[] = ['happy', 'sad', 'grumpy', 'thinking']
     for (const mood of moods) {
       expect(MOOD_TRANSFORMS[mood]).toBeDefined()
     }
