@@ -59,14 +59,17 @@ interface EmotionSelectorProps {
 }
 
 export default function EmotionSelector({ mood, colourIndex, onMoodPresetSelect, onSchemeSelect }: EmotionSelectorProps) {
+  const currentScheme = COLOUR_SCHEMES[colourIndex]
+
   return (
     <div className={styles.selector}>
-      <p className={styles.label}>sometimes I am: {mood}</p>
-      <div className={styles.moodRow}>
+      <p className={styles.label}>sometimes I am: <strong>{mood}</strong></p>
+      <div className={styles.moodGrid}>
         {PRESET_MOODS.map((m) => (
           <button
             key={m}
             className={styles.moodButton}
+            style={{ backgroundColor: currentScheme.feature }}
             onClick={() => onMoodPresetSelect(m)}
             aria-label={m}
             aria-pressed={m === mood}
@@ -75,19 +78,20 @@ export default function EmotionSelector({ mood, colourIndex, onMoodPresetSelect,
           </button>
         ))}
       </div>
-      <div className={styles.grid}>
-        {COLOUR_SCHEMES.map((scheme, i) => (
-          <button
-            key={scheme.name}
-            className={styles.button}
-            style={{ backgroundColor: scheme.feature }}
-            onClick={() => onSchemeSelect(i)}
-            aria-label={`${scheme.name} / ${SOUND_THEMES[i].name}`}
-            aria-pressed={i === colourIndex}
-          >
-            {i + 1}
-          </button>
-        ))}
+      <div className={styles.schemeGroup}>
+        <p className={styles.schemeName}>{currentScheme.name}</p>
+        <div className={styles.swatchRow}>
+          {COLOUR_SCHEMES.map((scheme, i) => (
+            <button
+              key={scheme.name}
+              className={styles.swatch}
+              style={{ backgroundColor: scheme.feature }}
+              onClick={() => onSchemeSelect(i)}
+              aria-label={`${scheme.name} / ${SOUND_THEMES[i].name}`}
+              aria-pressed={i === colourIndex}
+            />
+          ))}
+        </div>
       </div>
     </div>
   )

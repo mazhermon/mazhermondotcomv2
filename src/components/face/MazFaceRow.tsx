@@ -2,8 +2,7 @@
 
 import { useRef, useState, useCallback } from 'react'
 import type { Mood } from '@/lib/types'
-import { COLOUR_SCHEMES } from './colour-schemes'
-import { getSoundTheme, SOUND_THEMES } from './sound-themes'
+import { getSoundTheme } from './sound-themes'
 import { MOOD_PRESETS } from './mood-presets'
 import { useFaceAudio } from './use-face-audio'
 import MazFace from './MazFace'
@@ -49,11 +48,6 @@ export default function MazFaceRow() {
 
   return (
     <section ref={heroRef} className={styles.row}>
-      <div className={styles.themeDebugBox}>
-        <div>Colour: {COLOUR_SCHEMES[colourIndex].name}</div>
-        <div>Sound: {SOUND_THEMES[soundIndex].name}</div>
-        <div>Emotion: {mood}</div>
-      </div>
       <div className={styles.faceWrapper}>
         <MazFace
           heroRef={heroRef}
