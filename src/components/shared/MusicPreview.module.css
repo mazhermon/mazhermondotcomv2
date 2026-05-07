@@ -1,0 +1,57 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.featured {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 12px;
+  background-color: color-mix(in oklch, var(--scheme-ink) 4%, transparent);
+}
+
+.cover {
+  width: 96px;
+  height: 96px;
+  border-radius: 8px;
+  background: var(--scheme-bg-warm);
+  object-fit: cover;
+}
+
+.featuredText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.featuredName {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: var(--type-lg);
+  color: var(--scheme-ink);
+}
+
+.featuredBlurb {
+  font-size: var(--type-sm);
+  color: var(--scheme-ink-soft);
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+}
+
+.empty {
+  padding: 2rem;
+  border: 1.5px dashed var(--scheme-rule);
+  border-radius: 8px;
+  text-align: center;
+  color: var(--scheme-ink-soft);
+  font-size: var(--type-sm);
+  opacity: 0.7;
+}
