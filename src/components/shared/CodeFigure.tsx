@@ -70,6 +70,9 @@ function makeTraveller(adj: number[][]): TravellerState {
   }
 }
 
+const TRAVELLER_COUNT = 12
+const TRAVELLER_INDICES = Array.from({ length: TRAVELLER_COUNT }, (_, i) => i)
+
 function Mesh({ reducedMotion }: { reducedMotion: boolean }) {
   const groupRef = useRef<THREE.Group>(null)
   const travellerRefs = useRef<Array<THREE.Mesh | null>>([])
@@ -77,7 +80,7 @@ function Mesh({ reducedMotion }: { reducedMotion: boolean }) {
   const edges = useMemo(() => computeEdges(), [])
   const adjacency = useMemo(() => buildAdjacency(edges), [edges])
   const travellers = useRef<TravellerState[]>(
-    Array.from({ length: 12 }, () => makeTraveller(adjacency)),
+    Array.from({ length: TRAVELLER_COUNT }, () => makeTraveller(adjacency)),
   )
 
   useFrame((_, delta) => {
@@ -136,7 +139,7 @@ function Mesh({ reducedMotion }: { reducedMotion: boolean }) {
         </mesh>
       ))}
 
-      {travellers.current.map((_, i) => (
+      {TRAVELLER_INDICES.map((i) => (
         <mesh
           key={`trav-${i}`}
           ref={(el) => {
