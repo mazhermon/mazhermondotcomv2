@@ -1,0 +1,122 @@
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ── Hybrid mood buttons (icon top, label bottom) ─ */
+
+.moodGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 96px);
+  gap: 10px;
+}
+
+.moodButton {
+  width: 96px;
+  height: 110px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 8px 14px;
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.18),
+    0 6px 14px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: box-shadow 0.1s ease, transform 0.1s ease;
+}
+
+.moodButton:hover:not([aria-pressed='true']) {
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.18),
+    0 8px 18px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.moodButton[aria-pressed='true'] {
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.18),
+    inset 0 3px 7px rgba(0, 0, 0, 0.22);
+  transform: translateY(3px);
+}
+
+.moodButton:focus-visible {
+  outline: 2px solid var(--scheme-ink);
+  outline-offset: 3px;
+}
+
+.moodIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.moodLabel {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--scheme-ink);
+  text-transform: lowercase;
+  line-height: 1;
+}
+
+/* ── Scheme swatches (unchanged behaviour) ───────── */
+
+.schemeGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.schemeName {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--scheme-ink-soft);
+  opacity: 0.55;
+  text-align: center;
+}
+
+.swatchRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swatch:hover:not([aria-pressed='true']) {
+  transform: scale(1.2);
+}
+
+.swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2.5px var(--scheme-bg),
+    0 0 0 4.5px rgba(0, 0, 0, 0.32);
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--scheme-ink);
+  outline-offset: 2px;
+}
