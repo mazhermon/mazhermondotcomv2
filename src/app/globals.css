@@ -7,6 +7,7 @@
 }
 
 :root {
+  /* Existing face vars (unchanged — set dynamically by MazFace flip animation) */
   --face-skin: #ebfffb;
   --face-shadow-1: #8c7ebf;
   --face-shadow-2: #b0b0bf;
@@ -26,8 +27,28 @@
   --primary: #8c7ebf;
   --primary-dark: #464a8c;
 
+  /* Fonts */
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-heading: var(--font-quicksand), sans-serif;
   --font-body: var(--font-quicksand), sans-serif;
+
+  /* Type scale (spec §7.2) */
+  --type-xs: 0.75rem;
+  --type-sm: 0.875rem;
+  --type-base: 1rem;
+  --type-md: 1.125rem;
+  --type-lg: clamp(1.5rem, 2.5vw, 2rem);
+  --type-xl: clamp(2.5rem, 5vw, 4rem);
+  --type-2xl: clamp(4rem, 11vw, 8.5rem);
+
+  /* Scheme tokens (spec §8.1) — defaults; HomeShell overrides per active scheme */
+  --scheme-bg: var(--bg);
+  --scheme-bg-warm: var(--bg);
+  --scheme-bg-cool: var(--bg);
+  --scheme-ink: var(--copy);
+  --scheme-ink-soft: var(--copy);
+  --scheme-feature: var(--primary);
+  --scheme-rule: rgba(65, 65, 75, 0.25);
 }
 
 html {
@@ -35,13 +56,14 @@ html {
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--copy);
+  background-color: var(--scheme-bg);
+  color: var(--scheme-ink);
   font-family: var(--font-body);
   font-size: 100%;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.6s ease, color 0.6s ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -70,5 +92,9 @@ h1, h2, h3, h4, h5, h6 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  body {
+    transition: none;
   }
 }
