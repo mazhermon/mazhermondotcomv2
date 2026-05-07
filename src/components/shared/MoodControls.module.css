@@ -1,82 +1,113 @@
 .controls {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  align-items: stretch;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 540px;
 }
 
-/* ── Hybrid mood buttons (icon top, label bottom) ─ */
+/* ── Type-specimen mood cards ────────────────── */
 
 .moodGrid {
   display: grid;
-  grid-template-columns: repeat(2, 96px);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 600px) {
+  .moodGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .moodButton {
-  width: 96px;
-  height: 110px;
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
+  background: var(--scheme-bg-warm);
+  border: 1px solid var(--scheme-rule);
+  border-radius: 0;
+  padding: 1.25rem 1.5rem 1.1rem 1.75rem;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 12px 8px 14px;
-  box-shadow:
-    0 4px 0 rgba(0, 0, 0, 0.18),
-    0 6px 14px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  transition: box-shadow 0.1s ease, transform 0.1s ease;
+  gap: 0.6rem;
+  justify-content: space-between;
+  min-height: 130px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  font-family: inherit;
+  color: var(--scheme-ink);
 }
 
-.moodButton:hover:not([aria-pressed='true']) {
-  box-shadow:
-    0 6px 0 rgba(0, 0, 0, 0.18),
-    0 8px 18px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  transform: translateY(-1px);
+.moodButton:hover {
+  background: var(--scheme-bg-cool);
+  transform: translateY(-2px);
 }
 
 .moodButton[aria-pressed='true'] {
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.18),
-    inset 0 3px 7px rgba(0, 0, 0, 0.22);
-  transform: translateY(3px);
+  background: var(--scheme-ink);
+  color: var(--scheme-bg);
+  border-color: var(--scheme-ink);
 }
 
 .moodButton:focus-visible {
-  outline: 2px solid var(--scheme-ink);
+  outline: 2px solid var(--scheme-feature);
   outline-offset: 3px;
-}
-
-.moodIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
 }
 
 .moodLabel {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-  color: var(--scheme-ink);
-  text-transform: lowercase;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.6;
   line-height: 1;
 }
 
-/* ── Scheme swatches (unchanged behaviour) ───────── */
+.moodWord {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1;
+  display: block;
+}
+
+.moodBar {
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+/* per-mood typefaces */
+.happy {
+  font-family: var(--font-pacifico), cursive;
+}
+
+.sad {
+  font-family: var(--font-cormorant), serif;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+.grumpy {
+  font-family: var(--font-frijole), display, system-ui;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+
+.thinking {
+  font-family: var(--font-playfair), serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* ── Scheme swatches (unchanged behaviour) ───── */
 
 .schemeGroup {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  margin-top: 0.5rem;
 }
 
 .schemeName {
