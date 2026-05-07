@@ -1,0 +1,44 @@
+.card {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--scheme-rule);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease;
+}
+
+.card:hover {
+  transform: translateX(4px);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--scheme-ink);
+  outline-offset: 4px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--type-md);
+  color: var(--scheme-ink);
+  flex: 0 0 auto;
+}
+
+.glyph {
+  color: var(--scheme-feature);
+  font-size: var(--type-sm);
+  flex: 0 0 auto;
+}
+
+.blurb {
+  color: var(--scheme-ink-soft);
+  font-size: var(--type-sm);
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
