@@ -8,7 +8,10 @@ export default function Nav() {
         Maz Hermon
       </Link>
       <ul className={styles.links}>
-        <li><a href="#about">About</a></li>
+        <li><Link href="/code">Code</Link></li>
+        <li><Link href="/music">Music</Link></li>
+        <li><Link href="/mazmatics">Mazmatics</Link></li>
+        <li><Link href="/drawing">Drawing</Link></li>
       </ul>
     </nav>
   )
