@@ -1,0 +1,13 @@
+.shell {
+  display: block;
+  background-color: var(--scheme-bg);
+  color: var(--scheme-ink);
+  transition: background-color 0.6s ease, color 0.6s ease;
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    transition: none;
+  }
+}
