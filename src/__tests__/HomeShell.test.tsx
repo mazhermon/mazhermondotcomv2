@@ -31,6 +31,10 @@ vi.mock('@/components/face/use-face-audio', () => ({
   useFaceAudio: () => ({ playNote: vi.fn() }),
 }))
 
+vi.mock('@/components/shared/CodeFigure', () => ({
+  default: () => <div data-testid="code-figure-mock" />,
+}))
+
 afterEach(() => cleanup())
 
 describe('HomeShell', () => {
