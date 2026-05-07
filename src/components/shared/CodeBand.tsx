@@ -1,9 +1,18 @@
+import type { CSSProperties } from 'react'
 import styles from './CodeBand.module.css'
 import CodeFigure from './CodeFigure'
 
-export default function CodeBand() {
+interface CodeBandProps {
+  theme?: Record<string, string>
+}
+
+export default function CodeBand({ theme }: CodeBandProps) {
   return (
-    <section className={styles.band} aria-labelledby="code-heading">
+    <section
+      className={styles.band}
+      style={theme as CSSProperties | undefined}
+      aria-labelledby="code-heading"
+    >
       <div className={styles.inner}>
         <div className={styles.text}>
           <span className={styles.index}>§ 01 — code</span>

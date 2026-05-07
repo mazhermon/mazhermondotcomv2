@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import styles from './DrawingBand.module.css'
 
 const DRAWINGS = [
@@ -6,9 +7,17 @@ const DRAWINGS = [
   { seed: 'maz-draw-03', alt: 'Drawing placeholder three' },
 ]
 
-export default function DrawingBand() {
+interface DrawingBandProps {
+  theme?: Record<string, string>
+}
+
+export default function DrawingBand({ theme }: DrawingBandProps) {
   return (
-    <section className={styles.band} aria-labelledby="drawing-heading">
+    <section
+      className={styles.band}
+      style={theme as CSSProperties | undefined}
+      aria-labelledby="drawing-heading"
+    >
       <div className={styles.inner}>
         <div className={styles.text}>
           <span className={styles.index}>§ 04 — drawing</span>

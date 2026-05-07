@@ -7,6 +7,7 @@ import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
 import { useFaceAudio } from '@/components/face/use-face-audio'
 import { schemeTokens } from '@/lib/scheme-tokens'
+import { getPalette } from '@/lib/section-themes'
 import Nav from '@/components/layout/Nav'
 import Hero from './Hero'
 import CodeBand from './CodeBand'
@@ -14,6 +15,8 @@ import MusicBand from './MusicBand'
 import MazmaticsBand from './MazmaticsBand'
 import DrawingBand from './DrawingBand'
 import Footer from './Footer'
+import DesignPanel from './DesignPanel'
+import { useThemePicker } from './use-theme-picker'
 import styles from './HomeShell.module.css'
 
 export default function HomeShell() {
@@ -60,6 +63,11 @@ export default function HomeShell() {
   )
 
   const tokens = schemeTokens(COLOUR_SCHEMES[colourIndex]) as CSSProperties
+  const themePicker = useThemePicker()
+  const codeTheme = getPalette('code', themePicker.state.selected.code).vars
+  const musicTheme = getPalette('music', themePicker.state.selected.music).vars
+  const mazmaticsTheme = getPalette('mazmatics', themePicker.state.selected.mazmatics).vars
+  const drawingTheme = getPalette('drawing', themePicker.state.selected.drawing).vars
 
   return (
     <div data-home-shell id="top" className={styles.shell} style={tokens}>
@@ -80,11 +88,17 @@ export default function HomeShell() {
         onSchemeSelect={handleSchemeSelect}
         playNote={playNote}
       />
-      <CodeBand />
-      <MusicBand />
-      <MazmaticsBand />
-      <DrawingBand />
+      <CodeBand theme={codeTheme} />
+      <MusicBand theme={musicTheme} />
+      <MazmaticsBand theme={mazmaticsTheme} />
+      <DrawingBand theme={drawingTheme} />
       <Footer />
+      <DesignPanel
+        state={themePicker.state}
+        onSelect={themePicker.select}
+        onTogglePreferred={themePicker.togglePreferred}
+        onReset={themePicker.reset}
+      />
     </div>
   )
 }

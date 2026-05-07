@@ -1,8 +1,17 @@
+import type { CSSProperties } from 'react'
 import styles from './MazmaticsBand.module.css'
 
-export default function MazmaticsBand() {
+interface MazmaticsBandProps {
+  theme?: Record<string, string>
+}
+
+export default function MazmaticsBand({ theme }: MazmaticsBandProps) {
   return (
-    <section className={styles.band} aria-labelledby="mazmatics-heading">
+    <section
+      className={styles.band}
+      style={theme as CSSProperties | undefined}
+      aria-labelledby="mazmatics-heading"
+    >
       <div className={styles.shapes} aria-hidden="true">
         {/* big background numerals + math symbols, decorative */}
         <span className={styles.symbol} style={{ top: '12%', left: '8%' }}>π</span>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import styles from './MusicBand.module.css'
 
 const COVERS = [
@@ -6,9 +7,17 @@ const COVERS = [
   { seed: 'maz-music-03', alt: 'Album cover placeholder three' },
 ]
 
-export default function MusicBand() {
+interface MusicBandProps {
+  theme?: Record<string, string>
+}
+
+export default function MusicBand({ theme }: MusicBandProps) {
   return (
-    <section className={styles.band} aria-labelledby="music-heading">
+    <section
+      className={styles.band}
+      style={theme as CSSProperties | undefined}
+      aria-labelledby="music-heading"
+    >
       <div className={styles.inner}>
         <div className={styles.gallery} aria-hidden="true">
           <div className={`${styles.cover} ${styles.coverFeatured}`}>
