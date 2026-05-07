@@ -45,6 +45,11 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/.playwright-mcp/
+
+# local screenshots used while iterating on design
+/explore-*.png
+/home-*.png
 
 # brainstorming companion
 .superpowers/
