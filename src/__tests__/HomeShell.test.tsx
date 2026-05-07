@@ -57,13 +57,6 @@ describe('HomeShell', () => {
     expect(headings).toEqual(['Code', 'Music', 'Mazmatics', 'Drawing'])
   })
 
-  it('alternates section tones warm/cool/warm/cool', () => {
-    const { container } = render(<HomeShell />)
-    const tones = Array.from(container.querySelectorAll('section[data-tone]'))
-      .map((el) => el.getAttribute('data-tone'))
-    expect(tones).toEqual(['warm', 'cool', 'warm', 'cool'])
-  })
-
   it('renders the footer with wordmark', () => {
     render(<HomeShell />)
     const footers = screen.getAllByText('Maz Hermon')

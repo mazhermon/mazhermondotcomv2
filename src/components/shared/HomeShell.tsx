@@ -9,11 +9,10 @@ import { useFaceAudio } from '@/components/face/use-face-audio'
 import { schemeTokens } from '@/lib/scheme-tokens'
 import Nav from '@/components/layout/Nav'
 import Hero from './Hero'
-import CategorySection from './CategorySection'
-import CodePreview from './CodePreview'
-import MusicPreview from './MusicPreview'
-import MazmaticsPreview from './MazmaticsPreview'
-import DrawingPreview from './DrawingPreview'
+import CodeBand from './CodeBand'
+import MusicBand from './MusicBand'
+import MazmaticsBand from './MazmaticsBand'
+import DrawingBand from './DrawingBand'
 import Footer from './Footer'
 import styles from './HomeShell.module.css'
 
@@ -81,46 +80,10 @@ export default function HomeShell() {
         onSchemeSelect={handleSchemeSelect}
         playNote={playNote}
       />
-      <CategorySection
-        index="§ 01"
-        title="Code"
-        blurb="Front-end experiments, shipped tools, and conference talks."
-        ctaHref="/code"
-        ctaLabel="See all code"
-        tone="warm"
-      >
-        <CodePreview />
-      </CategorySection>
-      <CategorySection
-        index="§ 02"
-        title="Music"
-        blurb="Aliases I record under and the projects behind each name."
-        ctaHref="/music"
-        ctaLabel="See all music"
-        tone="cool"
-      >
-        <MusicPreview />
-      </CategorySection>
-      <CategorySection
-        index="§ 03"
-        title="Mazmatics"
-        blurb="Tools and small things that help kids feel braver about maths."
-        ctaHref="/mazmatics"
-        ctaLabel="Visit Mazmatics"
-        tone="warm"
-      >
-        <MazmaticsPreview />
-      </CategorySection>
-      <CategorySection
-        index="§ 04"
-        title="Drawing"
-        blurb="A slow, ongoing sketchbook of pen-and-paper drawings."
-        ctaHref="/drawing"
-        ctaLabel="See all drawings"
-        tone="cool"
-      >
-        <DrawingPreview />
-      </CategorySection>
+      <CodeBand />
+      <MusicBand />
+      <MazmaticsBand />
+      <DrawingBand />
       <Footer />
     </div>
   )
