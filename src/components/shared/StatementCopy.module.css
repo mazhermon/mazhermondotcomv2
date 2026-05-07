@@ -1,0 +1,9 @@
+.statement {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-md);
+  line-height: 1.5;
+  max-width: 50ch;
+  color: var(--scheme-ink);
+}
