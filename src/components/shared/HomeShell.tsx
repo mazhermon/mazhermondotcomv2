@@ -7,7 +7,14 @@ import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
 import { useFaceAudio } from '@/components/face/use-face-audio'
 import { schemeTokens } from '@/lib/scheme-tokens'
+import Nav from '@/components/layout/Nav'
 import Hero from './Hero'
+import CategorySection from './CategorySection'
+import CodePreview from './CodePreview'
+import MusicPreview from './MusicPreview'
+import MazmaticsPreview from './MazmaticsPreview'
+import DrawingPreview from './DrawingPreview'
+import Footer from './Footer'
 import styles from './HomeShell.module.css'
 
 export default function HomeShell() {
@@ -56,13 +63,14 @@ export default function HomeShell() {
   const tokens = schemeTokens(COLOUR_SCHEMES[colourIndex]) as CSSProperties
 
   return (
-    <div data-home-shell className={styles.shell} style={tokens}>
+    <div data-home-shell id="top" className={styles.shell} style={tokens}>
       <span
         id="face-announcer"
         aria-live="polite"
         aria-atomic="true"
         className="visually-hidden"
       />
+      <Nav />
       <Hero
         mood={mood}
         colourIndex={colourIndex}
@@ -73,10 +81,47 @@ export default function HomeShell() {
         onSchemeSelect={handleSchemeSelect}
         playNote={playNote}
       />
-      <h2 style={{ position: 'absolute', left: -9999 }}>Code</h2>
-      <h2 style={{ position: 'absolute', left: -9999 }}>Music</h2>
-      <h2 style={{ position: 'absolute', left: -9999 }}>Mazmatics</h2>
-      <h2 style={{ position: 'absolute', left: -9999 }}>Drawing</h2>
+      <CategorySection
+        index="§ 01"
+        title="Code"
+        blurb="Front-end experiments, shipped tools, and conference talks."
+        ctaHref="/code"
+        ctaLabel="See all code"
+        tone="warm"
+      >
+        <CodePreview />
+      </CategorySection>
+      <CategorySection
+        index="§ 02"
+        title="Music"
+        blurb="Aliases I record under and the projects behind each name."
+        ctaHref="/music"
+        ctaLabel="See all music"
+        tone="cool"
+      >
+        <MusicPreview />
+      </CategorySection>
+      <CategorySection
+        index="§ 03"
+        title="Mazmatics"
+        blurb="Tools and small things that help kids feel braver about maths."
+        ctaHref="/mazmatics"
+        ctaLabel="Visit Mazmatics"
+        tone="warm"
+      >
+        <MazmaticsPreview />
+      </CategorySection>
+      <CategorySection
+        index="§ 04"
+        title="Drawing"
+        blurb="A slow, ongoing sketchbook of pen-and-paper drawings."
+        ctaHref="/drawing"
+        ctaLabel="See all drawings"
+        tone="cool"
+      >
+        <DrawingPreview />
+      </CategorySection>
+      <Footer />
     </div>
   )
 }

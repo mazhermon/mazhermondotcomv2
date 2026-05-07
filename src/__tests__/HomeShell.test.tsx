@@ -37,7 +37,6 @@ describe('HomeShell', () => {
   it('sets --scheme-bg from the active scheme on the wrapper', () => {
     const { container } = render(<HomeShell />)
     const wrapper = container.querySelector('[data-home-shell]') as HTMLElement
-    expect(wrapper).not.toBeNull()
     expect(wrapper.style.getPropertyValue('--scheme-bg')).toBe(
       COLOUR_SCHEMES[0].background,
     )
@@ -50,12 +49,24 @@ describe('HomeShell', () => {
     expect(announcer?.getAttribute('aria-live')).toBe('polite')
   })
 
-  it('renders all four category sections in order', () => {
+  it('renders the four category sections in spec order Code → Music → Mazmatics → Drawing', () => {
     render(<HomeShell />)
-    const headings = screen.getAllByRole('heading', { level: 2 })
-    const text = headings.map((h) => h.textContent)
-    expect(text).toEqual(
-      expect.arrayContaining(['Code', 'Music', 'Mazmatics', 'Drawing']),
-    )
+    const headings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => h.textContent)
+    expect(headings).toEqual(['Code', 'Music', 'Mazmatics', 'Drawing'])
+  })
+
+  it('alternates section tones warm/cool/warm/cool', () => {
+    const { container } = render(<HomeShell />)
+    const tones = Array.from(container.querySelectorAll('section[data-tone]'))
+      .map((el) => el.getAttribute('data-tone'))
+    expect(tones).toEqual(['warm', 'cool', 'warm', 'cool'])
+  })
+
+  it('renders the footer with wordmark', () => {
+    render(<HomeShell />)
+    const footers = screen.getAllByText('Maz Hermon')
+    expect(footers.length).toBeGreaterThanOrEqual(1)
   })
 })
