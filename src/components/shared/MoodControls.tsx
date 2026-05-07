@@ -10,13 +10,6 @@ type PresetMood = keyof typeof MOOD_PRESETS
 
 const PRESET_MOODS: PresetMood[] = ['happy', 'sad', 'grumpy', 'thinking']
 
-const MOOD_LABELS: Record<PresetMood, string> = {
-  happy: '№ 01 — script',
-  sad: '№ 02 — thin serif',
-  grumpy: '№ 03 — display',
-  thinking: '№ 04 — italic serif',
-}
-
 const MOOD_FONT_CLASS: Record<PresetMood, string> = {
   happy: styles.happy,
   sad: styles.sad,
@@ -51,7 +44,6 @@ export default function MoodControls({
             aria-label={m}
             aria-pressed={m === mood}
           >
-            <span className={styles.moodLabel}>{MOOD_LABELS[m]}</span>
             <span className={`${styles.moodWord} ${MOOD_FONT_CLASS[m]}`}>{m}</span>
             <span className={styles.moodBar} aria-hidden="true" />
           </button>
