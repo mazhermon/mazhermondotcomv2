@@ -1,11 +1,18 @@
 import type { Metadata } from 'next'
-import { Quicksand } from 'next/font/google'
+import { Quicksand, Bricolage_Grotesque } from 'next/font/google'
 import './globals.css'
 
 const quicksand = Quicksand({
   subsets: ['latin'],
   weight: ['400', '700'],
   variable: '--font-quicksand',
+})
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  axes: ['opsz'],
+  weight: 'variable',
+  variable: '--font-bricolage',
 })
 
 export const metadata: Metadata = {
@@ -31,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={quicksand.variable}>
+    <html lang="en" className={`${quicksand.variable} ${bricolage.variable}`}>
       <body>
         <main>{children}</main>
       </body>
