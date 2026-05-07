@@ -48,8 +48,8 @@ next-env.d.ts
 /.playwright-mcp/
 
 # local screenshots used while iterating on design
-/explore-*.png
-/home-*.png
+/*.png
+!/public/**/*.png
 
 # brainstorming companion
 .superpowers/
