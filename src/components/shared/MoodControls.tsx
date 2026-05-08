@@ -32,18 +32,17 @@ export default function MoodControls({
 }: MoodControlsProps) {
   return (
     <div className={styles.controls}>
-      <div className={styles.moodGrid}>
+      <div className={styles.moodRow} role="radiogroup" aria-label="Mood">
         {PRESET_MOODS.map((m) => (
           <button
             key={m}
             type="button"
-            className={styles.moodButton}
+            role="radio"
+            className={`${styles.moodButton} ${MOOD_FONT_CLASS[m]}`}
             onClick={() => onMoodPresetSelect(m)}
-            aria-label={m}
-            aria-pressed={m === mood}
+            aria-checked={m === mood}
           >
-            <span className={`${styles.moodWord} ${MOOD_FONT_CLASS[m]}`}>{m}</span>
-            <span className={styles.moodBar} aria-hidden="true" />
+            {m}
           </button>
         ))}
       </div>

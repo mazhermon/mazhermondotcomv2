@@ -13,27 +13,23 @@ const defaultProps = {
 }
 
 describe('MoodControls mood buttons', () => {
-  it('renders 4 mood buttons with correct aria-labels', () => {
+  it('renders 4 mood radios in a single radiogroup', () => {
     render(<MoodControls {...defaultProps} />)
+    const group = screen.getByRole('radiogroup', { name: /mood/i })
+    expect(group).toBeInTheDocument()
     for (const m of ['happy', 'sad', 'grumpy', 'thinking']) {
-      expect(screen.getByRole('button', { name: m })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: m })).toBeInTheDocument()
     }
   })
 
-  it('renders the mood label text underneath each icon', () => {
-    render(<MoodControls {...defaultProps} />)
-    const happyBtn = screen.getByRole('button', { name: 'happy' })
-    expect(happyBtn.textContent).toContain('happy')
-  })
-
-  it('marks the active mood as aria-pressed=true', () => {
+  it('marks the active mood with aria-checked=true', () => {
     render(<MoodControls {...defaultProps} mood="grumpy" />)
-    expect(screen.getByRole('button', { name: 'grumpy' })).toHaveAttribute(
-      'aria-pressed',
+    expect(screen.getByRole('radio', { name: 'grumpy' })).toHaveAttribute(
+      'aria-checked',
       'true',
     )
-    expect(screen.getByRole('button', { name: 'happy' })).toHaveAttribute(
-      'aria-pressed',
+    expect(screen.getByRole('radio', { name: 'happy' })).toHaveAttribute(
+      'aria-checked',
       'false',
     )
   })
@@ -43,7 +39,7 @@ describe('MoodControls mood buttons', () => {
     render(
       <MoodControls {...defaultProps} onMoodPresetSelect={onMoodPresetSelect} />,
     )
-    await userEvent.click(screen.getByRole('button', { name: 'sad' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'sad' }))
     expect(onMoodPresetSelect).toHaveBeenCalledWith('sad')
   })
 

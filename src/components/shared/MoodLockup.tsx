@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import styles from './MoodLockup.module.css'
@@ -10,6 +10,8 @@ gsap.registerPlugin(useGSAP)
 
 interface MoodLockupProps {
   mood: Mood
+  /** Optional per-letter note trigger; one call fires as each letter lands. */
+  playNote?: (i: number) => void
 }
 
 const MOOD_FONT: Record<Mood, CSSProperties> = {
@@ -28,39 +30,57 @@ const MOOD_FONT: Record<Mood, CSSProperties> = {
   },
 }
 
-type MoodAnimRunner = (letters: HTMLElement[]) => void
+type MoodAnimRunner = (
+  letters: HTMLElement[],
+  playNote: (i: number) => void,
+) => void
 
 /**
- * Per-mood animation character — each emotion gets its own physics:
+ * Per-mood animation character — each emotion gets its own physics, and one
+ * note fires as each letter lands:
  *  · happy: bouncy spring up + slight rotation (back.out, joyful)
- *  · sad: heavy droop down from above, slow weary fade (power3.out)
+ *  · sad: slow weary droop from above, drawn-out cadence (power3.out)
  *  · grumpy: each letter STOMPS down; landed letters jolt in sympathy
  *  · thinking: slow tilt-in from rotation, contemplative (power3.inOut)
  */
 const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
-  happy: (letters) => {
-    gsap.fromTo(
-      letters,
-      { y: 22, rotate: -10, scale: 0.86, opacity: 0 },
-      {
-        y: 0,
-        rotate: 0,
-        scale: 1,
-        opacity: 1,
-        ease: 'back.out(2.4)',
-        duration: 0.6,
-        stagger: 0.05,
-      },
-    )
+  happy: (letters, playNote) => {
+    const tl = gsap.timeline()
+    const stride = 0.05
+    letters.forEach((letter, i) => {
+      const t = i * stride
+      tl.call(() => playNote(i), [], t)
+      tl.fromTo(
+        letter,
+        { y: 22, rotate: -10, scale: 0.86, opacity: 0 },
+        {
+          y: 0,
+          rotate: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'back.out(2.4)',
+          duration: 0.6,
+        },
+        t,
+      )
+    })
   },
-  sad: (letters) => {
-    gsap.fromTo(
-      letters,
-      { y: -20, opacity: 0 },
-      { y: 0, opacity: 1, ease: 'power3.out', duration: 1.0, stagger: 0.11 },
-    )
+  sad: (letters, playNote) => {
+    // Slowed considerably: heavier mood → longer fall, more space between letters.
+    const tl = gsap.timeline()
+    const stride = 0.22
+    letters.forEach((letter, i) => {
+      const t = i * stride
+      tl.call(() => playNote(i), [], t)
+      tl.fromTo(
+        letter,
+        { y: -24, opacity: 0 },
+        { y: 0, opacity: 1, ease: 'power3.out', duration: 1.6 },
+        t,
+      )
+    })
   },
-  grumpy: (letters) => {
+  grumpy: (letters, playNote) => {
     gsap.set(letters, { y: -32, opacity: 0, scaleY: 1.08, scaleX: 0.95, rotate: 0, x: 0 })
 
     const tl = gsap.timeline()
@@ -68,6 +88,7 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
 
     letters.forEach((letter, i) => {
       const t = i * stride
+      tl.call(() => playNote(i), [], t)
 
       tl.to(
         letter,
@@ -111,24 +132,34 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
       })
     })
   },
-  thinking: (letters) => {
-    gsap.fromTo(
-      letters,
-      { rotate: -12, x: -8, opacity: 0 },
-      {
-        rotate: 0,
-        x: 0,
-        opacity: 1,
-        ease: 'power3.inOut',
-        duration: 0.85,
-        stagger: 0.1,
-      },
-    )
+  thinking: (letters, playNote) => {
+    const tl = gsap.timeline()
+    const stride = 0.1
+    letters.forEach((letter, i) => {
+      const t = i * stride
+      tl.call(() => playNote(i), [], t)
+      tl.fromTo(
+        letter,
+        { rotate: -12, x: -8, opacity: 0 },
+        {
+          rotate: 0,
+          x: 0,
+          opacity: 1,
+          ease: 'power3.inOut',
+          duration: 0.85,
+        },
+        t,
+      )
+    })
   },
 }
 
-export default function MoodLockup({ mood }: MoodLockupProps) {
+export default function MoodLockup({ mood, playNote }: MoodLockupProps) {
   const wordRef = useRef<HTMLSpanElement>(null)
+  const playNoteRef = useRef(playNote)
+  useEffect(() => {
+    playNoteRef.current = playNote
+  }, [playNote])
 
   useGSAP(
     () => {
@@ -153,7 +184,8 @@ export default function MoodLockup({ mood }: MoodLockupProps) {
         return
       }
 
-      MOOD_ANIM[mood](Array.from(letters))
+      const fire = (i: number) => playNoteRef.current?.(i)
+      MOOD_ANIM[mood](Array.from(letters), fire)
     },
     { scope: wordRef, dependencies: [mood] },
   )
@@ -169,29 +201,29 @@ export default function MoodLockup({ mood }: MoodLockupProps) {
         Hi, I&rsquo;m Maz. I make things on the web &mdash; code, music, drawings,
         and tools to help kids feel braver about maths.
       </h1>
-      <p className={styles.attribution}>
+      <p className={styles.currently}>
         <span className={styles.dash} aria-hidden="true">— </span>
         <span className={styles.name}>Maz</span>
-        <span className={styles.pre}>, currently </span>
-        <span
-          ref={wordRef}
-          className={styles.word}
-          style={MOOD_FONT[mood]}
-          data-mood-word
-          aria-label={mood}
-        >
-          {letters.map((c, i) => (
-            <span
-              key={`${mood}-${i}`}
-              className={styles.letter}
-              data-letter
-              aria-hidden="true"
-            >
-              {c}
-            </span>
-          ))}
-        </span>
+        <span className={styles.pre}>, currently:</span>
       </p>
+      <span
+        ref={wordRef}
+        className={styles.word}
+        style={MOOD_FONT[mood]}
+        data-mood-word
+        aria-label={mood}
+      >
+        {letters.map((c, i) => (
+          <span
+            key={`${mood}-${i}`}
+            className={styles.letter}
+            data-letter
+            aria-hidden="true"
+          >
+            {c}
+          </span>
+        ))}
+      </span>
     </div>
   )
 }

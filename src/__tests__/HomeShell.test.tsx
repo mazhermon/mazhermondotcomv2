@@ -9,8 +9,9 @@ vi.mock('gsap', () => ({
     set: vi.fn(),
     fromTo: vi.fn(),
     timeline: vi.fn(() => {
-      const tl: { to: ReturnType<typeof vi.fn>; call: ReturnType<typeof vi.fn> } = {
+      const tl = {
         to: vi.fn().mockReturnThis(),
+        fromTo: vi.fn().mockReturnThis(),
         call: vi.fn().mockReturnThis(),
       }
       return tl

@@ -19,6 +19,8 @@ interface MazFaceProps {
   onMoodChange: (nextMood: Mood) => void
   onSchemeChange: (nextIndex: number) => void
   playNote: (index: number) => void
+  /** Disable the mirror-flip animation but keep colour-scheme changes. */
+  flipEnabled?: boolean
 }
 
 const FLIP_GROUP_ORDER = [
@@ -35,7 +37,16 @@ const FLIP_GROUP_ORDER = [
   'glasses',
 ]
 
-export default function MazFace({ heroRef, mood, colourIndex, flipKey, onMoodChange, onSchemeChange, playNote }: MazFaceProps) {
+export default function MazFace({
+  heroRef,
+  mood,
+  colourIndex,
+  flipKey,
+  onMoodChange,
+  onSchemeChange,
+  playNote,
+  flipEnabled = true,
+}: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const hoveredGroupRef = useRef<Element | null>(null)
@@ -53,12 +64,13 @@ export default function MazFace({ heroRef, mood, colourIndex, flipKey, onMoodCha
     () => false,
   )
 
-  // Hooks
+  // Hooks. onStaggerStep is intentionally omitted here — sound now fires
+  // per letter from MoodLockup. If flipEnabled is restored, re-add it.
   const { triggerFlip, getColourIndex, getIsFlipped } = useFaceAnimation({
     containerRef,
     heroRef,
-    onStaggerStep: (i) => playNote(i),
     reducedMotion,
+    flipEnabled,
   })
 
   // Trigger flip animation whenever colourIndex or flipKey changes

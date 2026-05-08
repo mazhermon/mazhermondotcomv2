@@ -9,7 +9,11 @@ vi.mock('@gsap/react', () => ({
 }))
 
 vi.mock('gsap', () => {
-  const tl = { to: vi.fn().mockReturnThis() }
+  const tl = {
+    to: vi.fn().mockReturnThis(),
+    fromTo: vi.fn().mockReturnThis(),
+    call: vi.fn().mockReturnThis(),
+  }
   return {
     default: {
       set: vi.fn(),

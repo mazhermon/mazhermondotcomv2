@@ -27,6 +27,12 @@ interface UseFaceAnimationOptions {
   heroRef?: React.RefObject<HTMLElement | null>
   onStaggerStep?: (index: number) => void
   reducedMotion: boolean
+  /**
+   * When false, triggerFlip just swaps the colour scheme without animating
+   * the mirror flip. The `isFlipped` state is kept in sync with reality
+   * (always false) so eye tracking stays correct.
+   */
+  flipEnabled?: boolean
 }
 
 export function useFaceAnimation({
@@ -34,6 +40,7 @@ export function useFaceAnimation({
   heroRef,
   onStaggerStep,
   reducedMotion,
+  flipEnabled = true,
 }: UseFaceAnimationOptions) {
   const isAnimatingRef = useRef(false)
   const isFlippedRef = useRef(false)
@@ -82,14 +89,25 @@ export function useFaceAnimation({
     const svgOrigin = '222.625 217.095'
 
     if (reducedMotion) {
-      FLIP_GROUP_ORDER.forEach((groupClass) => {
-        const group = container.querySelector(`.${CSS.escape(groupClass)}`)
-        if (group) {
-          gsap.set(group, { scaleX: targetScaleX, svgOrigin })
-        }
-      })
+      if (flipEnabled) {
+        FLIP_GROUP_ORDER.forEach((groupClass) => {
+          const group = container.querySelector(`.${CSS.escape(groupClass)}`)
+          if (group) {
+            gsap.set(group, { scaleX: targetScaleX, svgOrigin })
+          }
+        })
+        isFlippedRef.current = !isFlippedRef.current
+      }
       applyColourScheme(nextScheme)
-      isFlippedRef.current = !isFlippedRef.current
+      colourIndexRef.current = nextIndex
+      isAnimatingRef.current = false
+      return
+    }
+
+    if (!flipEnabled) {
+      // Skip the mirror animation but still apply the new palette so
+      // swatch / mood-preset clicks still register visually.
+      applyColourScheme(nextScheme)
       colourIndexRef.current = nextIndex
       isAnimatingRef.current = false
       return

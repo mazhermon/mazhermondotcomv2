@@ -7,6 +7,10 @@ import MoodLockup from './MoodLockup'
 import MoodControls from './MoodControls'
 import styles from './Hero.module.css'
 
+// Flip animation is parked for now — turn this back on to restore the
+// scaleX(-1) mirror flip on cheek-click and mood-preset selection.
+const FLIP_ENABLED = false
+
 interface HeroProps {
   mood: Mood
   colourIndex: number
@@ -41,10 +45,11 @@ export default function Hero({
           onMoodChange={onMoodChange}
           onSchemeChange={onSchemeChange}
           playNote={playNote}
+          flipEnabled={FLIP_ENABLED}
         />
       </div>
       <div className={styles.textColumn}>
-        <MoodLockup mood={mood} />
+        <MoodLockup mood={mood} playNote={playNote} />
         <div className={styles.controls}>
           <MoodControls
             mood={mood}
