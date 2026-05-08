@@ -45,7 +45,7 @@ export default function Hero({
         />
       </div>
       <div className={styles.textColumn}>
-        <MoodLockup mood={mood} issue="№ 04" meta="2026 — vol. ii" />
+        <MoodLockup mood={mood} />
         <StatementCopy />
         <div className={styles.controls}>
           <MoodControls

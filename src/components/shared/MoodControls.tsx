@@ -30,8 +30,6 @@ export default function MoodControls({
   onMoodPresetSelect,
   onSchemeSelect,
 }: MoodControlsProps) {
-  const currentScheme = COLOUR_SCHEMES[colourIndex]
-
   return (
     <div className={styles.controls}>
       <div className={styles.moodGrid}>
@@ -50,7 +48,6 @@ export default function MoodControls({
         ))}
       </div>
       <div className={styles.schemeGroup}>
-        <p className={styles.schemeName}>{currentScheme.name}</p>
         <div className={styles.swatchRow}>
           {COLOUR_SCHEMES.map((scheme, i) => (
             <button
