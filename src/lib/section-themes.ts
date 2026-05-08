@@ -170,17 +170,17 @@ export const SECTION_PALETTES: Record<SectionId, Palette[]> = {
     {
       id: 'pink-pop',
       name: 'Pink Pop',
-      description: 'Soft pink, magenta ink, sunshine accent',
+      description: 'Soft pink, deep magenta ink, magenta accent',
       vars: {
         '--maz-bg': '#fbe6ee',
         '--maz-bg-deep': '#f7c8d8',
         '--maz-ink': '#6b1f3e',
         '--maz-ink-soft': '#93425f',
-        '--maz-accent': '#ffd60a',
+        '--maz-accent': '#c83a8a',
         '--maz-card': '#ffffff',
         '--maz-card-shadow': 'rgba(107, 31, 62, 0.18)',
       },
-      swatches: ['#fbe6ee', '#6b1f3e', '#ffd60a'],
+      swatches: ['#fbe6ee', '#6b1f3e', '#c83a8a'],
     },
     {
       id: 'lime-fizz',

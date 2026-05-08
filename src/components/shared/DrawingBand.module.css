@@ -120,7 +120,7 @@
   position: relative;
   overflow: hidden;
   background: #fff;
-  padding: 0.6rem 0.6rem 1.5rem;
+  padding: 0.3rem;
   box-shadow:
     0 1px 0 rgba(0, 0, 0, 0.04),
     0 12px 24px rgba(42, 42, 42, 0.12);
