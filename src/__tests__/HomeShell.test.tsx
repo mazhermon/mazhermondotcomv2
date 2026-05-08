@@ -8,7 +8,13 @@ vi.mock('gsap', () => ({
     to: vi.fn(),
     set: vi.fn(),
     fromTo: vi.fn(),
-    timeline: vi.fn(() => ({ to: vi.fn(), call: vi.fn() })),
+    timeline: vi.fn(() => {
+      const tl: { to: ReturnType<typeof vi.fn>; call: ReturnType<typeof vi.fn> } = {
+        to: vi.fn().mockReturnThis(),
+        call: vi.fn().mockReturnThis(),
+      }
+      return tl
+    }),
     registerPlugin: vi.fn(),
   },
 }))

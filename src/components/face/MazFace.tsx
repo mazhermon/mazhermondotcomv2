@@ -54,7 +54,7 @@ export default function MazFace({ heroRef, mood, colourIndex, flipKey, onMoodCha
   )
 
   // Hooks
-  const { triggerFlip, getColourIndex } = useFaceAnimation({
+  const { triggerFlip, getColourIndex, getIsFlipped } = useFaceAnimation({
     containerRef,
     heroRef,
     onStaggerStep: (i) => playNote(i),
@@ -77,6 +77,8 @@ export default function MazFace({ heroRef, mood, colourIndex, flipKey, onMoodCha
     rightEyeCentre: { x: 248.25, y: 168.19 },
     maxRadius: 4,
     enabled: !reducedMotion,
+    isFlipped: getIsFlipped,
+    flipCentreX: 222.625,
   })
 
   useMoodAnimation({ containerRef, mood, reducedMotion })

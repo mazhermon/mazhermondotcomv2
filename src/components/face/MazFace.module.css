@@ -48,6 +48,16 @@
   opacity: 0;
 }
 
+/* Glasses appear only when the mood is thinking */
+.faceContainer [class~='glasses'] {
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.faceContainer[data-mood='thinking'] [class~='glasses'] {
+  opacity: 1;
+}
+
 /* Pupil positioning */
 .faceContainer :global(.smile_eye-pupils) {
   opacity: 1;

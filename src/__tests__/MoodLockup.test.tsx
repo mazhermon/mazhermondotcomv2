@@ -8,13 +8,18 @@ vi.mock('@gsap/react', () => ({
   },
 }))
 
-vi.mock('gsap', () => ({
-  default: {
-    set: vi.fn(),
-    fromTo: vi.fn(),
-    registerPlugin: vi.fn(),
-  },
-}))
+vi.mock('gsap', () => {
+  const tl = { to: vi.fn().mockReturnThis() }
+  return {
+    default: {
+      set: vi.fn(),
+      to: vi.fn(),
+      fromTo: vi.fn(),
+      timeline: vi.fn(() => tl),
+      registerPlugin: vi.fn(),
+    },
+  }
+})
 
 afterEach(() => cleanup())
 

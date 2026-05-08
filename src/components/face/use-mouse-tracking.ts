@@ -31,6 +31,10 @@ interface UseMouseTrackingOptions {
   rightEyeCentre: EyeCentre
   maxRadius: number
   enabled: boolean
+  /** Live getter for whether the face is horizontally flipped (mirrored). */
+  isFlipped?: () => boolean
+  /** SVG x-coordinate to mirror around when isFlipped() is true. */
+  flipCentreX?: number
 }
 
 export function useMouseTracking({
@@ -39,6 +43,8 @@ export function useMouseTracking({
   rightEyeCentre,
   maxRadius,
   enabled,
+  isFlipped,
+  flipCentreX,
 }: UseMouseTrackingOptions) {
   const leftPupilRef = useRef<SVGElement | null>(null)
   const rightPupilRef = useRef<SVGElement | null>(null)
@@ -62,49 +68,76 @@ export function useMouseTracking({
       const svgX = (clientX - rect.left) * scaleX
       const svgY = (clientY - rect.top) * scaleY
 
+      const flipped = isFlipped?.() ?? false
+      const cx = flipCentreX ?? 0
+
+      // Visible eye centres in world space — when flipped, the two pupil
+      // elements swap visible sides, and each rendered position is mirrored
+      // around cx.
+      const visibleLeftCentre = flipped
+        ? { x: 2 * cx - rightEyeCentre.x, y: rightEyeCentre.y }
+        : leftEyeCentre
+      const visibleRightCentre = flipped
+        ? { x: 2 * cx - leftEyeCentre.x, y: leftEyeCentre.y }
+        : rightEyeCentre
+
       const leftOffset = clampPupilOffset(
-        svgX - leftEyeCentre.x,
-        svgY - leftEyeCentre.y,
+        svgX - visibleLeftCentre.x,
+        svgY - visibleLeftCentre.y,
         maxRadius,
       )
       const rightOffset = clampPupilOffset(
-        svgX - rightEyeCentre.x,
-        svgY - rightEyeCentre.y,
+        svgX - visibleRightCentre.x,
+        svgY - visibleRightCentre.y,
         maxRadius,
       )
 
-      const leftPupil = leftPupilRef.current
-      const rightPupil = rightPupilRef.current
+      // When the parent group has scaleX(-1), the local translate's x is
+      // mirrored on render. Negate the local x to compensate so the rendered
+      // displacement matches the world-space offset we computed.
+      const sign = flipped ? -1 : 1
 
-      if (leftPupil) {
-        leftPupil.setAttribute(
+      // After flip the elements swap visible sides — the element holding the
+      // visible-left pupil is rightPupilRef, and vice versa.
+      const visibleLeftEl = flipped ? rightPupilRef.current : leftPupilRef.current
+      const visibleRightEl = flipped ? leftPupilRef.current : rightPupilRef.current
+
+      if (visibleLeftEl) {
+        visibleLeftEl.setAttribute(
           'transform',
-          `translate(${leftOffset.x}, ${leftOffset.y})`,
+          `translate(${sign * leftOffset.x}, ${leftOffset.y})`,
         )
       }
-      if (rightPupil) {
-        rightPupil.setAttribute(
+      if (visibleRightEl) {
+        visibleRightEl.setAttribute(
           'transform',
-          `translate(${rightOffset.x}, ${rightOffset.y})`,
+          `translate(${sign * rightOffset.x}, ${rightOffset.y})`,
         )
       }
     },
-    [svgRef, leftEyeCentre, rightEyeCentre, maxRadius, enabled],
+    [svgRef, leftEyeCentre, rightEyeCentre, maxRadius, enabled, isFlipped, flipCentreX],
   )
 
-  const lockPupils = useCallback((x: number, y: number, durationMs: number) => {
-    const leftPupil = leftPupilRef.current
-    const rightPupil = rightPupilRef.current
+  const lockPupils = useCallback(
+    (x: number, y: number, durationMs: number) => {
+      const leftPupil = leftPupilRef.current
+      const rightPupil = rightPupilRef.current
 
-    if (leftPupil) leftPupil.setAttribute('transform', `translate(${x}, ${y})`)
-    if (rightPupil) rightPupil.setAttribute('transform', `translate(${x}, ${y})`)
+      const flipped = isFlipped?.() ?? false
+      const sign = flipped ? -1 : 1
+      const tx = sign * x
 
-    isLockedRef.current = true
-    if (lockTimeoutRef.current) clearTimeout(lockTimeoutRef.current)
-    lockTimeoutRef.current = setTimeout(() => {
-      isLockedRef.current = false
-    }, durationMs)
-  }, [])
+      if (leftPupil) leftPupil.setAttribute('transform', `translate(${tx}, ${y})`)
+      if (rightPupil) rightPupil.setAttribute('transform', `translate(${tx}, ${y})`)
+
+      isLockedRef.current = true
+      if (lockTimeoutRef.current) clearTimeout(lockTimeoutRef.current)
+      lockTimeoutRef.current = setTimeout(() => {
+        isLockedRef.current = false
+      }, durationMs)
+    },
+    [isFlipped],
+  )
 
   useEffect(() => {
     if (!enabled) return
