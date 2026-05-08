@@ -4,7 +4,19 @@ import HomeShell from '@/components/shared/HomeShell'
 import { COLOUR_SCHEMES } from '@/components/face/colour-schemes'
 
 vi.mock('gsap', () => ({
-  default: { to: vi.fn(), set: vi.fn(), timeline: vi.fn(() => ({ to: vi.fn(), call: vi.fn() })), registerPlugin: vi.fn() },
+  default: {
+    to: vi.fn(),
+    set: vi.fn(),
+    fromTo: vi.fn(),
+    timeline: vi.fn(() => ({ to: vi.fn(), call: vi.fn() })),
+    registerPlugin: vi.fn(),
+  },
+}))
+
+vi.mock('@gsap/react', () => ({
+  useGSAP: (fn: () => void) => {
+    fn()
+  },
 }))
 
 vi.mock('@/components/face/use-face-animation', () => ({
