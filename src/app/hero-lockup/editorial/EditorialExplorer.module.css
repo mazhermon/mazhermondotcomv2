@@ -1,0 +1,858 @@
+/* ─────────────────────────────────────────────────
+   Editorial Poster — 10 variations
+   ───────────────────────────────────────────────── */
+
+.page {
+  --paper: #f6f1e7;
+  --ink: #1b1b1f;
+  --ink-soft: #4a4a55;
+  --accent: #c83a23;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-quicksand), sans-serif;
+  min-height: 100vh;
+  padding-bottom: 8rem;
+}
+
+.header {
+  padding: 4rem clamp(1.5rem, 5vw, 4rem) 2rem;
+  border-bottom: 1px solid rgba(27, 27, 31, 0.18);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.kicker {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.title {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  margin: 0.5rem 0 0;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  margin: 1.25rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.moodBar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem clamp(1.5rem, 5vw, 4rem);
+  background: rgba(246, 241, 231, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(27, 27, 31, 0.12);
+  margin-top: 1.5rem;
+}
+
+.moodBarLabel {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-right: 0.5rem;
+}
+
+.moodBarRow {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.moodBarBtn {
+  background: transparent;
+  border: 1px solid rgba(27, 27, 31, 0.2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.45em 0.95em;
+  border-radius: 999px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.moodBarBtn:hover { background: rgba(27, 27, 31, 0.05); }
+
+.moodBarBtn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.section {
+  padding: 3rem clamp(1.5rem, 5vw, 4rem) 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.sectionHead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: baseline;
+  margin-bottom: 1.5rem;
+}
+
+.sectionNumber {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
+  color: var(--accent);
+}
+
+.sectionTitle {
+  font-family: var(--font-dm-serif), serif;
+  font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+  margin: 0;
+  font-weight: 400;
+}
+
+.sectionDesc {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin: 0.3rem 0 0;
+  max-width: 60ch;
+}
+
+.canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 480px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(27, 27, 31, 0.1);
+}
+
+@media (max-width: 800px) { .canvas { aspect-ratio: 4 / 5; min-height: 0; } }
+
+/* ════════════ shared editorial primitives ════════════ */
+
+.canvas {
+  background: #f3eede;
+  color: #1c1b1c;
+}
+
+/* ── 01 · Centred Cover ───────────────────────── */
+
+.e1 {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4vw, 4rem);
+  text-align: center;
+  gap: 0.85rem;
+  position: relative;
+}
+
+.e1 .e1Issue {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.e1Ornament {
+  width: 80px;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+  margin: 0.5rem 0;
+}
+
+.e1Ornament::before,
+.e1Ornament::after {
+  content: '✦';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+}
+
+.e1Ornament::before { left: -1.4em; }
+.e1Ornament::after { right: -1.4em; }
+
+.e1Preamble {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+.e1Word {
+  font-size: clamp(5rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.e1Statement {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  line-height: 1.55;
+  max-width: 56ch;
+  color: rgba(28, 27, 28, 0.75);
+  margin-top: 1rem;
+}
+
+/* ── 02 · Index Card ──────────────────────────── */
+
+.e2 {
+  height: 100%;
+  padding: clamp(1.75rem, 3vw, 2.75rem);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 35px,
+      rgba(28, 27, 28, 0.08) 35px 36px
+    ),
+    #fbf7e8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.e2::before {
+  content: '';
+  position: absolute;
+  left: clamp(2.25rem, 4vw, 3.5rem);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(200, 58, 35, 0.55);
+}
+
+.e2Header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  padding-left: 1.1rem;
+}
+
+.e2HeaderRight { opacity: 0.6; }
+
+.e2Body {
+  padding-left: 1.1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.e2Field {
+  font-size: 0.6rem;
+  letter-spacing: 0.32em;
+  opacity: 0.5;
+  font-weight: 400;
+}
+
+.e2Word {
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--accent);
+  grid-column: 2;
+}
+
+.e2Statement {
+  padding-left: 1.1rem;
+  margin-top: auto;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 56ch;
+  border-top: 1px solid rgba(28, 27, 28, 0.2);
+  padding-top: 0.85rem;
+}
+
+/* ── 03 · Cover & Spine ───────────────────────── */
+
+.e3 {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  background: #f0e9d4;
+}
+
+.e3Spine {
+  background: #2a2a32;
+  color: #f3eedb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.e3SpineText {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 0.9rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.e3Main {
+  position: relative;
+  padding: clamp(2rem, 4vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.e3Top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.e3Preamble {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.e3Word {
+  font-size: clamp(5rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+.e3Bottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: end;
+  border-top: 1px solid rgba(28, 27, 28, 0.4);
+  padding-top: 0.85rem;
+}
+
+.e3Statement {
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 50ch;
+}
+
+.e3Folio {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: 1.5rem;
+}
+
+/* ── 04 · Pull Quote with Attribution ─────────── */
+
+.e4 {
+  height: 100%;
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 5vw, 6rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.e4OpenQuote {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(6rem, 14vw, 12rem);
+  line-height: 0.5;
+  color: var(--accent);
+  margin-bottom: -0.1em;
+  align-self: flex-start;
+}
+
+.e4Statement {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.5rem, 3.5vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  max-width: 28ch;
+  margin: 0;
+}
+
+.e4Attribution {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
+
+.e4AttrDash { color: rgba(28, 27, 28, 0.5); }
+
+.e4AttrName { font-weight: 700; }
+
+.e4AttrPrefix { color: rgba(28, 27, 28, 0.65); }
+
+.e4Word {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* ── 05 · Chapter Heading ─────────────────────── */
+
+.e5 {
+  height: 100%;
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 5vw, 6rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+}
+
+.e5Folio {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.e5Chapter {
+  font-family: var(--font-dm-serif), serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.005em;
+}
+
+.e5Subtitle {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  line-height: 1.2;
+  color: rgba(28, 27, 28, 0.75);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.e5Word {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--accent);
+  line-height: 1;
+}
+
+.e5Ornament {
+  margin: 1rem 0;
+  font-size: 1.25rem;
+  letter-spacing: 1.5em;
+  color: rgba(28, 27, 28, 0.5);
+}
+
+.e5Statement {
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+  line-height: 1.6;
+  max-width: 56ch;
+  font-style: italic;
+}
+
+/* ── 06 · Departments Grid ────────────────────── */
+
+.e6 {
+  height: 100%;
+  padding: clamp(2rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 0.75rem;
+}
+
+.e6Header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 0.5rem;
+}
+
+.e6Cell {
+  border: 1px solid rgba(28, 27, 28, 0.18);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.e6CellLabel { opacity: 0.55; font-size: 0.55rem; letter-spacing: 0.32em; }
+
+.e6Feature {
+  grid-column: 1 / -1;
+  border: 1px solid rgba(28, 27, 28, 0.4);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  position: relative;
+}
+
+.e6FeatureLabel {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.e6Preamble {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+.e6Word {
+  font-size: clamp(4rem, 10vw, 7rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.e6Statement {
+  grid-column: 1 / -1;
+  border-top: 2px solid currentColor;
+  padding-top: 0.75rem;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+/* ── 07 · Type Specimen Sheet ─────────────────── */
+
+.e7 {
+  height: 100%;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: var(--font-special-elite), monospace;
+  position: relative;
+}
+
+.e7Header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(28, 27, 28, 0.4);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.e7Row {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  border-bottom: 1px dashed rgba(28, 27, 28, 0.18);
+  padding: 0.4rem 0;
+}
+
+.e7Size {
+  font-size: 0.6rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.e7Word {
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.e7Statement {
+  margin-top: auto;
+  border-top: 1px solid rgba(28, 27, 28, 0.4);
+  padding-top: 0.75rem;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 70ch;
+  font-style: italic;
+  color: rgba(28, 27, 28, 0.75);
+}
+
+/* ── 08 · Whitespace Dominant ─────────────────── */
+
+.e8 {
+  height: 100%;
+  padding: clamp(2rem, 5vw, 4rem);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+}
+
+.e8TopLeft {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.e8TopRight {
+  position: absolute;
+  top: clamp(2rem, 5vw, 4rem);
+  right: clamp(2rem, 5vw, 4rem);
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+
+.e8Centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.e8Preamble {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+  letter-spacing: -0.005em;
+  line-height: 1;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.e8Word {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.e8Dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 0.5rem;
+}
+
+.e8Bottom {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(0.9rem, 1.3vw, 1rem);
+  line-height: 1.55;
+  max-width: 50ch;
+  margin-left: auto;
+  text-align: right;
+  color: rgba(28, 27, 28, 0.7);
+}
+
+/* ── 09 · Editorial Calendar ──────────────────── */
+
+.e9 {
+  height: 100%;
+  padding: clamp(1.75rem, 3vw, 2.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-family: var(--font-special-elite), monospace;
+}
+
+.e9Header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 0.5rem;
+}
+
+.e9Row {
+  display: grid;
+  grid-template-columns: 80px 60px 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed rgba(28, 27, 28, 0.15);
+  text-transform: uppercase;
+}
+
+.e9RowFeature {
+  background: var(--accent);
+  color: #f3eede;
+  padding: 0.5rem 0.5rem;
+  border-radius: 3px;
+  border-bottom-color: transparent;
+  align-items: center;
+}
+
+.e9Date { opacity: 0.65; font-size: 0.7rem; letter-spacing: 0.28em; }
+.e9RowFeature .e9Date { opacity: 0.85; }
+.e9Time { font-size: 0.7rem; letter-spacing: 0.28em; opacity: 0.5; }
+.e9RowFeature .e9Time { opacity: 0.8; }
+
+.e9Slug { font-size: 0.75rem; letter-spacing: 0.06em; }
+
+.e9Word {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.e9Statement {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 70ch;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ── 10 · Folio + Footnote ────────────────────── */
+
+.e10 {
+  height: 100%;
+  padding: clamp(2rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+}
+
+.e10Folio {
+  position: absolute;
+  top: clamp(1.5rem, 3vw, 2rem);
+  right: clamp(2.5rem, 6vw, 5rem);
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  opacity: 0.6;
+}
+
+.e10ChapterMark {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.e10Title {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.e10Statement {
+  font-family: var(--font-dm-serif), serif;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  line-height: 1.55;
+  max-width: 50ch;
+  margin-top: 0.75rem;
+  text-indent: 2.4em;
+  color: rgba(28, 27, 28, 0.85);
+}
+
+.e10Statement::first-letter {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.e10Rule {
+  margin-top: auto;
+  border-top: 1px solid rgba(28, 27, 28, 0.4);
+  padding-top: 0.75rem;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  display: flex;
+  gap: 0.5em;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.e10Asterisk { font-family: var(--font-dm-serif), serif; color: var(--accent); }
+
+.e10FootnoteLabel { font-style: italic; opacity: 0.65; }
+
+.e10Word {
+  font-size: 1rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+/* ─── Footer ─────────────────────────────────── */
+
+.footerNote {
+  max-width: 1400px;
+  margin: 4rem auto 0;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: center;
+}

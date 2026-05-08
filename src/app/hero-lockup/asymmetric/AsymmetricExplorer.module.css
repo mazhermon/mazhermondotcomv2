@@ -1,0 +1,792 @@
+/* ─────────────────────────────────────────────────
+   Asymmetric Mixed-Direction — 10 variations
+   ───────────────────────────────────────────────── */
+
+.page {
+  --paper: #f6f1e7;
+  --ink: #1b1b1f;
+  --ink-soft: #4a4a55;
+  --accent: #c83a23;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-quicksand), sans-serif;
+  min-height: 100vh;
+  padding-bottom: 8rem;
+}
+
+.header {
+  padding: 4rem clamp(1.5rem, 5vw, 4rem) 2rem;
+  border-bottom: 1px solid rgba(27, 27, 31, 0.18);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.kicker {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.title {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  margin: 0.5rem 0 0;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  margin: 1.25rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.moodBar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem clamp(1.5rem, 5vw, 4rem);
+  background: rgba(246, 241, 231, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(27, 27, 31, 0.12);
+  margin-top: 1.5rem;
+}
+
+.moodBarLabel {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-right: 0.5rem;
+}
+
+.moodBarRow {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.moodBarBtn {
+  background: transparent;
+  border: 1px solid rgba(27, 27, 31, 0.2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.45em 0.95em;
+  border-radius: 999px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.moodBarBtn:hover { background: rgba(27, 27, 31, 0.05); }
+
+.moodBarBtn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.section {
+  padding: 3rem clamp(1.5rem, 5vw, 4rem) 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.sectionHead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: baseline;
+  margin-bottom: 1.5rem;
+}
+
+.sectionNumber {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
+  color: var(--accent);
+}
+
+.sectionTitle {
+  font-family: var(--font-dm-serif), serif;
+  font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+  margin: 0;
+  font-weight: 400;
+}
+
+.sectionDesc {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin: 0.3rem 0 0;
+  max-width: 60ch;
+}
+
+.canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 520px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(27, 27, 31, 0.1);
+  background: #f3eede;
+  color: #1c1b1c;
+}
+
+@media (max-width: 800px) { .canvas { aspect-ratio: 4 / 5; min-height: 0; } }
+
+/* ── 01 · Diagonal axes ───────────────────────── */
+
+.a1 {
+  height: 100%;
+  position: relative;
+  padding: 0;
+}
+
+.a1Diagonal {
+  position: absolute;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.a1Sometimes {
+  top: 22%;
+  left: 6%;
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  transform: rotate(-32deg);
+  color: rgba(28, 27, 28, 0.75);
+}
+
+.a1IAm {
+  bottom: 24%;
+  right: 8%;
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-style: italic;
+  transform: rotate(-32deg);
+  color: rgba(28, 27, 28, 0.7);
+}
+
+.a1Word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(5rem, 13vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.a1Statement {
+  position: absolute;
+  bottom: clamp(1rem, 2vw, 1.75rem);
+  left: clamp(1rem, 2vw, 1.75rem);
+  right: clamp(1rem, 2vw, 1.75rem);
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 70ch;
+  border-top: 1px solid rgba(28, 27, 28, 0.4);
+  padding-top: 0.55rem;
+}
+
+/* ── 02 · Radial / spiral ─────────────────────── */
+
+.a2 {
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a2Radial {
+  position: absolute;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(28, 27, 28, 0.7);
+  white-space: nowrap;
+  transform-origin: center center;
+}
+
+.a2North { top: 12%; left: 50%; transform: translateX(-50%); }
+.a2East  { top: 50%; right: 12%; transform: translateY(-50%) rotate(90deg); }
+.a2South { bottom: 12%; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.a2West  { top: 50%; left: 12%; transform: translateY(-50%) rotate(-90deg); }
+
+.a2Word {
+  font-size: clamp(4.5rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.a2Ring {
+  position: absolute;
+  width: clamp(280px, 50vw, 540px);
+  height: clamp(280px, 50vw, 540px);
+  border: 1px solid rgba(28, 27, 28, 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.a2Statement {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+  max-width: 60ch;
+  line-height: 1.6;
+  opacity: 0.6;
+}
+
+/* ── 03 · Layered overlap ─────────────────────── */
+
+.a3 {
+  height: 100%;
+  position: relative;
+  padding: clamp(2rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.a3Bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+  color: rgba(28, 27, 28, 0.07);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.a3BgRow {
+  font-size: clamp(4rem, 10vw, 8rem);
+  line-height: 0.95;
+}
+
+.a3BgRow:nth-child(2) { font-style: italic; padding-left: 8%; }
+.a3BgRow:nth-child(3) { padding-left: 16%; }
+.a3BgRow:nth-child(4) { font-style: italic; padding-left: 24%; }
+
+.a3Foreground {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding-left: 4%;
+}
+
+.a3IAm {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.a3Word {
+  font-size: clamp(5rem, 13vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.a3Statement {
+  position: absolute;
+  bottom: clamp(1rem, 2.5vw, 2rem);
+  right: clamp(1rem, 2.5vw, 2rem);
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 30ch;
+  text-align: right;
+  z-index: 1;
+}
+
+/* ── 04 · Crossed axes (plus-sign) ────────────── */
+
+.a4 {
+  height: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.a4Vertical {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a4VerticalText {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(28, 27, 28, 0.7);
+}
+
+.a4Horizontal {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(2rem, 5vw, 4rem);
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(28, 27, 28, 0.7);
+}
+
+.a4Word {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(4.5rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  background: #f3eede;
+  padding: 0.05em 0.25em;
+}
+
+.a4Statement {
+  position: absolute;
+  bottom: clamp(1rem, 2vw, 1.5rem);
+  left: clamp(2rem, 5vw, 4rem);
+  right: clamp(2rem, 5vw, 4rem);
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0.6;
+}
+
+/* ── 05 · Stair-step cascade ──────────────────── */
+
+.a5 {
+  height: 100%;
+  padding: clamp(2rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.a5Step {
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.a5Step1 { padding-left: 0%; }
+.a5Step2 { padding-left: 12%; font-style: italic; }
+.a5Step3 {
+  padding-left: 24%;
+  font-size: clamp(4rem, 11vw, 9rem);
+  letter-spacing: -0.04em;
+  text-transform: none;
+  color: var(--accent);
+  line-height: 0.85;
+}
+
+.a5Statement {
+  margin-top: auto;
+  padding-left: 36%;
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 50ch;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── 06 · Type-on-path ────────────────────────── */
+
+.a6 {
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a6Svg {
+  width: 100%;
+  height: 100%;
+}
+
+.a6Word {
+  position: absolute;
+  font-size: clamp(4.5rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.a6Statement {
+  position: absolute;
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 60ch;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+/* ── 07 · Vertical bar columns ────────────────── */
+
+.a7 {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: stretch;
+  position: relative;
+}
+
+.a7Col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2rem) 0.5rem;
+  border-right: 1px solid rgba(28, 27, 28, 0.18);
+}
+
+.a7Col:last-of-type { border-right: none; }
+
+.a7VerticalText {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.a7VerticalAlt { font-style: italic; }
+
+.a7Centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #f3eede;
+  padding: clamp(1rem, 3vw, 2rem);
+  gap: 0.5rem;
+}
+
+.a7Word {
+  font-size: clamp(4rem, 11vw, 9rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+
+.a7CentreLabel {
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.a7Statement {
+  position: absolute;
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  padding: 0 1rem;
+}
+
+.a7Centre .a7Statement { color: #f3eede; opacity: 0.85; }
+
+/* ── 08 · Multi-rendering / triple-take ───────── */
+
+.a8 {
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4vw, 3rem);
+}
+
+.a8Layer {
+  position: absolute;
+  font-size: clamp(5rem, 13vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.a8Outline {
+  -webkit-text-stroke: 1.5px rgba(28, 27, 28, 0.65);
+  color: transparent;
+  transform: translate(-2.5%, -2.5%);
+}
+
+.a8Solid {
+  color: var(--accent);
+}
+
+.a8Shadow {
+  color: rgba(28, 27, 28, 0.18);
+  transform: translate(2.5%, 2.5%);
+}
+
+.a8TopLeft {
+  position: absolute;
+  top: clamp(1.5rem, 3vw, 2.25rem);
+  left: clamp(1.5rem, 3vw, 2.25rem);
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.a8BottomRight {
+  position: absolute;
+  bottom: clamp(1.5rem, 3vw, 2.25rem);
+  right: clamp(1.5rem, 3vw, 2.25rem);
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.a8Statement {
+  position: absolute;
+  bottom: clamp(1rem, 2vw, 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-quicksand), sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  max-width: 50ch;
+  text-align: center;
+  padding: 0 1rem;
+  display: none;
+}
+
+@media (min-width: 900px) { .a8Statement { display: block; } }
+
+/* ── 09 · Ticker tape banner ──────────────────── */
+
+.a9 {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.4rem, 1vw, 0.85rem);
+  overflow: hidden;
+  padding: 0;
+}
+
+.a9Strip {
+  white-space: nowrap;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  width: max-content;
+  animation: a9Slide 22s linear infinite;
+}
+
+.a9Strip span { padding-right: 1ch; }
+
+.a9StripA {
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  color: rgba(28, 27, 28, 0.85);
+}
+
+.a9StripB {
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  font-style: italic;
+  color: rgba(28, 27, 28, 0.55);
+  animation-direction: reverse;
+}
+
+.a9Hero {
+  background: var(--accent);
+  color: #f3eede;
+  padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a9Word {
+  font-size: clamp(4.5rem, 12vw, 9.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+@keyframes a9Slide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a9Strip { animation: none; }
+}
+
+.a9Statement {
+  text-align: center;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  padding: 0 1rem;
+  opacity: 0.65;
+}
+
+/* ── 10 · Mirror / disrupted symmetry ─────────── */
+
+.a10 {
+  height: 100%;
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+}
+
+.a10Half {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.a10Top {
+  background: #f3eede;
+  color: rgba(28, 27, 28, 0.75);
+}
+
+.a10Bottom {
+  background: #1c1b1c;
+  color: rgba(243, 238, 222, 0.7);
+  font-style: italic;
+  transform: scale(1, -1);
+}
+
+.a10Word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font-size: clamp(5rem, 14vw, 12rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  background: #f3eede;
+  padding: 0 0.2em;
+  border-radius: 4px;
+  box-shadow: 0 0 0 8px #f3eede;
+}
+
+.a10Statement {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #f3eede;
+  text-align: center;
+  max-width: 60ch;
+  line-height: 1.6;
+  padding: 0 1rem;
+}
+
+/* ─── Footer ─────────────────────────────────── */
+
+.footerNote {
+  max-width: 1400px;
+  margin: 4rem auto 0;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  font-family: var(--font-special-elite), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: center;
+}
