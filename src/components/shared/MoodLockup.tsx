@@ -22,7 +22,14 @@ const MOOD_FONT: Record<Mood, CSSProperties> = {
     fontWeight: 300,
     letterSpacing: '0.02em',
   },
-  grumpy: { fontFamily: 'var(--font-frijole), system-ui', fontStyle: 'normal' },
+  grumpy: {
+    fontFamily: 'var(--font-frijole), system-ui',
+    fontStyle: 'normal',
+    // Frijole runs much wider than the other faces — drop a tier so
+    // "GRUMPY." sits on a single line.
+    fontSize: 'clamp(2.2rem, 5.5vw, 4.4rem)',
+    letterSpacing: 0,
+  },
   thinking: {
     fontFamily: 'var(--font-playfair), serif',
     fontStyle: 'italic',

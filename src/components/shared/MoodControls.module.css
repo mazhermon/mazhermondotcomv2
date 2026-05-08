@@ -22,13 +22,16 @@
   border: 0;
   padding: 0.2em 0;
   margin: 0;
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  font-weight: 500;
   line-height: 1;
+  letter-spacing: 0.01em;
   color: var(--scheme-ink-soft);
   opacity: 0.55;
   cursor: pointer;
-  transition: opacity 0.15s ease, color 0.15s ease, transform 0.15s ease;
-  font-family: inherit;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  text-transform: lowercase;
 }
 
 .moodButton:hover {
@@ -52,37 +55,14 @@
   border-radius: 2px;
 }
 
-/* per-mood typefaces — kept so each option keeps its character */
-.happy {
-  font-family: var(--font-pacifico), cursive;
-}
-
-.sad {
-  font-family: var(--font-cormorant), serif;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: 0.02em;
-}
-
-.grumpy {
-  font-family: var(--font-frijole), display, system-ui;
-  font-size: clamp(0.85rem, 1.2vw, 1rem);
-}
-
-.thinking {
-  font-family: var(--font-playfair), serif;
-  font-style: italic;
-  font-weight: 700;
-}
-
 /* ── Scheme swatches (unchanged behaviour) ───── */
 
 .schemeGroup {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
 }
 
 .schemeName {

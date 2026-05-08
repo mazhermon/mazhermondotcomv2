@@ -10,13 +10,6 @@ type PresetMood = keyof typeof MOOD_PRESETS
 
 const PRESET_MOODS: PresetMood[] = ['happy', 'sad', 'grumpy', 'thinking']
 
-const MOOD_FONT_CLASS: Record<PresetMood, string> = {
-  happy: styles.happy,
-  sad: styles.sad,
-  grumpy: styles.grumpy,
-  thinking: styles.thinking,
-}
-
 interface MoodControlsProps {
   mood: Mood
   colourIndex: number
@@ -38,7 +31,7 @@ export default function MoodControls({
             key={m}
             type="button"
             role="radio"
-            className={`${styles.moodButton} ${MOOD_FONT_CLASS[m]}`}
+            className={styles.moodButton}
             onClick={() => onMoodPresetSelect(m)}
             aria-checked={m === mood}
           >

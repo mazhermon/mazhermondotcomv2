@@ -49,7 +49,6 @@ export default function Hero({
         />
       </div>
       <div className={styles.textColumn}>
-        <MoodLockup mood={mood} playNote={playNote} />
         <div className={styles.controls}>
           <MoodControls
             mood={mood}
@@ -58,6 +57,7 @@ export default function Hero({
             onSchemeSelect={onSchemeSelect}
           />
         </div>
+        <MoodLockup mood={mood} playNote={playNote} />
       </div>
     </section>
   )
