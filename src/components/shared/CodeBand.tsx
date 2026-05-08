@@ -28,7 +28,7 @@ export default function CodeBand({ theme }: CodeBandProps) {
           </a>
         </div>
         <div className={styles.art} aria-hidden="true">
-          <CodeFigure />
+          <CodeFigure variant="torus-knot" cameraDistance={1.55} />
         </div>
       </div>
     </section>

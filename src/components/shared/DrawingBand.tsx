@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react'
 import styles from './DrawingBand.module.css'
 
-const DRAWINGS = [
-  { seed: 'maz-draw-01', alt: 'Drawing placeholder one' },
-  { seed: 'maz-draw-02', alt: 'Drawing placeholder two' },
-  { seed: 'maz-draw-03', alt: 'Drawing placeholder three' },
-]
+const TILES = [
+  { seed: 'maz-draw-01', cls: 'tileLarge', size: '720x540' },
+  { seed: 'maz-draw-02', cls: 'tileMedA',  size: '360x360' },
+  { seed: 'maz-draw-03', cls: 'tileMedB',  size: '360x360' },
+  { seed: 'maz-draw-04', cls: 'tileWide1', size: '540x270' },
+  { seed: 'maz-draw-05', cls: 'tileWide2', size: '540x270' },
+] as const
 
 interface DrawingBandProps {
   theme?: Record<string, string>
@@ -32,31 +34,17 @@ export default function DrawingBand({ theme }: DrawingBandProps) {
             See all drawings <span aria-hidden="true">→</span>
           </a>
         </div>
-        <div className={styles.gallery} aria-hidden="true">
-          <div className={`${styles.frame} ${styles.frameLarge}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://picsum.photos/seed/${DRAWINGS[0].seed}/600/780`}
-              alt={DRAWINGS[0].alt}
-              loading="lazy"
-            />
-          </div>
-          <div className={`${styles.frame} ${styles.frameSmallA}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://picsum.photos/seed/${DRAWINGS[1].seed}/400/400`}
-              alt={DRAWINGS[1].alt}
-              loading="lazy"
-            />
-          </div>
-          <div className={`${styles.frame} ${styles.frameSmallB}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://picsum.photos/seed/${DRAWINGS[2].seed}/400/400`}
-              alt={DRAWINGS[2].alt}
-              loading="lazy"
-            />
-          </div>
+        <div className={styles.mosaic} aria-hidden="true">
+          {TILES.map((tile) => (
+            <div key={tile.seed} className={`${styles.tile} ${styles[tile.cls]}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://picsum.photos/seed/${tile.seed}/${tile.size.replace('x', '/')}`}
+                alt=""
+                loading="lazy"
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

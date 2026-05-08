@@ -1,12 +1,14 @@
 .band {
-  --draw-bg: #f6f1e6;
-  --draw-bg-deep: #ece4cf;
-  --draw-ink: #2a2a2a;
-  --draw-ink-soft: #5a5448;
-  --draw-accent: #c4583c;
-  --draw-rule: rgba(42, 42, 42, 0.18);
+  --draw-bg: #181513;
+  --draw-bg-deep: #0f0d0c;
+  --draw-ink: #f4eee0;
+  --draw-ink-soft: rgba(244, 238, 224, 0.7);
+  --draw-accent: #f4a93a;
+  --draw-rule: rgba(244, 238, 224, 0.16);
+  --draw-tile-border: rgba(255, 255, 255, 0.06);
 
   background:
+    radial-gradient(ellipse at 80% -10%, rgba(244, 169, 58, 0.08), transparent 55%),
     linear-gradient(to bottom, var(--draw-bg) 0, var(--draw-bg-deep) 100%);
   color: var(--draw-ink);
   width: 100%;
@@ -16,7 +18,7 @@
 }
 
 .inner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
@@ -26,7 +28,7 @@
 
 @media (min-width: 900px) {
   .inner {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: 4rem;
   }
 }
@@ -103,70 +105,57 @@
   outline-offset: 6px;
 }
 
-/* ── Gallery ─────────────────────────────────── */
+/* ── Mosaic gallery ──────────────────────────── */
 
-.gallery {
+.mosaic {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 0.85rem;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 70px;
+  gap: 8px;
   width: 100%;
-  max-width: 540px;
-  aspect-ratio: 4 / 4.6;
-  justify-self: center;
+  max-width: 700px;
+  justify-self: end;
 }
 
-.frame {
+@media (max-width: 600px) {
+  .mosaic {
+    grid-auto-rows: 48px;
+  }
+}
+
+.tile {
   position: relative;
   overflow: hidden;
-  background: #fff;
-  padding: 0.3rem;
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.04),
-    0 12px 24px rgba(42, 42, 42, 0.12);
+  border: 1px solid var(--draw-tile-border);
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.frame img {
+.tile:hover {
+  transform: translateY(-2px);
+}
+
+.tile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: grayscale(0.4) contrast(1.05);
+  filter: grayscale(0.2) contrast(1.05);
+  transition: filter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.frameLarge {
-  grid-row: 1 / span 2;
-  grid-column: 1;
-  transform: rotate(-1.5deg);
+.tile:hover img {
+  filter: grayscale(0) contrast(1.08);
 }
 
-.frameLarge:hover {
-  transform: translateY(-3px) rotate(-1.5deg);
-}
-
-.frameSmallA {
-  grid-row: 1;
-  grid-column: 2;
-  transform: rotate(2deg);
-}
-
-.frameSmallA:hover {
-  transform: translateY(-3px) rotate(2deg);
-}
-
-.frameSmallB {
-  grid-row: 2;
-  grid-column: 2;
-  transform: rotate(-2.5deg);
-}
-
-.frameSmallB:hover {
-  transform: translateY(-3px) rotate(-2.5deg);
-}
+.tileLarge { grid-column: span 4; grid-row: span 4; }
+.tileMedA  { grid-column: span 2; grid-row: span 2; }
+.tileMedB  { grid-column: span 2; grid-row: span 2; }
+.tileWide1 { grid-column: span 3; grid-row: span 2; }
+.tileWide2 { grid-column: span 3; grid-row: span 2; }
 
 @media (prefers-reduced-motion: reduce) {
-  .frame {
+  .tile,
+  .tile img {
     transition: none;
   }
 }

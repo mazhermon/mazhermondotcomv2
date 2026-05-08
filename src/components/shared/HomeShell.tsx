@@ -65,9 +65,10 @@ export default function HomeShell() {
   const tokens = schemeTokens(COLOUR_SCHEMES[colourIndex]) as CSSProperties
   const themePicker = useThemePicker()
   const codeTheme = getPalette('code', themePicker.state.selected.code).vars
-  const musicTheme = getPalette('music', themePicker.state.selected.music).vars
-  const mazmaticsTheme = getPalette('mazmatics', themePicker.state.selected.mazmatics).vars
-  const drawingTheme = getPalette('drawing', themePicker.state.selected.drawing).vars
+  // Music / Mazmatics / Drawing have committed designs — picker palettes from
+  // the exploration phase don't suit them, so we no longer let the picker
+  // override their CSS variables. Re-enable here once we wire matching dark
+  // palettes for those sections.
 
   return (
     <div data-home-shell id="top" className={styles.shell} style={tokens}>
@@ -89,9 +90,9 @@ export default function HomeShell() {
         playNote={playNote}
       />
       <CodeBand theme={codeTheme} />
-      <MusicBand theme={musicTheme} />
-      <MazmaticsBand theme={mazmaticsTheme} />
-      <DrawingBand theme={drawingTheme} />
+      <MusicBand />
+      <MazmaticsBand />
+      <DrawingBand />
       <Footer />
       <DesignPanel
         state={themePicker.state}

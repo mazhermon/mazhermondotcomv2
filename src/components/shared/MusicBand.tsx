@@ -1,11 +1,7 @@
 import type { CSSProperties } from 'react'
 import styles from './MusicBand.module.css'
 
-const COVERS = [
-  { seed: 'maz-music-01', alt: 'Album cover placeholder one' },
-  { seed: 'maz-music-02', alt: 'Album cover placeholder two' },
-  { seed: 'maz-music-03', alt: 'Album cover placeholder three' },
-]
+const FEATURED_SEED = 'maz-music-feat-01'
 
 interface MusicBandProps {
   theme?: Record<string, string>
@@ -18,43 +14,32 @@ export default function MusicBand({ theme }: MusicBandProps) {
       style={theme as CSSProperties | undefined}
       aria-labelledby="music-heading"
     >
+      <div className={styles.featured} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`https://picsum.photos/seed/${FEATURED_SEED}/1600/1000`}
+          alt=""
+          loading="lazy"
+        />
+      </div>
       <div className={styles.inner}>
-        <div className={styles.gallery} aria-hidden="true">
-          <div className={`${styles.cover} ${styles.coverFeatured}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://picsum.photos/seed/${COVERS[0].seed}/600/600`}
-              alt={COVERS[0].alt}
-              loading="lazy"
-            />
-            <span className={styles.coverLabel}>featured / arc·lights</span>
-          </div>
-          <div className={`${styles.cover} ${styles.coverSmallA}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://picsum.photos/seed/${COVERS[1].seed}/400/400`}
-              alt={COVERS[1].alt}
-              loading="lazy"
-            />
-          </div>
-          <div className={`${styles.cover} ${styles.coverSmallB}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://picsum.photos/seed/${COVERS[2].seed}/400/400`}
-              alt={COVERS[2].alt}
-              loading="lazy"
-            />
-          </div>
-        </div>
-        <div className={styles.text}>
-          <span className={styles.index}>§ 02 — music</span>
-          <h2 id="music-heading" className={styles.title}>
-            Music
-          </h2>
+        <span className={styles.eyebrow}>§ 02 — music</span>
+        <h2 id="music-heading" className={styles.title}>
+          Music<span className={styles.titleAlt}> in long form.</span>
+        </h2>
+        <div className={styles.bottom}>
           <p className={styles.blurb}>
             Aliases I record under and the projects behind each name. Mostly slow,
             often loud — sometimes both at once.
           </p>
+          <dl className={styles.credits}>
+            <dt>Now</dt>
+            <dd>arc·lights — Slow Country</dd>
+            <dt>Last</dt>
+            <dd>witmer — A Year of Weeks</dd>
+            <dt>Next</dt>
+            <dd>untitled · 2026</dd>
+          </dl>
           <a className={styles.cta} href="/music">
             See all music <span aria-hidden="true">→</span>
           </a>

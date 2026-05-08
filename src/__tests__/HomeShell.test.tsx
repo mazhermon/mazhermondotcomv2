@@ -75,8 +75,12 @@ describe('HomeShell', () => {
     render(<HomeShell />)
     const headings = screen
       .getAllByRole('heading', { level: 2 })
-      .map((h) => h.textContent)
-    expect(headings).toEqual(['Code', 'Music', 'Mazmatics', 'Drawing'])
+      .map((h) => h.textContent ?? '')
+    expect(headings).toHaveLength(4)
+    expect(headings[0]).toMatch(/^Code/)
+    expect(headings[1]).toMatch(/^Music/)
+    expect(headings[2]).toMatch(/^Mazmatics/)
+    expect(headings[3]).toMatch(/^Drawing/)
   })
 
   it('renders the footer with wordmark', () => {
