@@ -205,6 +205,92 @@
   font-size: 0.7em;
 }
 
+/* ─── Master family strip ───────────────────────── */
+
+.masterStrip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.masterLabel {
+  font-family: var(--font-display, system-ui), system-ui, sans-serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #aaa097;
+  flex: 0 0 auto;
+  margin-right: 0.15rem;
+  font-weight: 700;
+}
+
+.masterChip {
+  flex: 1 1 0;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 5px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  min-width: 0;
+}
+
+.masterChip:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.masterChipActive {
+  background: rgba(252, 211, 77, 0.08);
+  border-color: rgba(252, 211, 77, 0.4);
+}
+
+.masterChip:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.masterSwatches {
+  display: flex;
+  height: 18px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.masterSwatch {
+  flex: 1 1 0;
+  display: block;
+}
+
+.masterChipLabel {
+  font-family: var(--font-display, system-ui), system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #aaa097;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  justify-content: center;
+}
+
+.masterChipActive .masterChipLabel {
+  color: #fcd34d;
+}
+
+.masterStar {
+  color: #fcd34d;
+  font-size: 0.7em;
+}
+
 /* ─── Palette list ──────────────────────────────── */
 
 .body {

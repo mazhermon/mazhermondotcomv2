@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   SECTIONS,
   SECTION_PALETTES,
+  getPalette,
   type SectionId,
   type ThemeState,
 } from '@/lib/section-themes'
@@ -89,6 +90,41 @@ export default function DesignPanel({
               </button>
             ))}
           </nav>
+
+          <div className={styles.masterStrip} aria-label="Current master family">
+            <span className={styles.masterLabel}>family</span>
+            {SECTIONS.map((s) => {
+              const palette = getPalette(s.id, state.selected[s.id])
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`${styles.masterChip} ${
+                    activeSection === s.id ? styles.masterChipActive : ''
+                  }`}
+                  onClick={() => setActiveSection(s.id)}
+                  aria-label={`${s.label} — currently ${palette.name}`}
+                  title={`${s.label}: ${palette.name}`}
+                >
+                  <span className={styles.masterSwatches} aria-hidden="true">
+                    {palette.swatches.map((c, i) => (
+                      <span
+                        key={i}
+                        className={styles.masterSwatch}
+                        style={{ background: c }}
+                      />
+                    ))}
+                  </span>
+                  <span className={styles.masterChipLabel}>
+                    {s.label}
+                    {state.preferred[s.id] && (
+                      <span className={styles.masterStar} aria-hidden="true">★</span>
+                    )}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
 
           <div className={styles.body}>
             <ul className={styles.paletteList}>
