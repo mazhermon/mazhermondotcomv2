@@ -4,7 +4,6 @@ import { useRef } from 'react'
 import type { Mood } from '@/lib/types'
 import MazFace from '@/components/face/MazFace'
 import MoodLockup from './MoodLockup'
-import StatementCopy from './StatementCopy'
 import MoodControls from './MoodControls'
 import styles from './Hero.module.css'
 
@@ -46,7 +45,6 @@ export default function Hero({
       </div>
       <div className={styles.textColumn}>
         <MoodLockup mood={mood} />
-        <StatementCopy />
         <div className={styles.controls}>
           <MoodControls
             mood={mood}

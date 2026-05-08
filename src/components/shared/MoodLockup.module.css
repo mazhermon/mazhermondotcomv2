@@ -1,57 +1,66 @@
 .lockup {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto auto auto;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 640px;
-  font-family: var(--font-display);
+  max-width: 540px;
   color: var(--scheme-ink);
 }
 
-.preamble {
-  font-size: var(--type-lg);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1em;
+.quote {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-size: clamp(7rem, 11vw, 9rem);
+  line-height: 0.5;
+  color: var(--scheme-feature);
+  margin: 0 0 -0.05em -0.15em;
+  user-select: none;
 }
 
-.rule {
-  border: 0;
-  border-top: 1px solid var(--scheme-rule);
-  margin: 0.25rem 0;
-  width: 100%;
+.statement {
+  font-family: var(--font-dm-serif), serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0;
+  max-width: 22ch;
+  color: var(--scheme-ink);
+}
+
+.attribution {
+  margin: clamp(1.5rem, 3vw, 2rem) 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  color: var(--scheme-ink);
+  line-height: 1.4;
+}
+
+.dash {
+  color: var(--scheme-ink-soft);
+  opacity: 0.7;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.pre {
+  color: var(--scheme-ink-soft);
 }
 
 .word {
-  margin: 0;
-  font-style: italic;
-  font-weight: 800;
-  font-size: var(--type-2xl);
-  font-variation-settings: 'opsz' 96;
-  letter-spacing: -0.04em;
-  line-height: 0.85;
-  color: var(--scheme-ink);
-  animation: word-enter 200ms cubic-bezier(0.165, 0.84, 0.44, 1);
+  font-size: clamp(1.3rem, 1.9vw, 1.55rem);
+  line-height: 1;
+  color: var(--scheme-feature);
+  animation: wordEnter 220ms cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
-@keyframes word-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes wordEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word {
-    animation: none;
-  }
+  .word { animation: none; }
 }

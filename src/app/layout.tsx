@@ -6,6 +6,7 @@ import {
   Cormorant_Garamond,
   Frijole,
   Playfair_Display,
+  DM_Serif_Display,
 } from 'next/font/google'
 import './globals.css'
 
@@ -52,6 +53,14 @@ const playfair = Playfair_Display({
   display: 'swap',
 })
 
+const dmSerif = DM_Serif_Display({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-dm-serif',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   title: 'Maz Hermon — Front-End Developer & Digital Creative',
   description:
@@ -77,7 +86,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${quicksand.variable} ${bricolage.variable} ${pacifico.variable} ${cormorant.variable} ${frijole.variable} ${playfair.variable}`}
+      className={`${quicksand.variable} ${bricolage.variable} ${pacifico.variable} ${cormorant.variable} ${frijole.variable} ${playfair.variable} ${dmSerif.variable}`}
     >
       <body>
         <main>{children}</main>
