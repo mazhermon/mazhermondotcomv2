@@ -1,0 +1,11 @@
+.root {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(70, 100, 160, 0.18), transparent 65%),
+    #060914;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: crosshair;
+}
