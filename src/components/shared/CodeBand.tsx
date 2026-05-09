@@ -17,8 +17,11 @@ export default function CodeBand({ theme }: CodeBandProps) {
         <CodeFigure
           variant="torus-knot"
           cameraDistance={2.6}
+          travellerColor="#5eead4"
+          travellerColorRare="#fcd34d"
           fill
           draggable
+          hoverAttraction
           soundOnCollision
         />
       </div>
