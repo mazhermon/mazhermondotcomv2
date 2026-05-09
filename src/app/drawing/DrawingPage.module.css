@@ -264,9 +264,13 @@
   transform: scale(1.04);
 }
 
-.entryHovered ~ .entry .entryFrame img {
-  filter: grayscale(0.28) contrast(0.95);
-  opacity: 0.7;
+/* When any entry in the list is hovered, dim everyone else regardless of
+   sibling position (CSS `~` only targets later siblings, so we use a
+   parent-class flag toggled in React). */
+.entryListFocused .entry:not(.entryHovered) .entryFrame img {
+  filter: grayscale(0.32) contrast(0.92);
+  opacity: 0.55;
+  transition-duration: 0.5s;
 }
 
 .entryBody {

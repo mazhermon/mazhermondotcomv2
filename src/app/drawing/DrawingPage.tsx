@@ -128,7 +128,9 @@ export default function DrawingPage() {
             </span>
           </header>
 
-          <ul className={styles.entryList}>
+          <ul
+            className={`${styles.entryList}${hovered ? ` ${styles.entryListFocused}` : ''}`}
+          >
             {group.items.map((p) => (
               <li
                 key={p.id}
