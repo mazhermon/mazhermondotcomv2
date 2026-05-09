@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { SOUND_THEMES, getSoundTheme } from '@/components/face/sound-themes'
 
 describe('SOUND_THEMES', () => {
-  it('has exactly 7 themes matching the 7 colour schemes', () => {
-    expect(SOUND_THEMES).toHaveLength(7)
+  it('has exactly 6 themes matching the 6 colour schemes', () => {
+    expect(SOUND_THEMES).toHaveLength(6)
   })
 
   it('every theme has majorNotes and minorNotes arrays with positive frequencies', () => {
@@ -44,11 +44,11 @@ describe('SOUND_THEMES', () => {
 describe('getSoundTheme', () => {
   it('returns theme at the given index', () => {
     expect(getSoundTheme(0).name).toBe('Coastal Xylophone')
-    expect(getSoundTheme(3).name).toBe('Harbour Bells')
+    expect(getSoundTheme(2).name).toBe('Harbour Bells')
   })
 
   it('wraps around when index exceeds theme count', () => {
-    expect(getSoundTheme(7).name).toBe('Coastal Xylophone')
-    expect(getSoundTheme(10).name).toBe('Harbour Bells')
+    expect(getSoundTheme(6).name).toBe('Coastal Xylophone')
+    expect(getSoundTheme(8).name).toBe('Harbour Bells')
   })
 })

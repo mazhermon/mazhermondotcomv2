@@ -5,8 +5,8 @@ import {
 } from '@/components/face/colour-schemes'
 
 describe('COLOUR_SCHEMES', () => {
-  it('contains exactly 7 schemes', () => {
-    expect(COLOUR_SCHEMES).toHaveLength(7)
+  it('contains exactly 6 schemes', () => {
+    expect(COLOUR_SCHEMES).toHaveLength(6)
   })
 
   it('first scheme is "Coastal"', () => {
@@ -53,8 +53,8 @@ describe('getNextSchemeIndex', () => {
     expect(getNextSchemeIndex(0)).toBe(1)
   })
 
-  it('wraps from 6 back to 0', () => {
-    expect(getNextSchemeIndex(6)).toBe(0)
+  it('wraps from the last index back to 0', () => {
+    expect(getNextSchemeIndex(5)).toBe(0)
   })
 
   it('advances from 3 to 4', () => {

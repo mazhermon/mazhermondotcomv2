@@ -20,20 +20,6 @@ export const SOUND_THEMES: SoundTheme[] = [
     filterFreq: 4000,
   },
   {
-    // Pairs with: Meadow (forest/olive/yellow)
-    // Buzzy mbira — sawtooth, low register, G pentatonic (7 notes, distinct key)
-    name: 'Meadow Mbira',
-    majorNotes: [196.0, 220.0, 246.94, 293.66, 329.63, 369.99, 392.0],  // G3 A3 B3 D4 E4 F#4 G4
-    minorNotes: [196.0, 220.0, 233.08, 293.66, 349.23, 369.99, 392.0],  // G3 A3 Bb3 D4 F4 F#4 G4
-    waveform: 'sawtooth',
-    attack: 0.005,
-    decay: 0.25,
-    sustain: 0.06,
-    release: 0.3,
-    gain: 0.22,
-    filterFreq: 1800,
-  },
-  {
     // Pairs with: Industrial (charcoal/slate/amber)
     // Metallic resonator — sawtooth, wide-interval quartal spread, A pentatonic
     name: 'Industrial Forge',

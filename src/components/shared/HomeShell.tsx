@@ -45,16 +45,6 @@ export default function HomeShell() {
     [announce],
   )
 
-  const handleSchemeSelect = useCallback(
-    (i: number) => {
-      if (i !== colourIndex) {
-        setColourIndex(i)
-        setSoundIndex(i)
-      }
-    },
-    [colourIndex],
-  )
-
   const handleSchemeChange = useCallback(
     (i: number) => {
       if (i !== colourIndex) setColourIndex(i)
@@ -86,7 +76,6 @@ export default function HomeShell() {
         onMoodChange={setMood}
         onSchemeChange={handleSchemeChange}
         onMoodPresetSelect={handleMoodPresetSelect}
-        onSchemeSelect={handleSchemeSelect}
         playNote={playNote}
       />
       <CodeBand theme={codeTheme} />

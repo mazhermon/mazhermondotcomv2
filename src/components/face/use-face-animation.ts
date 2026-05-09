@@ -27,12 +27,11 @@ interface UseFaceAnimationOptions {
   heroRef?: React.RefObject<HTMLElement | null>
   onStaggerStep?: (index: number) => void
   reducedMotion: boolean
-  /**
-   * When false, triggerFlip just swaps the colour scheme without animating
-   * the mirror flip. The `isFlipped` state is kept in sync with reality
-   * (always false) so eye tracking stays correct.
-   */
-  flipEnabled?: boolean
+}
+
+interface TriggerFlipOptions {
+  /** Skip the visual mirror flip — just swap the colour scheme. */
+  instant?: boolean
 }
 
 export function useFaceAnimation({
@@ -40,7 +39,6 @@ export function useFaceAnimation({
   heroRef,
   onStaggerStep,
   reducedMotion,
-  flipEnabled = true,
 }: UseFaceAnimationOptions) {
   const isAnimatingRef = useRef(false)
   const isFlippedRef = useRef(false)
@@ -74,7 +72,7 @@ export function useFaceAnimation({
 
   // contextSafe wraps an event handler, not render-time code — refs are only read on invocation
   // eslint-disable-next-line react-hooks/refs
-  const triggerFlip = contextSafe((targetIndex?: number) => {
+  const triggerFlip = contextSafe((targetIndex?: number, options?: TriggerFlipOptions) => {
     if (isAnimatingRef.current) return
     isAnimatingRef.current = true
 
@@ -84,29 +82,27 @@ export function useFaceAnimation({
     const nextIndex = targetIndex ?? getNextSchemeIndex(colourIndexRef.current)
     const nextScheme = COLOUR_SCHEMES[nextIndex]
     const targetScaleX = isFlippedRef.current ? 1 : -1
+    const instant = options?.instant ?? false
 
     // SVG viewBox centre — all groups must flip around this shared origin
     const svgOrigin = '222.625 217.095'
 
-    if (reducedMotion) {
-      if (flipEnabled) {
-        FLIP_GROUP_ORDER.forEach((groupClass) => {
-          const group = container.querySelector(`.${CSS.escape(groupClass)}`)
-          if (group) {
-            gsap.set(group, { scaleX: targetScaleX, svgOrigin })
-          }
-        })
-        isFlippedRef.current = !isFlippedRef.current
-      }
+    if (instant) {
+      // Mood-preset path: change palette only, no mirror animation, no notes.
       applyColourScheme(nextScheme)
       colourIndexRef.current = nextIndex
       isAnimatingRef.current = false
       return
     }
 
-    if (!flipEnabled) {
-      // Skip the mirror animation but still apply the new palette so
-      // swatch / mood-preset clicks still register visually.
+    if (reducedMotion) {
+      FLIP_GROUP_ORDER.forEach((groupClass) => {
+        const group = container.querySelector(`.${CSS.escape(groupClass)}`)
+        if (group) {
+          gsap.set(group, { scaleX: targetScaleX, svgOrigin })
+        }
+      })
+      isFlippedRef.current = !isFlippedRef.current
       applyColourScheme(nextScheme)
       colourIndexRef.current = nextIndex
       isAnimatingRef.current = false

@@ -2,107 +2,62 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 1rem;
+  gap: 0.4rem;
   width: 100%;
-  max-width: 540px;
 }
 
-/* ── Mood radio-group: single line, no chrome ─── */
+.label {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.85rem, 1.1vw, 0.95rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--scheme-ink-soft);
+  opacity: 0.85;
+}
+
+/* ── Mood radio-group: single line, high contrast ── */
 
 .moodRow {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.6rem 1.2rem;
+  gap: 0.5rem 1.4rem;
 }
 
 .moodButton {
   appearance: none;
   background: transparent;
   border: 0;
-  padding: 0.2em 0;
+  padding: 0.25em 0;
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(0.9rem, 1.1vw, 1rem);
-  font-weight: 500;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
-  color: var(--scheme-ink-soft);
-  opacity: 0.55;
+  color: var(--scheme-ink);
+  opacity: 0.62;
   cursor: pointer;
   transition: opacity 0.15s ease, color 0.15s ease;
   text-transform: lowercase;
 }
 
 .moodButton:hover {
-  opacity: 0.85;
-  color: var(--scheme-ink);
+  opacity: 0.95;
 }
 
 .moodButton[aria-checked='true'] {
   opacity: 1;
-  color: var(--scheme-ink);
-  /* Soft underline that picks up the active scheme accent */
+  font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--scheme-feature);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 0.3em;
 }
 
 .moodButton:focus-visible {
   outline: 2px solid var(--scheme-feature);
   outline-offset: 4px;
   border-radius: 2px;
-}
-
-/* ── Scheme swatches (unchanged behaviour) ───── */
-
-.schemeGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 0.25rem;
-}
-
-.schemeName {
-  margin: 0;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--scheme-ink-soft);
-  opacity: 0.55;
-  text-align: center;
-}
-
-.swatchRow {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  align-items: center;
-}
-
-.swatch {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.swatch:hover:not([aria-pressed='true']) {
-  transform: scale(1.2);
-}
-
-.swatch[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 2.5px var(--scheme-bg),
-    0 0 0 4.5px rgba(0, 0, 0, 0.32);
-}
-
-.swatch:focus-visible {
-  outline: 2px solid var(--scheme-ink);
-  outline-offset: 2px;
 }

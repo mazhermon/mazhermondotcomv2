@@ -12,6 +12,8 @@ interface MoodLockupProps {
   mood: Mood
   /** Optional per-letter note trigger; one call fires as each letter lands. */
   playNote?: (i: number) => void
+  /** Slot rendered between the statement copy and the big mood word. */
+  controls?: React.ReactNode
 }
 
 const MOOD_FONT: Record<Mood, CSSProperties> = {
@@ -161,7 +163,7 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
   },
 }
 
-export default function MoodLockup({ mood, playNote }: MoodLockupProps) {
+export default function MoodLockup({ mood, playNote, controls }: MoodLockupProps) {
   const wordRef = useRef<HTMLSpanElement>(null)
   const playNoteRef = useRef(playNote)
   useEffect(() => {
@@ -208,6 +210,7 @@ export default function MoodLockup({ mood, playNote }: MoodLockupProps) {
         Hi, I&rsquo;m Maz. I make things on the web &mdash; code, music, drawings,
         and tools to help kids feel braver about maths.
       </h1>
+      {controls ? <div className={styles.controlsSlot}>{controls}</div> : null}
       <p className={styles.currently}>
         <span className={styles.dash} aria-hidden="true">— </span>
         <span className={styles.name}>Maz</span>

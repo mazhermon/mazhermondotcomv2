@@ -7,15 +7,13 @@ afterEach(() => cleanup())
 
 const defaultProps = {
   mood: 'happy' as const,
-  colourIndex: 0,
   onMoodPresetSelect: vi.fn(),
-  onSchemeSelect: vi.fn(),
 }
 
 describe('MoodControls mood buttons', () => {
   it('renders 4 mood radios in a single radiogroup', () => {
     render(<MoodControls {...defaultProps} />)
-    const group = screen.getByRole('radiogroup', { name: /mood/i })
+    const group = screen.getByRole('radiogroup', { name: /sometimes I am/i })
     expect(group).toBeInTheDocument()
     for (const m of ['happy', 'sad', 'grumpy', 'thinking']) {
       expect(screen.getByRole('radio', { name: m })).toBeInTheDocument()
@@ -43,30 +41,10 @@ describe('MoodControls mood buttons', () => {
     expect(onMoodPresetSelect).toHaveBeenCalledWith('sad')
   })
 
-  it('renders 7 colour scheme swatches', () => {
+  it('renders the "sometimes I am:" label above the radiogroup', () => {
     render(<MoodControls {...defaultProps} />)
-    const swatches = screen
-      .getAllByRole('button')
-      .filter((b) => b.getAttribute('aria-label')?.includes('/'))
-    expect(swatches).toHaveLength(7)
-  })
-
-  it('marks the active swatch as aria-pressed=true', () => {
-    render(<MoodControls {...defaultProps} colourIndex={2} />)
-    const swatches = screen
-      .getAllByRole('button')
-      .filter((b) => b.getAttribute('aria-label')?.includes('/'))
-    expect(swatches[2]).toHaveAttribute('aria-pressed', 'true')
-    expect(swatches[0]).toHaveAttribute('aria-pressed', 'false')
-  })
-
-  it('calls onSchemeSelect with the clicked index', async () => {
-    const onSchemeSelect = vi.fn()
-    render(<MoodControls {...defaultProps} onSchemeSelect={onSchemeSelect} />)
-    const swatches = screen
-      .getAllByRole('button')
-      .filter((b) => b.getAttribute('aria-label')?.includes('/'))
-    await userEvent.click(swatches[3])
-    expect(onSchemeSelect).toHaveBeenCalledWith(3)
+    expect(screen.getByText(/sometimes I am/i)).toBeInTheDocument()
+    const group = screen.getByRole('radiogroup')
+    expect(group).toHaveAccessibleName(/sometimes I am/i)
   })
 })

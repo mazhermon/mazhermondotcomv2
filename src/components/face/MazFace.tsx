@@ -19,8 +19,6 @@ interface MazFaceProps {
   onMoodChange: (nextMood: Mood) => void
   onSchemeChange: (nextIndex: number) => void
   playNote: (index: number) => void
-  /** Disable the mirror-flip animation but keep colour-scheme changes. */
-  flipEnabled?: boolean
 }
 
 const FLIP_GROUP_ORDER = [
@@ -45,7 +43,6 @@ export default function MazFace({
   onMoodChange,
   onSchemeChange,
   playNote,
-  flipEnabled = true,
 }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -64,23 +61,32 @@ export default function MazFace({
     () => false,
   )
 
-  // Hooks. onStaggerStep is intentionally omitted here — sound now fires
-  // per letter from MoodLockup. If flipEnabled is restored, re-add it.
+  // onStaggerStep fires once per FLIP_GROUP_ORDER step during the mirror
+  // flip animation — gives the cheek-click flip its own staggered note pattern.
+  // Mood-preset selection is handled via the `instant` option on triggerFlip
+  // and never invokes this callback.
   const { triggerFlip, getColourIndex, getIsFlipped } = useFaceAnimation({
     containerRef,
     heroRef,
+    onStaggerStep: (i) => playNote(i),
     reducedMotion,
-    flipEnabled,
   })
 
-  // Trigger flip animation whenever colourIndex or flipKey changes
+  // Trigger flip-or-instant-recolour whenever colourIndex or flipKey changes.
+  // flipKey is bumped by mood-preset selection — when it changes we apply the
+  // palette without the mirror animation. Cheek clicks change colourIndex
+  // alone, which we treat as a request for the full flip animation.
   const mountedRef = useRef(false)
+  const lastFlipKeyRef = useRef(flipKey)
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true
+      lastFlipKeyRef.current = flipKey
       return
     }
-    triggerFlip(colourIndex)
+    const isMoodPresetChange = flipKey !== lastFlipKeyRef.current
+    lastFlipKeyRef.current = flipKey
+    triggerFlip(colourIndex, { instant: isMoodPresetChange })
   }, [colourIndex, flipKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { leftPupilRef, rightPupilRef, lockPupils } = useMouseTracking({

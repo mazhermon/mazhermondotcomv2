@@ -27,21 +27,6 @@ export const COLOUR_SCHEMES: ColourScheme[] = [
     background: '#EFF8F7',
   },
   {
-    // Source: forest / olive / yellow / red-orange palette
-    name: 'Meadow',
-    skin: '#F5FAE8',           // ~246  near-white yellow-green
-    shirt: '#2E6B58',          // forest green — earthy contrast
-    shadow: [
-      '#527840',               // ~102  deepest shadow
-      '#B2C762',               // ~181  main face fill   ← lightest shadow
-      '#6A9050',               // ~125  contour detail
-    ],
-    dark: ['#2E6B58', '#1E4B3A'],  // ~87, ~60
-    highlight: ['#F5E665', '#E0522E'],
-    feature: '#E0522E',
-    background: '#F7FAF0',
-  },
-  {
     // Source: charcoal / slate teal / steel / amber / burnt orange palette
     name: 'Industrial',
     skin: '#FBF2E4',           // ~243  near-white warm cream
