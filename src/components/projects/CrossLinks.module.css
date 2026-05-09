@@ -1,0 +1,96 @@
+.wrap {
+  width: 100%;
+  padding: clamp(3rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--page-ink-soft, currentColor);
+  opacity: 0.7;
+  margin: 0 0 1.5rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tile {
+  background: var(--tile-bg);
+  color: var(--tile-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1.4rem, 2.4vw, 2rem) clamp(1.4rem, 2.4vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  isolation: isolate;
+}
+
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: auto -25% -50% auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tile-accent);
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate(20%, 20%) scale(0.6);
+  z-index: -1;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  transform: translateY(-3px);
+}
+
+.tile:hover::before,
+.tile:focus-visible::before {
+  opacity: 0.16;
+  transform: translate(0, 0) scale(1);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--tile-accent);
+  outline-offset: 4px;
+}
+
+.tileLabel {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  line-height: 1;
+}
+
+.tileArrow {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--tile-accent);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tile:hover .tileArrow {
+  transform: translateX(4px);
+}

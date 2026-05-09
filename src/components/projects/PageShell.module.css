@@ -1,0 +1,13 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--page-bg);
+  color: var(--page-ink);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
