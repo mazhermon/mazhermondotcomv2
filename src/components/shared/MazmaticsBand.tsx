@@ -18,13 +18,9 @@ export default function MazmaticsBand({ theme }: MazmaticsBandProps) {
           <h2 id="mazmatics-heading" className={styles.title}>
             Mazmatics
           </h2>
-          <div className={styles.equations} aria-hidden="true">
-            <span>3 × 4 = 12</span>
-            <span>x² + 2x − 3 = 0</span>
-            <span>e^(iπ) + 1 = 0</span>
-            <span>Σ 1/n² = π²/6</span>
-            <span>∂f/∂x = …</span>
-          </div>
+          <p className={styles.tagline}>
+            Liking maths is a <span className={styles.taglineEm}>superpower.</span>
+          </p>
           <p className={styles.blurb}>
             Tools, games, and small things to help kids feel braver about maths. The
             bit of this site that&rsquo;s not really about <em>me</em>.

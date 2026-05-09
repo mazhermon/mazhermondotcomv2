@@ -24,8 +24,26 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 0;
-  max-width: 22ch;
   color: var(--scheme-ink);
+}
+
+/* Mobile / tablet: hero floats the face top-right next to the lockup.
+   The quote and statement live alongside it (so they read as one
+   composition); the controls slot and trailing mood word break out
+   below the face and use the full content width. */
+@media (max-width: 1023px) {
+  .quote,
+  .statement {
+    padding-right: clamp(120px, 32vw, 200px);
+  }
+}
+
+/* Desktop: the lockup sits beside the face in its own column, so the
+   statement gets its 22ch reading-friendly width back. */
+@media (min-width: 1024px) {
+  .statement {
+    max-width: 22ch;
+  }
 }
 
 .controlsSlot {

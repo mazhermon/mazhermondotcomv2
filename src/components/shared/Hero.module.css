@@ -1,7 +1,7 @@
 .hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   min-height: 100dvh;
   position: relative;
   padding: clamp(3.5rem, 8vw, 4.5rem) clamp(1rem, 4vw, 1.5rem) clamp(2rem, 4vw, 3rem);
@@ -16,17 +16,26 @@
   }
 }
 
-/* ── Mobile / tablet: face shrunk so it sits tight above the quote ── */
+/* ── Mobile / tablet: face is a small portrait pinned top-right of the
+       lockup, so face + quote read as one composition. The statement gets
+       right-padding to clear the face block; the controls slot and big
+       mood word use the full content width below the face. ── */
 
 .faceColumn {
+  position: absolute;
+  top: clamp(4.5rem, 10vw, 5.5rem);
+  right: clamp(0.5rem, 2vw, 1rem);
+  width: clamp(110px, 30vw, 160px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  width: 100%;
-  max-width: clamp(200px, 50vw, 280px);
+  z-index: 0;
+  pointer-events: auto;
 }
 
 .textColumn {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -35,7 +44,7 @@
   min-width: 0;
 }
 
-/* ── Tablet — slightly larger face ─────────────── */
+/* ── Tablet — face slightly larger, more breathing room ── */
 
 @media (min-width: 600px) {
   .hero {
@@ -44,7 +53,9 @@
   }
 
   .faceColumn {
-    max-width: clamp(260px, 38vw, 360px);
+    width: clamp(180px, 28vw, 280px);
+    right: 2rem;
+    top: clamp(4rem, 6vw, 5rem);
   }
 }
 
