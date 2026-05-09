@@ -1,6 +1,13 @@
 'use client'
 
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
@@ -97,6 +104,8 @@ interface VariantConfig {
   travellerCountRange?: [number, number]
   /** Show static spheres at every vertex of the mesh. */
   showVertexSpheres: boolean
+  /** Render only every Nth vertex sphere (1 = every vertex). */
+  vertexSphereStride: number
   /** Travellers reverse direction on collision (with a brief cooldown). */
   travellerCollisions: boolean
   rotateY: number
@@ -113,6 +122,7 @@ const VARIANT_CONFIG: Record<CodeFigureVariant, VariantConfig> = {
     build: () => new THREE.IcosahedronGeometry(1, 1),
     travellerCount: 18,
     showVertexSpheres: true,
+    vertexSphereStride: 1,
     travellerCollisions: false,
     rotateY: 0.08,
     rotateX: 0.025,
@@ -128,6 +138,7 @@ const VARIANT_CONFIG: Record<CodeFigureVariant, VariantConfig> = {
     travellerCount: 10,
     travellerCountRange: [6, 14],
     showVertexSpheres: true,
+    vertexSphereStride: 2, // half the dots
     travellerCollisions: true,
     rotateY: 0.05,
     rotateX: 0.02,
@@ -142,6 +153,7 @@ const VARIANT_CONFIG: Record<CodeFigureVariant, VariantConfig> = {
     travellerCount: 10,
     travellerCountRange: [6, 14],
     showVertexSpheres: true,
+    vertexSphereStride: 1,
     travellerCollisions: true,
     rotateY: 0.04,
     rotateX: 0.035,
@@ -155,6 +167,7 @@ const VARIANT_CONFIG: Record<CodeFigureVariant, VariantConfig> = {
     build: () => new THREE.DodecahedronGeometry(1, 1),
     travellerCount: 16,
     showVertexSpheres: true,
+    vertexSphereStride: 1,
     travellerCollisions: false,
     rotateY: 0.07,
     rotateX: 0.025,
@@ -201,18 +214,40 @@ function makeTraveller(
 
 const COLLISION_COOLDOWN = 0.4
 
+/** Shared between the wrapping div (drag input) and the R3F Mesh (rotation output). */
+interface DragRotation {
+  /** Accumulated drag-rotation around X (vertical) axis. */
+  x: number
+  /** Accumulated drag-rotation around Y (horizontal) axis. */
+  y: number
+  /** True while a pointer is held down on the canvas wrapper. */
+  active: boolean
+}
+
 interface MeshProps {
   reducedMotion: boolean
   variant: CodeFigureVariant
   lineColor: string
   vertexColor: string
   travellerColor: string
+  dragRef?: React.RefObject<DragRotation>
+  onCollision?: () => void
 }
 
-function Mesh({ reducedMotion, variant, lineColor, vertexColor, travellerColor }: MeshProps) {
+function Mesh({
+  reducedMotion,
+  variant,
+  lineColor,
+  vertexColor,
+  travellerColor,
+  dragRef,
+  onCollision,
+}: MeshProps) {
   const cfg = VARIANT_CONFIG[variant]
   const groupRef = useRef<THREE.Group>(null)
   const travellerRefs = useRef<Array<THREE.Mesh | null>>([])
+  /** Auto-rotation accumulator (advances when user is not dragging). */
+  const autoRotRef = useRef({ x: 0, y: 0 })
 
   // Random count per mount when the variant opts in — avoids a uniform crowd.
   // useState's lazy initializer runs exactly once per mount, which is what we
@@ -252,10 +287,14 @@ function Mesh({ reducedMotion, variant, lineColor, vertexColor, travellerColor }
     const group = groupRef.current
     if (!group) return
 
-    if (!reducedMotion) {
-      group.rotation.y += delta * cfg.rotateY
-      group.rotation.x += delta * cfg.rotateX
+    const drag = dragRef?.current
+    // Advance auto-rotation only when the user isn't dragging.
+    if (!reducedMotion && !drag?.active) {
+      autoRotRef.current.y += delta * cfg.rotateY
+      autoRotRef.current.x += delta * cfg.rotateX
     }
+    group.rotation.y = autoRotRef.current.y + (drag?.y ?? 0)
+    group.rotation.x = autoRotRef.current.x + (drag?.x ?? 0)
 
     // 1. Advance each traveller; record world-local position.
     for (let i = 0; i < travellers.current.length; i++) {
@@ -321,6 +360,7 @@ function Mesh({ reducedMotion, variant, lineColor, vertexColor, travellerColor }
           tj.pos[0] = aj[0] + (bj[0] - aj[0]) * tj.t
           tj.pos[1] = aj[1] + (bj[1] - aj[1]) * tj.t
           tj.pos[2] = aj[2] + (bj[2] - aj[2]) * tj.t
+          onCollision?.()
           break
         }
       }
@@ -350,12 +390,14 @@ function Mesh({ reducedMotion, variant, lineColor, vertexColor, travellerColor }
       ))}
 
       {cfg.showVertexSpheres &&
-        shape.vertices.map((v, i) => (
-          <mesh key={`vertex-${i}`} position={v}>
-            <sphereGeometry args={[cfg.vertexRadius, 12, 12]} />
-            <meshBasicMaterial color={vertexColor} opacity={0.75} transparent />
-          </mesh>
-        ))}
+        shape.vertices.map((v, i) =>
+          i % cfg.vertexSphereStride === 0 ? (
+            <mesh key={`vertex-${i}`} position={v}>
+              <sphereGeometry args={[cfg.vertexRadius, 12, 12]} />
+              <meshBasicMaterial color={vertexColor} opacity={0.75} transparent />
+            </mesh>
+          ) : null,
+        )}
 
       {travellerIndices.map((i) => (
         <mesh
@@ -384,12 +426,65 @@ function useReducedMotion() {
   )
 }
 
+// E5 G5 A5 B5 D6 E6 — square 8-bit pentatonic, cycled per collision
+const COLLISION_NOTES = [659.25, 783.99, 880.0, 987.77, 1174.66, 1318.51]
+const COLLISION_MIN_GAP_MS = 90
+
+/**
+ * Tiny WebAudio blip used for traveller-collision sound. Lazy-creates the
+ * AudioContext on first call, throttles rapid hits, and cycles a small
+ * 8-bit pentatonic so a stream of collisions sounds like something pleasant
+ * rather than a buzzer.
+ */
+function useCollisionBlip() {
+  const ctxRef = useRef<AudioContext | null>(null)
+  const lastPlayRef = useRef(0)
+  const noteIdxRef = useRef(0)
+
+  return useCallback(() => {
+    if (typeof window === 'undefined') return
+    const now = performance.now()
+    if (now - lastPlayRef.current < COLLISION_MIN_GAP_MS) return
+    lastPlayRef.current = now
+
+    type WindowWithLegacyAudio = Window &
+      typeof globalThis & { webkitAudioContext?: typeof AudioContext }
+    const w = window as WindowWithLegacyAudio
+    const Ctor = w.AudioContext ?? w.webkitAudioContext
+    if (!Ctor) return
+    if (!ctxRef.current) ctxRef.current = new Ctor()
+    const ctx = ctxRef.current
+    if (ctx.state === 'suspended') ctx.resume()
+
+    const i = noteIdxRef.current
+    noteIdxRef.current = (i + 1) % COLLISION_NOTES.length
+    const freq = COLLISION_NOTES[i]
+    const t0 = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'square'
+    osc.frequency.setValueAtTime(freq, t0)
+    gain.gain.setValueAtTime(0, t0)
+    gain.gain.linearRampToValueAtTime(0.06, t0 + 0.005)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16)
+    osc.connect(gain).connect(ctx.destination)
+    osc.start(t0)
+    osc.stop(t0 + 0.18)
+  }, [])
+}
+
 interface CodeFigureProps {
   variant?: CodeFigureVariant
   lineColor?: string
   vertexColor?: string
   travellerColor?: string
   cameraDistance?: number
+  /** Make the canvas fill its parent (use with absolute-positioned wrapper). */
+  fill?: boolean
+  /** Allow drag-rotate on the canvas; auto-rotation resumes on release. */
+  draggable?: boolean
+  /** Play a small note each time two travellers collide. */
+  soundOnCollision?: boolean
 }
 
 export default function CodeFigure({
@@ -398,11 +493,62 @@ export default function CodeFigure({
   vertexColor = '#5eead4',
   travellerColor = '#fcd34d',
   cameraDistance = 3.6,
+  fill = false,
+  draggable = false,
+  soundOnCollision = false,
 }: CodeFigureProps) {
   const reducedMotion = useReducedMotion()
+  const blip = useCollisionBlip()
+
+  const dragRef = useRef<DragRotation>({ x: 0, y: 0, active: false })
+  const wrapperRef = useRef<HTMLDivElement>(null)
+
+  // Pointer-drag handlers wired directly to the wrapper so dragging on
+  // empty section space rotates the figure. Pointer capture keeps the drag
+  // alive even when the cursor leaves the element bounds.
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggable || reducedMotion) return
+    if (e.target instanceof Element && e.target.closest('a, button, input, textarea')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    dragRef.current.active = true
+  }, [draggable, reducedMotion])
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggable || !dragRef.current.active) return
+    // 0.005 rad/px → ~~30°/px? Actually ~0.29°. Smooth enough.
+    dragRef.current.y += e.movementX * 0.005
+    dragRef.current.x += e.movementY * 0.005
+  }, [draggable])
+
+  const handlePointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggable) return
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+    dragRef.current.active = false
+  }, [draggable])
+
+  // Make sure a clean state if the component unmounts mid-drag.
+  useEffect(() => {
+    const drag = dragRef.current
+    return () => {
+      drag.active = false
+    }
+  }, [])
+
+  const className = fill ? `${styles.figure} ${styles.fill}` : styles.figure
+  const cursorMode = draggable && !reducedMotion ? 'grab' : undefined
 
   return (
-    <div className={styles.figure}>
+    <div
+      ref={wrapperRef}
+      className={className}
+      data-cursor={cursorMode}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+    >
       <Canvas
         camera={{ position: [0, 0, cameraDistance], fov: 45 }}
         dpr={[1, 2]}
@@ -415,6 +561,8 @@ export default function CodeFigure({
           lineColor={lineColor}
           vertexColor={vertexColor}
           travellerColor={travellerColor}
+          dragRef={draggable ? dragRef : undefined}
+          onCollision={soundOnCollision ? blip : undefined}
         />
       </Canvas>
     </div>

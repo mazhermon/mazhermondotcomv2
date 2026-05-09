@@ -9,13 +9,15 @@
   background-color: var(--code-bg);
   color: var(--code-ink);
   width: 100%;
+  min-height: clamp(520px, 65vh, 720px);
   padding: clamp(5rem, 9vw, 9rem) clamp(1.5rem, 5vw, 4rem);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
 }
 
-.band::before {
-  /* faint horizontal scan-lines, subtle */
+/* Faint horizontal scan-lines on top of everything for that CRT touch */
+.band::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -27,16 +29,48 @@
     rgba(94, 234, 212, 0.03) 4px
   );
   pointer-events: none;
+  z-index: 3;
 }
+
+/* ── Full-section canvas background ───────────── */
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  cursor: grab;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+/* Soft radial scrim keeps the text readable over the wireframe */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 28% 50%,
+      rgba(13, 20, 36, 0.85) 0%,
+      rgba(13, 20, 36, 0.55) 35%,
+      rgba(13, 20, 36, 0.0) 70%
+    );
+}
+
+/* ── Content overlay ─────────────────────────── */
 
 .inner {
   position: relative;
+  z-index: 2;
   max-width: 1280px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 3rem;
   align-items: center;
+  pointer-events: none; /* let drag pass through; explicit re-enable below */
 }
 
 @media (min-width: 900px) {
@@ -51,6 +85,7 @@
   flex-direction: column;
   gap: 1.25rem;
   max-width: 540px;
+  pointer-events: auto;
 }
 
 .index {
@@ -117,11 +152,4 @@
 .cta:focus-visible {
   outline: 2px solid var(--code-accent);
   outline-offset: 6px;
-}
-
-.art {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }

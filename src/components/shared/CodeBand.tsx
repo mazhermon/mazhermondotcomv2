@@ -13,6 +13,16 @@ export default function CodeBand({ theme }: CodeBandProps) {
       style={theme as CSSProperties | undefined}
       aria-labelledby="code-heading"
     >
+      <div className={styles.canvas} aria-hidden="true">
+        <CodeFigure
+          variant="torus-knot"
+          cameraDistance={2.6}
+          fill
+          draggable
+          soundOnCollision
+        />
+      </div>
+      <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.text}>
           <span className={styles.index}>§ 01 — code</span>
@@ -26,9 +36,6 @@ export default function CodeBand({ theme }: CodeBandProps) {
           <a className={styles.cta} href="/code">
             See all code <span aria-hidden="true">→</span>
           </a>
-        </div>
-        <div className={styles.art} aria-hidden="true">
-          <CodeFigure variant="torus-knot" cameraDistance={1.55} />
         </div>
       </div>
     </section>
