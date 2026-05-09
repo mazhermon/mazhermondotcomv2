@@ -37,6 +37,14 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
       const frownMouth = container.querySelector('.rest_mouth_frown')
       const isSad = mood === 'sad'
 
+      // Reposition tweens (browse shifting position): slower + bounce.
+      // Element-swap tweens (mouth opacity flip — different element fades in
+      // as the other fades out): keep the snappy 0.15s power2.
+      const REPOSITION_DURATION = 0.3
+      const REPOSITION_EASE = 'back.out(1.6)'
+      const SWAP_DURATION = 0.15
+      const SWAP_EASE = 'power2.out'
+
       if (reducedMotion) {
         if (browGroup) gsap.set(browGroup, { y: t.browGroupTranslateY })
         leftPaths.forEach((el) =>
@@ -48,14 +56,20 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
         if (defaultMouth) gsap.set(defaultMouth, { opacity: isSad ? 0 : 1 })
         if (frownMouth) gsap.set(frownMouth, { opacity: isSad ? 1 : 0 })
       } else {
-        if (browGroup) gsap.to(browGroup, { y: t.browGroupTranslateY, duration: 0.15, ease: 'power2.out' })
+        if (browGroup) {
+          gsap.to(browGroup, {
+            y: t.browGroupTranslateY,
+            duration: REPOSITION_DURATION,
+            ease: REPOSITION_EASE,
+          })
+        }
         leftPaths.forEach((el) =>
           gsap.to(el, {
             rotation: t.left.rotate,
             y: t.left.translateY,
             transformOrigin: '50% 50%',
-            duration: 0.15,
-            ease: 'power2.out',
+            duration: REPOSITION_DURATION,
+            ease: REPOSITION_EASE,
           }),
         )
         rightPaths.forEach((el) =>
@@ -63,12 +77,24 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
             rotation: t.right.rotate,
             y: t.right.translateY,
             transformOrigin: '50% 50%',
-            duration: 0.15,
-            ease: 'power2.out',
+            duration: REPOSITION_DURATION,
+            ease: REPOSITION_EASE,
           }),
         )
-        if (defaultMouth) gsap.to(defaultMouth, { opacity: isSad ? 0 : 1, duration: 0.15, ease: 'power2.out' })
-        if (frownMouth) gsap.to(frownMouth, { opacity: isSad ? 1 : 0, duration: 0.15, ease: 'power2.out' })
+        if (defaultMouth) {
+          gsap.to(defaultMouth, {
+            opacity: isSad ? 0 : 1,
+            duration: SWAP_DURATION,
+            ease: SWAP_EASE,
+          })
+        }
+        if (frownMouth) {
+          gsap.to(frownMouth, {
+            opacity: isSad ? 1 : 0,
+            duration: SWAP_DURATION,
+            ease: SWAP_EASE,
+          })
+        }
       }
     },
     { scope: containerRef, dependencies: [mood, reducedMotion] },

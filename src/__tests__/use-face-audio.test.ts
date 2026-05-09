@@ -98,7 +98,7 @@ describe('createFaceAudio', () => {
     expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(440, 0)
   })
 
-  it('uses minorNotes for sad mood', () => {
+  it('uses minorNotes for grumpy mood', () => {
     const theme: SoundTheme = {
       name: 'Test',
       majorNotes: [440, 880],
@@ -113,5 +113,23 @@ describe('createFaceAudio', () => {
     const audio = createFaceAudio(mockAudioContext, theme, 'grumpy')
     audio.playNote(0)
     expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(466.16, 0)
+  })
+
+  it('plays sad notes in descending order (reversed minor scale)', () => {
+    const theme: SoundTheme = {
+      name: 'Test',
+      majorNotes: [440, 880],
+      minorNotes: [466.16, 932.33],
+      waveform: 'sine',
+      attack: 0.01,
+      decay: 0.1,
+      sustain: 0.05,
+      release: 0.1,
+      gain: 0.3,
+    }
+    const audio = createFaceAudio(mockAudioContext, theme, 'sad')
+    audio.playNote(0)
+    // index 0 → first item of reversed minor → 932.33 (was the last note)
+    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(932.33, 0)
   })
 })

@@ -8,8 +8,34 @@ export interface FaceAudio {
   playNote: (index: number) => void
 }
 
+interface MoodEffects {
+  /** Reverse the note ordering — high → low for descending feel. */
+  reverseNotes?: boolean
+  /** Wet delay tap mixed in alongside the dry signal. */
+  delay?: { time: number; feedback: number; mix: number }
+  /**
+   * Optional secondary oscillator blended in to thicken the timbre.
+   * `octave` is a multiplier on the fundamental (0.5 = one octave down).
+   */
+  blend?: { type: OscillatorType; gainRatio: number; octave: number }
+}
+
+const MOOD_EFFECTS: Record<Mood, MoodEffects> = {
+  happy: {},
+  sad: { reverseNotes: true },
+  grumpy: {},
+  thinking: {
+    // Pensive echo — short delay + low feedback so notes hang for a beat.
+    delay: { time: 0.22, feedback: 0.32, mix: 0.45 },
+    // A reedy sawtooth an octave below shifts thinking away from happy's
+    // pure sine and adds a contemplative weight.
+    blend: { type: 'sawtooth', gainRatio: 0.35, octave: 0.5 },
+  },
+}
+
 function getNotesForMood(theme: SoundTheme, mood: Mood): number[] {
-  return mood === 'happy' ? theme.majorNotes : theme.minorNotes
+  const base = mood === 'happy' ? theme.majorNotes : theme.minorNotes
+  return MOOD_EFFECTS[mood]?.reverseNotes ? [...base].reverse() : base
 }
 
 export function createFaceAudio(
@@ -18,6 +44,22 @@ export function createFaceAudio(
   mood: Mood,
 ): FaceAudio {
   const notes = getNotesForMood(theme, mood)
+  const effects = MOOD_EFFECTS[mood]
+
+  // Build the delay bus once per audio instance — every voice taps this same
+  // feedback loop so successive notes layer naturally.
+  let delayInput: AudioNode | null = null
+  if (effects?.delay) {
+    const delay = ctx.createDelay(1.0)
+    delay.delayTime.value = effects.delay.time
+    const feedback = ctx.createGain()
+    feedback.gain.value = effects.delay.feedback
+    const wet = ctx.createGain()
+    wet.gain.value = effects.delay.mix
+    delay.connect(feedback).connect(delay)
+    delay.connect(wet).connect(ctx.destination)
+    delayInput = delay
+  }
 
   return {
     playNote(index: number) {
@@ -25,36 +67,61 @@ export function createFaceAudio(
       const freq = notes[noteIndex]
       const now = ctx.currentTime
 
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-
-      osc.type = theme.waveform
-      osc.frequency.setValueAtTime(freq, now)
-
-      gain.gain.setValueAtTime(0, now)
-      gain.gain.linearRampToValueAtTime(theme.gain, now + theme.attack)
-      gain.gain.linearRampToValueAtTime(
-        theme.sustain * theme.gain,
-        now + theme.attack + theme.decay,
-      )
-      gain.gain.linearRampToValueAtTime(
-        0,
-        now + theme.attack + theme.decay + theme.release,
-      )
-
-      if (theme.filterFreq) {
-        const filter = ctx.createBiquadFilter()
-        filter.type = 'lowpass'
-        filter.frequency.value = theme.filterFreq
-        osc.connect(filter)
-        filter.connect(gain)
-      } else {
-        osc.connect(gain)
+      const lifeOf = (peak: number) => {
+        const env = ctx.createGain()
+        env.gain.setValueAtTime(0, now)
+        env.gain.linearRampToValueAtTime(peak, now + theme.attack)
+        env.gain.linearRampToValueAtTime(
+          theme.sustain * peak,
+          now + theme.attack + theme.decay,
+        )
+        env.gain.linearRampToValueAtTime(
+          0,
+          now + theme.attack + theme.decay + theme.release,
+        )
+        return env
       }
 
-      gain.connect(ctx.destination)
+      const sendVoice = (osc: OscillatorNode, env: GainNode) => {
+        // Optional theme filter is in the chain only if defined.
+        let chainHead: AudioNode = osc
+        if (theme.filterFreq) {
+          const filter = ctx.createBiquadFilter()
+          filter.type = 'lowpass'
+          filter.frequency.value = theme.filterFreq
+          chainHead = filter
+          osc.connect(filter)
+          filter.connect(env)
+        } else {
+          osc.connect(env)
+        }
+        // Dry path always reaches the destination; wet path taps the delay
+        // bus so feedback echoes carry the same envelope.
+        env.connect(ctx.destination)
+        if (delayInput) env.connect(delayInput)
+        // referenced only for clarity — the chain head is already wired
+        void chainHead
+      }
+
+      // Primary oscillator
+      const osc = ctx.createOscillator()
+      osc.type = theme.waveform
+      osc.frequency.setValueAtTime(freq, now)
+      const env = lifeOf(theme.gain)
+      sendVoice(osc, env)
       osc.start(now)
       osc.stop(now + theme.attack + theme.decay + theme.release + 0.1)
+
+      // Optional blended oscillator (e.g. thinking's sawtooth shadow)
+      if (effects?.blend) {
+        const blendOsc = ctx.createOscillator()
+        blendOsc.type = effects.blend.type
+        blendOsc.frequency.setValueAtTime(freq * effects.blend.octave, now)
+        const blendEnv = lifeOf(theme.gain * effects.blend.gainRatio)
+        sendVoice(blendOsc, blendEnv)
+        blendOsc.start(now)
+        blendOsc.stop(now + theme.attack + theme.decay + theme.release + 0.1)
+      }
     },
   }
 }

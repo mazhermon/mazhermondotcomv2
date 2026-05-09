@@ -56,7 +56,7 @@ describe('useMoodAnimation', () => {
     const browGroup = container.querySelector('.rest_brows')!
     expect(mockTo).toHaveBeenCalledWith(
       browGroup,
-      expect.objectContaining({ y: 0, duration: 0.15, ease: 'power2.out' }),
+      expect.objectContaining({ y: 0, duration: 0.3, ease: 'back.out(1.6)' }),
     )
   })
 
@@ -70,7 +70,7 @@ describe('useMoodAnimation', () => {
     const leftBrow1 = paths[0]
     expect(mockTo).toHaveBeenCalledWith(
       leftBrow1,
-      expect.objectContaining({ rotation: 10, y: 5, transformOrigin: '50% 50%', duration: 0.15 }),
+      expect.objectContaining({ rotation: 10, y: 5, transformOrigin: '50% 50%', duration: 0.3 }),
     )
   })
 
@@ -83,7 +83,7 @@ describe('useMoodAnimation', () => {
     const rightBrow1 = paths[1]
     expect(mockTo).toHaveBeenCalledWith(
       rightBrow1,
-      expect.objectContaining({ rotation: -10, y: 5, transformOrigin: '50% 50%', duration: 0.15 }),
+      expect.objectContaining({ rotation: -10, y: 5, transformOrigin: '50% 50%', duration: 0.3 }),
     )
   })
 

@@ -142,20 +142,21 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
     })
   },
   thinking: (letters, playNote) => {
+    // Slowed considerably — contemplative cadence, lingering tilt-in.
     const tl = gsap.timeline()
-    const stride = 0.1
+    const stride = 0.22
     letters.forEach((letter, i) => {
       const t = i * stride
       tl.call(() => playNote(i), [], t)
       tl.fromTo(
         letter,
-        { rotate: -12, x: -8, opacity: 0 },
+        { rotate: -14, x: -10, opacity: 0 },
         {
           rotate: 0,
           x: 0,
           opacity: 1,
           ease: 'power3.inOut',
-          duration: 0.85,
+          duration: 1.4,
         },
         t,
       )

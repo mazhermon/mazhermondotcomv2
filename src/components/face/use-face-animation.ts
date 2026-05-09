@@ -22,6 +22,24 @@ const FLIP_GROUP_ORDER = [
   'glasses',
 ]
 
+/**
+ * Per-flip voicing — successive cheek clicks rotate through these so the
+ * sound + timing feel doesn't repeat. `noteOffset` shifts the starting
+ * scale degree. `staggerScale` multiplies the base 0.1s stagger per group.
+ */
+interface FlipVoicing {
+  noteOffset: number
+  staggerScale: number
+}
+
+const FLIP_VOICINGS: FlipVoicing[] = [
+  { noteOffset: 0, staggerScale: 1.0 },
+  { noteOffset: 2, staggerScale: 0.85 },
+  { noteOffset: 4, staggerScale: 1.18 },
+  { noteOffset: 1, staggerScale: 0.92 },
+  { noteOffset: 3, staggerScale: 1.08 },
+]
+
 interface UseFaceAnimationOptions {
   containerRef: React.RefObject<HTMLDivElement | null>
   heroRef?: React.RefObject<HTMLElement | null>
@@ -43,6 +61,7 @@ export function useFaceAnimation({
   const isAnimatingRef = useRef(false)
   const isFlippedRef = useRef(false)
   const colourIndexRef = useRef(0)
+  const voicingRef = useRef(0)
 
   const { contextSafe } = useGSAP({ scope: containerRef })
 
@@ -109,6 +128,12 @@ export function useFaceAnimation({
       return
     }
 
+    // Pick this flip's voicing and rotate the index forward — successive
+    // cheek clicks step through the voicing list so timing and notes vary.
+    const voicing = FLIP_VOICINGS[voicingRef.current % FLIP_VOICINGS.length]
+    voicingRef.current += 1
+    const stride = 0.1 * voicing.staggerScale
+
     const tl = gsap.timeline({
       onComplete: () => {
         isFlippedRef.current = !isFlippedRef.current
@@ -129,17 +154,17 @@ export function useFaceAnimation({
           duration: 0.2,
           ease: 'power2.inOut',
           onStart: () => {
-            onStaggerStep?.(i)
+            onStaggerStep?.(i + voicing.noteOffset)
           },
         },
-        i * 0.1,
+        i * stride,
       )
     })
 
     tl.call(
       () => applyColourScheme(nextScheme),
       [],
-      (FLIP_GROUP_ORDER.length * 0.1) / 2,
+      (FLIP_GROUP_ORDER.length * stride) / 2,
     )
   })
 
