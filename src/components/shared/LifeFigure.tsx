@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import styles from './LifeFigure.module.css'
@@ -108,9 +108,12 @@ const PALETTE: PaletteEntry[] = [
 const PALETTE_LEN = PALETTE.length
 const MAX_GEN = 3
 const SIZE_PER_GEN = [0.022, 0.034, 0.052, 0.078]
-const MAX_DOTS = 220
+const MAX_DOTS = 1200
 // Travel speed is faster for smaller dots (high surface area : mass).
 const SPEED_PER_GEN = [0.46, 0.34, 0.24, 0.16]
+const MERGE_SHAKE_DURATION = 0.45 // seconds after merge during which dot wobbles
+const SPLIT_BOOST_DURATION = 0.55 // seconds of speed boost after a split
+const SPLIT_BOOST_MULT = 3.2 // peak multiplier on speed
 
 /* ── Dot state ────────────────────────────────────────────────── */
 
@@ -126,6 +129,8 @@ interface Dot {
   next: number
   t: number
   cooldown: number // frames before this dot can collide again (post spawn)
+  shake: number // seconds of merge-wobble remaining
+  boost: number // seconds of speed boost remaining (after split)
 }
 
 let DOT_ID = 1
@@ -153,6 +158,8 @@ function makeDot(
     next,
     t: Math.random(),
     cooldown,
+    shake: 0,
+    boost: 0,
   }
 }
 
@@ -267,61 +274,122 @@ class LifeAudio {
   }
 }
 
+/* ── Drag rotation ────────────────────────────────────────────── */
+
+interface DragRotation {
+  rotX: number
+  rotY: number
+  active: boolean
+  bonusVelX: number
+  bonusVelY: number
+  lastMoveTime: number
+  lastDx: number
+  lastDy: number
+}
+
+const DRAG_RAD_PER_PX = 0.005
+const THROW_GAIN = 1.6
+const THROW_MAX = 6
+const AUTO_ROT_Y = 0.18 // base angular velocity when idle
+const AUTO_ROT_X = 0.05
+
 /* ── Sim ──────────────────────────────────────────────────────── */
+
+const TMP_OBJECT = new THREE.Object3D()
+// Reused per-frame scratch buffers so the hot loops don't allocate.
+const POSITIONS = new Float32Array(MAX_DOTS * 3)
+// Edge-bucket linked list: head[edgeKey] points to a dot index, next[idx]
+// points to the next dot in the same bucket. Reset each frame by writing -1
+// to entries we touched.
+const BUCKET_NEXT = new Int32Array(MAX_DOTS)
 
 interface SimProps {
   shape: ShapeData
   audio: LifeAudio
   initialDotCount: number
   onPopulationChange: (n: number) => void
+  dragRef: React.RefObject<DragRotation>
 }
 
-function Sim({ shape, audio, initialDotCount, onPopulationChange }: SimProps) {
-  const meshRefs = useRef<Map<number, THREE.Object3D>>(new Map())
+function Sim({
+  shape,
+  audio,
+  initialDotCount,
+  onPopulationChange,
+  dragRef,
+}: SimProps) {
   const groupRef = useRef<THREE.Group>(null)
-  const [visibleDots, setVisibleDots] = useState<Dot[]>(() => {
-    const dots: Dot[] = []
-    for (let i = 0; i < initialDotCount; i++) {
-      const baseIdx = Math.floor(Math.random() * PALETTE_LEN)
-      dots.push(
-        makeDot(
-          baseIdx,
-          PALETTE[baseIdx].rgb,
-          0,
-          shape.vertices.length,
-          shape.adjacency,
-        ),
-      )
-    }
-    return dots
-  })
-  const dotsRef = useRef<Dot[]>(visibleDots)
+  const meshRef = useRef<THREE.InstancedMesh>(null)
+  const bucketHead = useRef(new Map<number, number>()).current
+  // dot id occupying each slot, used by click handlers.
+  const slotDotId = useRef<Array<number>>(Array(MAX_DOTS).fill(-1))
+  const dotsRef = useRef<Dot[]>(
+    (() => {
+      const dots: Dot[] = []
+      for (let i = 0; i < initialDotCount; i++) {
+        const baseIdx = Math.floor(Math.random() * PALETTE_LEN)
+        dots.push(
+          makeDot(
+            baseIdx,
+            PALETTE[baseIdx].rgb,
+            0,
+            shape.vertices.length,
+            shape.adjacency,
+          ),
+        )
+      }
+      return dots
+    })(),
+  )
 
-  // Report initial population. Single-shot — Sim remounts on reset via key.
+  // Report initial population + allocate per-instance attributes.
   useEffect(() => {
     onPopulationChange(dotsRef.current.length)
+    const mesh = meshRef.current
+    if (mesh) {
+      // Custom per-instance colour attribute so we don't fight Three's
+      // built-in instanceColor / USE_INSTANCING_COLOR shader path.
+      const colors = new Float32Array(MAX_DOTS * 3)
+      const attr = new THREE.InstancedBufferAttribute(colors, 3)
+      attr.setUsage(THREE.DynamicDrawUsage)
+      mesh.geometry.setAttribute('aDotColor', attr)
+      // Park every instance off-camera at scale 0 so the first frame
+      // doesn't flash a wall of identity-matrix unit spheres.
+      const tmp = new THREE.Object3D()
+      tmp.position.set(0, 0, -1000)
+      tmp.scale.setScalar(0)
+      tmp.updateMatrix()
+      for (let i = 0; i < MAX_DOTS; i++) {
+        mesh.setMatrixAt(i, tmp.matrix)
+      }
+      mesh.instanceMatrix.needsUpdate = true
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Per-frame update.
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05) // clamp for tab-switch jumps
     const dots = dotsRef.current
     let topologyChanged = false
     const verts = shape.vertices
     const adjacency = shape.adjacency
 
-    // 1. Advance positions, compute world positions.
-    const positions: [number, number, number][] = new Array(dots.length)
-    for (let i = 0; i < dots.length; i++) {
+    // 1. Advance positions, compute world positions into shared POSITIONS buffer.
+    const dotCount = Math.min(dots.length, MAX_DOTS)
+    for (let i = 0; i < dotCount; i++) {
       const d = dots[i]
       if (!d.alive) continue
-      d.t += d.speed * dt
+      let mult = 1
+      if (d.boost > 0) {
+        mult += (d.boost / SPLIT_BOOST_DURATION) * (SPLIT_BOOST_MULT - 1)
+        d.boost = Math.max(0, d.boost - dt)
+      }
+      d.t += d.speed * mult * dt
       while (d.t >= 1) {
         d.t -= 1
         d.current = d.next
         const neighbors = adjacency[d.current]
-        // Avoid immediate backtrack when possible.
         let pick = neighbors[Math.floor(Math.random() * neighbors.length)]
         if (neighbors.length > 1) {
           let tries = 0
@@ -333,74 +401,108 @@ function Sim({ shape, audio, initialDotCount, onPopulationChange }: SimProps) {
         d.next = pick
       }
       if (d.cooldown > 0) d.cooldown--
+      if (d.shake > 0) d.shake = Math.max(0, d.shake - dt)
       const a = verts[d.current]
       const b = verts[d.next]
-      const x = a[0] + (b[0] - a[0]) * d.t
-      const y = a[1] + (b[1] - a[1]) * d.t
-      const z = a[2] + (b[2] - a[2]) * d.t
-      positions[i] = [x, y, z]
+      POSITIONS[i * 3] = a[0] + (b[0] - a[0]) * d.t
+      POSITIONS[i * 3 + 1] = a[1] + (b[1] - a[1]) * d.t
+      POSITIONS[i * 3 + 2] = a[2] + (b[2] - a[2]) * d.t
     }
 
-    // 2. Collision detection — O(n²) is fine at our cap.
-    for (let i = 0; i < dots.length; i++) {
-      const a = dots[i]
-      if (!a.alive || a.cooldown > 0) continue
-      for (let j = i + 1; j < dots.length; j++) {
-        const b = dots[j]
-        if (!b.alive || b.cooldown > 0) continue
-        const pa = positions[i]
-        const pb = positions[j]
-        const dx = pa[0] - pb[0]
-        const dy = pa[1] - pb[1]
-        const dz = pa[2] - pb[2]
-        const distSq = dx * dx + dy * dy + dz * dz
-        const r = a.size + b.size
-        if (distSq > r * r) continue
+    // 2. Collision detection — edge-bucketed via reusable linked-list arrays.
+    // BUCKET_NEXT[i] = next dot index in the same bucket (-1 if last).
+    // bucketHead is a Map<edgeKey, dotIndex> reused via .clear().
+    bucketHead.clear()
+    const vertCount = verts.length
+    for (let i = 0; i < dotCount; i++) {
+      const d = dots[i]
+      if (!d.alive) {
+        BUCKET_NEXT[i] = -1
+        continue
+      }
+      const lo = d.current < d.next ? d.current : d.next
+      const hi = d.current < d.next ? d.next : d.current
+      const key = lo * vertCount + hi
+      const head = bucketHead.get(key)
+      if (head === undefined) {
+        bucketHead.set(key, i)
+        BUCKET_NEXT[i] = -1
+      } else {
+        BUCKET_NEXT[i] = head
+        bucketHead.set(key, i)
+      }
+    }
 
-        // Same pure base → shatter.
-        if (
-          a.baseIdx !== null &&
-          b.baseIdx !== null &&
-          a.baseIdx === b.baseIdx
-        ) {
+    // Walk each bucket's linked list and check pairs.
+    bucketHead.forEach((headIdx) => {
+      // Materialise indices into a small fixed array — buckets are usually <8.
+      const ids: number[] = []
+      for (let i = headIdx; i !== -1; i = BUCKET_NEXT[i]) ids.push(i)
+      if (ids.length < 2) return
+      for (let bi = 0; bi < ids.length; bi++) {
+        const i = ids[bi]
+        const a = dots[i]
+        if (!a.alive || a.cooldown > 0) continue
+        for (let bj = bi + 1; bj < ids.length; bj++) {
+          const j = ids[bj]
+          const b = dots[j]
+          if (!b.alive || b.cooldown > 0) continue
+          const dx = POSITIONS[i * 3] - POSITIONS[j * 3]
+          const dy = POSITIONS[i * 3 + 1] - POSITIONS[j * 3 + 1]
+          const dz = POSITIONS[i * 3 + 2] - POSITIONS[j * 3 + 2]
+          const distSq = dx * dx + dy * dy + dz * dz
+          const r = a.size + b.size
+          if (distSq > r * r) continue
+
+          // Same pure base → shatter.
+          if (
+            a.baseIdx !== null &&
+            b.baseIdx !== null &&
+            a.baseIdx === b.baseIdx
+          ) {
+            a.alive = false
+            b.alive = false
+            spawnShatter(dots, shape, {
+              current: a.current,
+              next: a.next,
+              t: a.t,
+            })
+            audio.shatter(PALETTE[a.baseIdx].freq)
+            topologyChanged = true
+            break
+          }
+
+          // Different (or one already mixed) → merge into bigger dot.
+          const newGen = Math.min(MAX_GEN, Math.max(a.gen, b.gen) + 1)
+          const newRgb = mixRgb(a.rgb, b.rgb)
+          const freqA =
+            a.baseIdx !== null ? PALETTE[a.baseIdx].freq : 220 + a.gen * 60
+          const freqB =
+            b.baseIdx !== null ? PALETTE[b.baseIdx].freq : 220 + b.gen * 60
           a.alive = false
           b.alive = false
-          spawnShatter(dots, shape)
-          audio.shatter(PALETTE[a.baseIdx].freq)
+          const baseIdx =
+            a.baseIdx === b.baseIdx ? a.baseIdx : null
+          const merged = makeDot(
+            baseIdx,
+            newRgb,
+            newGen,
+            verts.length,
+            adjacency,
+            12,
+          )
+          const useFromA = a.t < b.t
+          merged.current = useFromA ? a.current : b.current
+          merged.next = useFromA ? a.next : b.next
+          merged.t = (a.t + b.t) / 2
+          merged.shake = MERGE_SHAKE_DURATION
+          dots.push(merged)
+          audio.merge(freqA, freqB)
           topologyChanged = true
           break
         }
-
-        // Different (or one already mixed) → merge into bigger dot.
-        const newGen = Math.min(MAX_GEN, Math.max(a.gen, b.gen) + 1)
-        const newRgb = mixRgb(a.rgb, b.rgb)
-        const freqA =
-          a.baseIdx !== null ? PALETTE[a.baseIdx].freq : 220 + a.gen * 60
-        const freqB =
-          b.baseIdx !== null ? PALETTE[b.baseIdx].freq : 220 + b.gen * 60
-        a.alive = false
-        b.alive = false
-        const baseIdx =
-          a.baseIdx === b.baseIdx ? a.baseIdx : null // stays mixed otherwise
-        const merged = makeDot(
-          baseIdx,
-          newRgb,
-          newGen,
-          verts.length,
-          adjacency,
-          12,
-        )
-        // Position merged dot at midpoint by snapping to nearer endpoint.
-        const useFromA = a.t < b.t
-        merged.current = useFromA ? a.current : b.current
-        merged.next = useFromA ? a.next : b.next
-        merged.t = (a.t + b.t) / 2
-        dots.push(merged)
-        audio.merge(freqA, freqB)
-        topologyChanged = true
-        break
       }
-    }
+    })
 
     // 3. Compact dead dots (cheap when most are alive).
     for (let i = dots.length - 1; i >= 0; i--) {
@@ -417,41 +519,114 @@ function Sim({ shape, audio, initialDotCount, onPopulationChange }: SimProps) {
       topologyChanged = true
     }
 
-    // 5. Update mesh positions directly via per-dot refs.
-    for (let i = 0; i < dots.length; i++) {
-      const d = dots[i]
-      const m = meshRefs.current.get(d.id)
-      if (!m) continue
-      const p = i < positions.length ? positions[i] : null
+    // 5. Map dots → instance slots; write directly to instanceMatrix/Color.
+    const mesh = meshRef.current
+    if (!mesh) return
+    const colorAttrOnce = mesh.geometry.getAttribute(
+      'aDotColor',
+    ) as THREE.InstancedBufferAttribute | undefined
+    if (!colorAttrOnce) return // useEffect hasn't allocated colours yet
+    const tt = state.clock.elapsedTime
+    const liveCount = Math.min(dots.length, MAX_DOTS)
+    for (let slot = 0; slot < liveCount; slot++) {
+      const d = dots[slot]
+      slotDotId.current[slot] = d.id
       let px: number, py: number, pz: number
-      if (p) {
-        ;[px, py, pz] = p
+      if (slot < dotCount) {
+        px = POSITIONS[slot * 3]
+        py = POSITIONS[slot * 3 + 1]
+        pz = POSITIONS[slot * 3 + 2]
       } else {
+        // Newly merged/spawned dots appended this frame have no entry yet.
         const va = verts[d.current]
         const vb = verts[d.next]
         px = va[0] + (vb[0] - va[0]) * d.t
         py = va[1] + (vb[1] - va[1]) * d.t
         pz = va[2] + (vb[2] - va[2]) * d.t
       }
-      m.position.set(px, py, pz)
+      if (d.shake > 0) {
+        const phase = tt * 36
+        const amp = (d.shake / MERGE_SHAKE_DURATION) * d.size * 0.85
+        px += Math.cos(phase + d.id) * amp
+        py += Math.sin(phase * 1.3 + d.id) * amp
+      }
+      let scale = d.size
+      if (d.boost > 0) {
+        scale *= 1 + (d.boost / SPLIT_BOOST_DURATION) * 0.55
+      } else if (d.shake > 0) {
+        scale *= 1 + (d.shake / MERGE_SHAKE_DURATION) * 0.35
+      }
+      TMP_OBJECT.position.set(px, py, pz)
+      TMP_OBJECT.scale.setScalar(scale)
+      TMP_OBJECT.updateMatrix()
+      mesh.setMatrixAt(slot, TMP_OBJECT.matrix)
+      const arr = colorAttrOnce.array as Float32Array
+      arr[slot * 3] = d.rgb[0]
+      arr[slot * 3 + 1] = d.rgb[1]
+      arr[slot * 3 + 2] = d.rgb[2]
     }
+    // GPU only renders the first `count` instances — no need to park the rest.
+    mesh.count = liveCount
+    mesh.instanceMatrix.needsUpdate = true
+    colorAttrOnce.needsUpdate = true
 
     if (topologyChanged) {
       onPopulationChange(dots.length)
-      setVisibleDots(dots.slice())
     }
 
-    // Slow rotation of the whole figure for atmosphere.
-    if (groupRef.current) {
-      groupRef.current.rotation.y += dt * 0.18
-      groupRef.current.rotation.x += dt * 0.05
+    // Rotation: drag overrides auto-spin; throw decays smoothly back into it.
+    const group = groupRef.current
+    if (group) {
+      const drag = dragRef.current
+      if (drag.active) {
+        group.rotation.y = drag.rotY
+        group.rotation.x = drag.rotX
+      } else {
+        const decay = Math.pow(0.5, dt / 0.7)
+        drag.bonusVelX *= decay
+        drag.bonusVelY *= decay
+        if (Math.abs(drag.bonusVelX) < 1e-4) drag.bonusVelX = 0
+        if (Math.abs(drag.bonusVelY) < 1e-4) drag.bonusVelY = 0
+        drag.rotY += (AUTO_ROT_Y + drag.bonusVelY) * dt
+        drag.rotX += (AUTO_ROT_X + drag.bonusVelX) * dt
+        group.rotation.y = drag.rotY
+        group.rotation.x = drag.rotX
+      }
     }
   })
 
-  const handleDotClick = useCallback(
-    (dotId: number) => {
+  const dotGeometry = useMemo(() => new THREE.SphereGeometry(1, 8, 8), [])
+  const dotMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: /* glsl */ `
+          attribute vec3 aDotColor;
+          varying vec3 vColor;
+          void main() {
+            vColor = aDotColor;
+            vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          varying vec3 vColor;
+          void main() {
+            gl_FragColor = vec4(vColor, 1.0);
+          }
+        `,
+      }),
+    [],
+  )
+
+  const handleInstanceClick = useCallback(
+    (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation()
+      const slot = e.instanceId
+      if (slot == null) return
       audio.resume()
       const dots = dotsRef.current
+      const dotId = slotDotId.current[slot]
+      if (dotId < 0) return
       const dot = dots.find((d) => d.id === dotId)
       if (!dot || !dot.alive) return
       const targetGen = Math.max(0, dot.gen - 1)
@@ -481,14 +656,13 @@ function Sim({ shape, audio, initialDotCount, onPopulationChange }: SimProps) {
               neighbors.length
           ] ?? dot.current
         piece.t = 0
+        piece.boost = SPLIT_BOOST_DURATION
         dots.push(piece)
       }
-      setVisibleDots(dots.slice())
+      onPopulationChange(dots.length)
     },
-    [audio, shape],
+    [audio, shape, onPopulationChange],
   )
-
-  const sphereGeom = useMemo(() => new THREE.SphereGeometry(1, 14, 14), [])
 
   return (
     <group ref={groupRef}>
@@ -496,77 +670,40 @@ function Sim({ shape, audio, initialDotCount, onPopulationChange }: SimProps) {
         <Line
           key={i}
           points={[shape.vertices[a], shape.vertices[b]]}
-          color="#3d5278"
-          lineWidth={0.9}
+          color="#7390b6"
+          lineWidth={1.1}
           transparent
-          opacity={0.75}
+          opacity={0.92}
         />
       ))}
-      {visibleDots.map((d) => (
-        <DotMesh
-          key={d.id}
-          dot={d}
-          geometry={sphereGeom}
-          onSelect={handleDotClick}
-          registerRef={(el) => {
-            if (el) meshRefs.current.set(d.id, el)
-            else meshRefs.current.delete(d.id)
-          }}
-        />
-      ))}
+      <instancedMesh
+        ref={meshRef}
+        args={[dotGeometry, dotMaterial, MAX_DOTS]}
+        frustumCulled={false}
+        onClick={handleInstanceClick}
+      />
     </group>
   )
 }
 
-interface DotMeshProps {
-  dot: Dot
-  geometry: THREE.SphereGeometry
-  onSelect: (id: number) => void
-  registerRef: (el: THREE.Object3D | null) => void
-}
-
-function DotMesh({ dot, geometry, onSelect, registerRef }: DotMeshProps) {
-  // Bigger generations get a translucent halo so they read as 'heavier'.
-  const halo = dot.gen >= 1
-  return (
-    <group
-      ref={registerRef}
-      onClick={(e) => {
-        e.stopPropagation()
-        onSelect(dot.id)
-      }}
-    >
-      <mesh geometry={geometry} scale={dot.size}>
-        <meshBasicMaterial
-          color={[dot.rgb[0], dot.rgb[1], dot.rgb[2]]}
-          toneMapped={false}
-        />
-      </mesh>
-      {halo && (
-        <mesh geometry={geometry} scale={dot.size * 1.7}>
-          <meshBasicMaterial
-            color={[dot.rgb[0], dot.rgb[1], dot.rgb[2]]}
-            transparent
-            opacity={0.18}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-    </group>
-  )
-}
-
-function spawnShatter(dots: Dot[], shape: ShapeData) {
+function spawnShatter(
+  dots: Dot[],
+  shape: ShapeData,
+  near: { current: number; next: number; t: number },
+) {
+  const verts = shape.vertices
+  const adjacency = shape.adjacency
   for (let i = 0; i < PALETTE_LEN; i++) {
-    const piece = makeDot(
-      i,
-      PALETTE[i].rgb,
-      0,
-      shape.vertices.length,
-      shape.adjacency,
-      6,
-    )
+    const piece = makeDot(i, PALETTE[i].rgb, 0, verts.length, adjacency, 6)
+    // Spawn at the collision site, then send each piece outward to a
+    // random neighbour of the nearer edge endpoint.
+    const useNext = near.t > 0.5
+    piece.current = useNext ? near.next : near.current
+    const neighbours = adjacency[piece.current]
+    piece.next =
+      neighbours[Math.floor(Math.random() * neighbours.length)] ?? piece.current
+    piece.t = 0
+    piece.boost = SPLIT_BOOST_DURATION
     dots.push(piece)
   }
 }
@@ -597,13 +734,81 @@ export default function LifeFigure({
     [onPopulationChange],
   )
 
+  const dragRef = useRef<DragRotation>({
+    rotX: 0,
+    rotY: 0,
+    active: false,
+    bonusVelX: 0,
+    bonusVelY: 0,
+    lastMoveTime: 0,
+    lastDx: 0,
+    lastDy: 0,
+  })
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      audio.resume()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      const drag = dragRef.current
+      drag.active = true
+      drag.bonusVelX = 0
+      drag.bonusVelY = 0
+      drag.lastMoveTime = performance.now()
+      drag.lastDx = 0
+      drag.lastDy = 0
+    },
+    [audio],
+  )
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current
+      if (!drag.active) return
+      drag.rotY += e.movementX * DRAG_RAD_PER_PX
+      drag.rotX += e.movementY * DRAG_RAD_PER_PX
+      drag.lastDx = e.movementX
+      drag.lastDy = e.movementY
+      drag.lastMoveTime = performance.now()
+    },
+    [],
+  )
+
+  const handlePointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+      const drag = dragRef.current
+      const elapsed = performance.now() - drag.lastMoveTime
+      if (elapsed < 80) {
+        const seconds = Math.max(elapsed / 1000, 0.016)
+        const vy = (drag.lastDx * DRAG_RAD_PER_PX) / seconds
+        const vx = (drag.lastDy * DRAG_RAD_PER_PX) / seconds
+        drag.bonusVelY = Math.max(
+          -THROW_MAX,
+          Math.min(THROW_MAX, vy * THROW_GAIN),
+        )
+        drag.bonusVelX = Math.max(
+          -THROW_MAX,
+          Math.min(THROW_MAX, vx * THROW_GAIN),
+        )
+      }
+      drag.active = false
+      drag.lastDx = 0
+      drag.lastDy = 0
+    },
+    [],
+  )
+
   return (
-    <div className={`${styles.root}${className ? ` ${className}` : ''}`}>
-      <Canvas
-        camera={{ position: [0, 0, 3.4], fov: 38 }}
-        dpr={[1, 2]}
-        onPointerDown={() => audio.resume()}
-      >
+    <div
+      className={`${styles.root}${className ? ` ${className}` : ''}`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+    >
+      <Canvas camera={{ position: [0, 0, 3.4], fov: 38 }} dpr={[1, 2]}>
         <ambientLight intensity={0.55} />
         <directionalLight position={[2, 3, 4]} intensity={0.7} />
         <directionalLight position={[-3, -2, -1]} intensity={0.25} color="#88aaff" />
@@ -613,6 +818,7 @@ export default function LifeFigure({
           audio={audio}
           initialDotCount={initialDotCount}
           onPopulationChange={handlePop}
+          dragRef={dragRef}
         />
       </Canvas>
     </div>

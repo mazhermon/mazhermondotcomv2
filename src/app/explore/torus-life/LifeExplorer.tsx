@@ -50,7 +50,7 @@ export default function LifeExplorer() {
             <input
               type="range"
               min={4}
-              max={42}
+              max={500}
               step={2}
               value={seed}
               onChange={(e) => setSeed(Number(e.target.value))}
