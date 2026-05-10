@@ -6,7 +6,7 @@ import styles from './page.module.css'
 
 export default function LifeExplorer() {
   const [population, setPopulation] = useState(0)
-  const [seed, setSeed] = useState(22)
+  const [seed, setSeed] = useState(40)
   const [resetSignal, setResetSignal] = useState(0)
 
   const reset = useCallback(() => {
@@ -50,7 +50,7 @@ export default function LifeExplorer() {
             <input
               type="range"
               min={4}
-              max={500}
+              max={150}
               step={2}
               value={seed}
               onChange={(e) => setSeed(Number(e.target.value))}

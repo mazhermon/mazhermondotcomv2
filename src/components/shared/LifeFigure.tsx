@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import styles from './LifeFigure.module.css'
 
@@ -108,7 +107,8 @@ const PALETTE: PaletteEntry[] = [
 const PALETTE_LEN = PALETTE.length
 const MAX_GEN = 3
 const SIZE_PER_GEN = [0.022, 0.034, 0.052, 0.078]
-const MAX_DOTS = 1200
+const MAX_DOTS = 500
+const SHATTER_PIECES = 4 // pieces spawned per same-colour collision
 // Travel speed is faster for smaller dots (high surface area : mass).
 const SPEED_PER_GEN = [0.46, 0.34, 0.24, 0.16]
 const MERGE_SHAKE_DURATION = 0.45 // seconds after merge during which dot wobbles
@@ -229,23 +229,24 @@ class LifeAudio {
 
   shatter(freq: number) {
     const ctx = this.ensure()
-    if (!ctx || !this.master || !this.throttle(40)) return
+    if (!ctx || !this.master || !this.throttle(60)) return
     const t0 = ctx.currentTime
-    // Quick descending arpeggio across full palette — dots flying out.
-    const ratios = [2, 1.5, 1.25, 1, 0.84, 0.71, 0.59]
-    ratios.forEach((r, i) => {
+    // Three notes only — keeps the arpeggio readable without flooding the
+    // audio graph during cascade events.
+    const ratios = [2, 1.5, 1]
+    for (let i = 0; i < ratios.length; i++) {
       const osc = ctx.createOscillator()
       const g = ctx.createGain()
       osc.type = 'triangle'
-      osc.frequency.value = freq * r
-      const start = t0 + i * 0.018
+      osc.frequency.value = freq * ratios[i]
+      const start = t0 + i * 0.022
       g.gain.setValueAtTime(0, start)
-      g.gain.linearRampToValueAtTime(0.18, start + 0.004)
-      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.16)
+      g.gain.linearRampToValueAtTime(0.2, start + 0.004)
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.18)
       osc.connect(g).connect(this.master!)
       osc.start(start)
-      osc.stop(start + 0.18)
-    })
+      osc.stop(start + 0.2)
+    }
   }
 
   clickBreak() {
@@ -433,18 +434,14 @@ function Sim({
       }
     }
 
-    // Walk each bucket's linked list and check pairs.
-    bucketHead.forEach((headIdx) => {
-      // Materialise indices into a small fixed array — buckets are usually <8.
-      const ids: number[] = []
-      for (let i = headIdx; i !== -1; i = BUCKET_NEXT[i]) ids.push(i)
-      if (ids.length < 2) return
-      for (let bi = 0; bi < ids.length; bi++) {
-        const i = ids[bi]
+    // Walk each bucket's linked list directly (no intermediate array).
+    // Outer cursor `i` walks the bucket; inner cursor `j` checks pairs (i, j)
+    // where j comes after i in the list. No allocation per bucket.
+    for (const headIdx of bucketHead.values()) {
+      for (let i = headIdx; i !== -1; i = BUCKET_NEXT[i]) {
         const a = dots[i]
         if (!a.alive || a.cooldown > 0) continue
-        for (let bj = bi + 1; bj < ids.length; bj++) {
-          const j = ids[bj]
+        for (let j = BUCKET_NEXT[i]; j !== -1; j = BUCKET_NEXT[j]) {
           const b = dots[j]
           if (!b.alive || b.cooldown > 0) continue
           const dx = POSITIONS[i * 3] - POSITIONS[j * 3]
@@ -502,15 +499,20 @@ function Sim({
           break
         }
       }
-    })
+    }
 
-    // 3. Compact dead dots (cheap when most are alive).
-    for (let i = dots.length - 1; i >= 0; i--) {
-      if (!dots[i].alive) {
-        dots.splice(i, 1)
+    // 3. Compact dead dots in a single O(n) write-pointer pass. splice() in
+    // a loop is O(n²) when many dots die in one frame (cascade collisions).
+    let writeIdx = 0
+    for (let r = 0; r < dots.length; r++) {
+      if (dots[r].alive) {
+        if (writeIdx !== r) dots[writeIdx] = dots[r]
+        writeIdx++
+      } else {
         topologyChanged = true
       }
     }
+    if (writeIdx !== dots.length) dots.length = writeIdx
 
     // 4. Cap population — old big dots die first when overflowing.
     if (dots.length > MAX_DOTS) {
@@ -590,6 +592,27 @@ function Sim({
   })
 
   const dotGeometry = useMemo(() => new THREE.SphereGeometry(1, 8, 8), [])
+
+  // Merge every wireframe edge into a single LineSegments geometry — one
+  // draw call instead of one per edge.
+  const wireGeometry = useMemo(() => {
+    const positions = new Float32Array(shape.edges.length * 6)
+    let p = 0
+    for (let i = 0; i < shape.edges.length; i++) {
+      const [a, b] = shape.edges[i]
+      const va = shape.vertices[a]
+      const vb = shape.vertices[b]
+      positions[p++] = va[0]
+      positions[p++] = va[1]
+      positions[p++] = va[2]
+      positions[p++] = vb[0]
+      positions[p++] = vb[1]
+      positions[p++] = vb[2]
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    return g
+  }, [shape])
   const dotMaterial = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -660,16 +683,14 @@ function Sim({
 
   return (
     <group ref={groupRef}>
-      {shape.edges.map(([a, b], i) => (
-        <Line
-          key={i}
-          points={[shape.vertices[a], shape.vertices[b]]}
+      <lineSegments geometry={wireGeometry}>
+        <lineBasicMaterial
           color="#7390b6"
-          lineWidth={1.1}
           transparent
-          opacity={0.92}
+          opacity={0.85}
+          toneMapped={false}
         />
-      ))}
+      </lineSegments>
       <instancedMesh
         ref={meshRef}
         args={[dotGeometry, dotMaterial, MAX_DOTS]}
@@ -687,7 +708,11 @@ function spawnShatter(
 ) {
   const verts = shape.vertices
   const adjacency = shape.adjacency
-  for (let i = 0; i < PALETTE_LEN; i++) {
+  // Pick SHATTER_PIECES distinct palette indices, rotated by a random offset
+  // so different shatters don't always produce the same colours.
+  const offset = Math.floor(Math.random() * PALETTE_LEN)
+  for (let k = 0; k < SHATTER_PIECES; k++) {
+    const i = (offset + k) % PALETTE_LEN
     const piece = makeDot(i, PALETTE[i].rgb, 0, verts.length, adjacency, 6)
     // Spawn at the collision site, then send each piece outward to a
     // random neighbour of the nearer edge endpoint.
@@ -802,7 +827,7 @@ export default function LifeFigure({
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
     >
-      <Canvas camera={{ position: [0, 0, 3.4], fov: 38 }} dpr={[1, 2]}>
+      <Canvas camera={{ position: [0, 0, 3.4], fov: 38 }} dpr={[1, 1.5]}>
         <ambientLight intensity={0.55} />
         <directionalLight position={[2, 3, 4]} intensity={0.7} />
         <directionalLight position={[-3, -2, -1]} intensity={0.25} color="#88aaff" />
