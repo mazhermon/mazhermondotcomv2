@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import styles from './CodeBand.module.css'
-import CodeFigure from './CodeFigure'
+import LifeFigure from './LifeFigure'
 
 interface CodeBandProps {
   theme?: Record<string, string>
@@ -14,16 +14,7 @@ export default function CodeBand({ theme }: CodeBandProps) {
       aria-labelledby="code-heading"
     >
       <div className={styles.canvas} aria-hidden="true">
-        <CodeFigure
-          variant="torus-knot"
-          cameraDistance={2.6}
-          travellerColor="#5eead4"
-          travellerColorRare="#fcd34d"
-          fill
-          draggable
-          hoverAttraction
-          soundOnCollision
-        />
+        <LifeFigure initialDotCount={30} themeId="pentatonic" muted fill />
       </div>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.inner}>

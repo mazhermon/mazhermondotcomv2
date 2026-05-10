@@ -11,6 +11,17 @@
   cursor: grab;
 }
 
+/* Fill the parent (used in page heroes); drops the square aspect lock. */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: transparent;
+}
+
 .root:active {
   cursor: grabbing;
 }

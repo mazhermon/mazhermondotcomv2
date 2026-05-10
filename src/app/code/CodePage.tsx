@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import CodeFigure from '@/components/shared/CodeFigure'
+import LifeFigure from '@/components/shared/LifeFigure'
 import PageShell from '@/components/projects/PageShell'
 import CrossLinks from '@/components/projects/CrossLinks'
 import {
@@ -45,16 +45,7 @@ export default function CodePage() {
       {/* ── Hero with full-bleed torus knot ───────────────────────── */}
       <section className={styles.hero}>
         <div className={styles.heroCanvas} aria-hidden="true">
-          <CodeFigure
-            variant="torus-knot"
-            cameraDistance={2.4}
-            travellerColor="#5eead4"
-            travellerColorRare="#fcd34d"
-            fill
-            draggable
-            hoverAttraction
-            soundOnCollision
-          />
+          <LifeFigure initialDotCount={80} themeId="pentatonic" fill />
         </div>
         <div className={styles.heroScrim} aria-hidden="true" />
         <div className={styles.heroInner}>
@@ -67,7 +58,7 @@ export default function CodePage() {
             talk. Built because something would not let go.
           </p>
           <p className={styles.heroHint} aria-hidden="true">
-            Drag the torus. Hover near a vertex.
+            Drag to spin. Click any dot to break it.
           </p>
         </div>
       </section>

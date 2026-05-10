@@ -323,6 +323,13 @@ class LifeAudio {
   }
 }
 
+class SilentAudio extends LifeAudio {
+  merge() {}
+  shatter() {}
+  clickBreak() {}
+  resume() {}
+}
+
 /* ── Drag rotation ────────────────────────────────────────────── */
 
 interface DragRotation {
@@ -792,6 +799,10 @@ export interface LifeFigureProps {
   resetSignal?: number
   /** Sound theme id from SOUND_THEMES — defaults to the first entry. */
   themeId?: string
+  /** Fill the parent absolutely (drops the square aspect ratio). */
+  fill?: boolean
+  /** Disable audio entirely (e.g. lite home-page version). */
+  muted?: boolean
 }
 
 export default function LifeFigure({
@@ -800,9 +811,11 @@ export default function LifeFigure({
   onPopulationChange,
   resetSignal = 0,
   themeId = DEFAULT_THEME_ID,
+  fill = false,
+  muted = false,
 }: LifeFigureProps) {
   const shape = useMemo(() => buildTorusKnotShape(), [])
-  const audio = useMemo(() => new LifeAudio(), [])
+  const audio = useMemo(() => (muted ? new SilentAudio() : new LifeAudio()), [muted])
   const themeFreqs = useMemo(
     () =>
       (SOUND_THEMES.find((t) => t.id === themeId) ?? SOUND_THEMES[0]).freqs,
@@ -885,7 +898,7 @@ export default function LifeFigure({
 
   return (
     <div
-      className={`${styles.root}${className ? ` ${className}` : ''}`}
+      className={`${styles.root}${fill ? ` ${styles.fill}` : ''}${className ? ` ${className}` : ''}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
