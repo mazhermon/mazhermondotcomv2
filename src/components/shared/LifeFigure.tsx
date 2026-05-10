@@ -531,19 +531,13 @@ function Sim({
     for (let slot = 0; slot < liveCount; slot++) {
       const d = dots[slot]
       slotDotId.current[slot] = d.id
-      let px: number, py: number, pz: number
-      if (slot < dotCount) {
-        px = POSITIONS[slot * 3]
-        py = POSITIONS[slot * 3 + 1]
-        pz = POSITIONS[slot * 3 + 2]
-      } else {
-        // Newly merged/spawned dots appended this frame have no entry yet.
-        const va = verts[d.current]
-        const vb = verts[d.next]
-        px = va[0] + (vb[0] - va[0]) * d.t
-        py = va[1] + (vb[1] - va[1]) * d.t
-        pz = va[2] + (vb[2] - va[2]) * d.t
-      }
+      // Compute position fresh — POSITIONS is keyed by pre-compaction index
+      // and would be stale here.
+      const va = verts[d.current]
+      const vb = verts[d.next]
+      let px = va[0] + (vb[0] - va[0]) * d.t
+      let py = va[1] + (vb[1] - va[1]) * d.t
+      const pz = va[2] + (vb[2] - va[2]) * d.t
       if (d.shake > 0) {
         const phase = tt * 36
         const amp = (d.shake / MERGE_SHAKE_DURATION) * d.size * 0.85
