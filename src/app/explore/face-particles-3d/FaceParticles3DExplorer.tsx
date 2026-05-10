@@ -5,9 +5,9 @@ import FaceParticles3D from '@/components/face-experiments/FaceParticles3D'
 import styles from './page.module.css'
 
 export default function FaceParticles3DExplorer() {
-  const [count, setCount] = useState(1400)
-  const [radius, setRadius] = useState(0.022)
-  const [depth, setDepth] = useState(0.22)
+  const [count, setCount] = useState(2400)
+  const [radius, setRadius] = useState(0.02)
+  const [depth, setDepth] = useState(0.35)
   const [resetKey, setResetKey] = useState(0)
 
   return (
@@ -16,10 +16,11 @@ export default function FaceParticles3DExplorer() {
         <span className={styles.eyebrow}>§ explore — face particles · 3d</span>
         <h1 className={styles.title}>Face from particles, in space.</h1>
         <p className={styles.lede}>
-          Same target sampling as the 2D version, but each particle is an
-          instanced sphere positioned in 3D. Hair sits behind, glasses sit
-          ahead — the depth comes from a per-tag z-bias plus jitter. Click
-          inside the canvas to push particles away from that point.
+          Same rasterised target pool as the 2D version. Each particle is
+          an instanced sphere coloured by its source pixel. Depth is
+          assigned per region by looking at the pixel colour — hair and
+          shirt sit back, glasses pull forward — so the face has real
+          thickness. Click inside the canvas to push particles away.
         </p>
       </header>
 
@@ -38,9 +39,9 @@ export default function FaceParticles3DExplorer() {
             Particles
             <input
               type="range"
-              min={300}
-              max={3000}
-              step={50}
+              min={500}
+              max={6000}
+              step={100}
               value={count}
               onChange={(e) => setCount(Number(e.target.value))}
             />

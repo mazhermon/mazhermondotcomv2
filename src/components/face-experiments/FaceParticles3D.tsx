@@ -3,30 +3,36 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
-import { sampleFaceTargets, FACE_BOUNDS, type FaceTarget } from './sample-targets'
+import { rasteriseFaceTargets, FACE_VIEWBOX, type FacePixelTarget } from './rasterize-face'
 
-/* ── Tag colour palette (slightly more saturated than 2D) ─────── */
-
-const TAG_COLOR: Record<FaceTarget['tag'], [number, number, number]> = {
-  head: [0.96, 0.84, 0.74],
-  hair: [0.13, 0.1, 0.09],
-  glasses: [0.05, 0.06, 0.08],
-  eyes: [0.18, 0.18, 0.18],
-  pupils: [0.04, 0.04, 0.04],
-  brows: [0.27, 0.18, 0.13],
-  mouth: [0.78, 0.27, 0.23],
-  pupil: [0.04, 0.04, 0.04],
+/** Z-bias per colour bucket — gives the face physical depth.
+ *  We bucket by colour because the rasterised pixels no longer carry
+ *  tag info; the colour is a perfect proxy for region. */
+function depthForRgb(rgb: [number, number, number]): number {
+  const [r, g, b] = rgb
+  // Hair / dark-1 #2B3A5E — push back.
+  if (r < 0.4 && g < 0.4 && b < 0.5) return -0.9
+  // Mouth / dark-2 #1A2845 — slightly behind face plane.
+  if (r < 0.25 && b < 0.4 && b > 0.2) return -0.5
+  // Glasses orange #E8714F — pull forward.
+  if (r > 0.8 && g < 0.55 && b < 0.45) return 0.7
+  // Eye whites #F0FBFA — at face plane plus a hair.
+  if (r > 0.9 && g > 0.9 && b > 0.9) return 0.25
+  // Shadow-1 #3D8882 — deepest shadow, sits back.
+  if (r < 0.35 && g > 0.45 && b > 0.45) return -0.15
+  // Shadow-3 #4CB89A — contour detail, slightly forward of main face.
+  if (r < 0.4 && g > 0.65 && b > 0.55) return 0.05
+  // Default (main face #62C4A8).
+  return 0
 }
 
 interface ParticleState {
-  // Current world position.
   x: number
   y: number
   z: number
   vx: number
   vy: number
   vz: number
-  // Target world position.
   tx: number
   ty: number
   tz: number
@@ -38,19 +44,17 @@ const TMP_OBJECT = new THREE.Object3D()
 
 interface SceneProps {
   particlesRef: React.RefObject<ParticleState[]>
+  count: number
   startedAt: number
   clickRef: React.RefObject<{ at: number; x: number; y: number; z: number } | null>
   size: number
   radius: number
-  count: number
 }
 
-function Scene({ particlesRef, startedAt, clickRef, size, radius, count }: SceneProps) {
+function Scene({ particlesRef, count, startedAt, clickRef, size, radius }: SceneProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const groupRef = useRef<THREE.Group>(null)
 
-  // Allocate per-instance colour attribute once. We read from the ref —
-  // the ref's contents are mutable; the ref identity is stable.
   useEffect(() => {
     const mesh = meshRef.current
     const particles = particlesRef.current
@@ -163,16 +167,19 @@ export interface FaceParticles3DProps {
   size?: number
   /** Particle world-radius. */
   radius?: number
-  /** Z-jitter (depth) for target points so the face has thickness. */
+  /** Z-jitter scale on top of the per-region depth bias. */
   depth?: number
+  /** Inner rasterise resolution. Higher = more candidate pixels. */
+  rasterSize?: number
   className?: string
 }
 
 export default function FaceParticles3D({
-  count = 1400,
+  count = 2200,
   size = 4,
   radius = 0.022,
-  depth = 0.22,
+  depth = 0.35,
+  rasterSize = 480,
   className,
 }: FaceParticles3DProps) {
   const particlesRef = useRef<ParticleState[]>([])
@@ -182,53 +189,53 @@ export default function FaceParticles3D({
     null,
   )
 
-  const targetsKey = useMemo(() => `${count}-${size}-${depth}`, [count, size, depth])
+  const targetsKey = useMemo(
+    () => `${count}-${size}-${depth}-${rasterSize}`,
+    [count, size, depth, rasterSize],
+  )
 
   useEffect(() => {
-    const targets = sampleFaceTargets({ total: count })
-    // Centre + scale viewBox into world units.
-    const scale = size / Math.max(FACE_BOUNDS.w, FACE_BOUNDS.h)
-    const cx = FACE_BOUNDS.w / 2
-    const cy = FACE_BOUNDS.h / 2
-    const pool: ParticleState[] = new Array(targets.length)
-    for (let i = 0; i < targets.length; i++) {
-      const t = targets[i]
-      // World-space target: SVG y goes down → flip.
-      const tx = (t.x - cx) * scale
-      const ty = -(t.y - cy) * scale
-      // Slight depth jitter, biased so hair sits behind, glasses ahead, etc.
-      const baseZ =
-        t.tag === 'hair'
-          ? -0.4
-          : t.tag === 'head'
-            ? -0.15
-            : t.tag === 'glasses'
-              ? 0.25
-              : t.tag === 'pupil' || t.tag === 'pupils'
-                ? 0.1
-                : 0
-      const tz = baseZ * depth + (Math.random() - 0.5) * depth * 0.6
-      // Spawn somewhere on a sphere around the figure for a "gust" feel.
-      const a = Math.random() * Math.PI * 2
-      const b = Math.acos(2 * Math.random() - 1)
-      const r = size * 0.9 + Math.random() * size * 0.4
-      pool[i] = {
-        x: Math.cos(a) * Math.sin(b) * r,
-        y: Math.cos(b) * r,
-        z: Math.sin(a) * Math.sin(b) * r,
-        vx: 0,
-        vy: 0,
-        vz: 0,
-        tx,
-        ty,
-        tz,
-        rgb: TAG_COLOR[t.tag],
-        phase: Math.random() * Math.PI * 2,
+    let cancelled = false
+    async function init() {
+      const targets: FacePixelTarget[] = await rasteriseFaceTargets({
+        size: rasterSize,
+        count,
+      })
+      if (cancelled) return
+      const scale = size / Math.max(FACE_VIEWBOX.w, FACE_VIEWBOX.h)
+      const cx = FACE_VIEWBOX.w / 2
+      const cy = FACE_VIEWBOX.h / 2
+      const pool: ParticleState[] = new Array(targets.length)
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i]
+        const tx = (t.x - cx) * scale
+        const ty = -(t.y - cy) * scale
+        const tz = depthForRgb(t.rgb) * depth + (Math.random() - 0.5) * depth * 0.25
+        const a = Math.random() * Math.PI * 2
+        const b = Math.acos(2 * Math.random() - 1)
+        const r = size * 0.9 + Math.random() * size * 0.4
+        pool[i] = {
+          x: Math.cos(a) * Math.sin(b) * r,
+          y: Math.cos(b) * r,
+          z: Math.sin(a) * Math.sin(b) * r,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          tx,
+          ty,
+          tz,
+          rgb: t.rgb,
+          phase: Math.random() * Math.PI * 2,
+        }
       }
+      particlesRef.current = pool
+      setParticleCount(pool.length)
+      setStartedAt(performance.now())
     }
-    particlesRef.current = pool
-    setParticleCount(pool.length)
-    setStartedAt(performance.now())
+    init()
+    return () => {
+      cancelled = true
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetsKey])
 

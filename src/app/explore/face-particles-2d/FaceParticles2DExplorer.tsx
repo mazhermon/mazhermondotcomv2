@@ -5,8 +5,8 @@ import FaceParticles2D from '@/components/face-experiments/FaceParticles2D'
 import styles from './page.module.css'
 
 export default function FaceParticles2DExplorer() {
-  const [count, setCount] = useState(1400)
-  const [radius, setRadius] = useState(1.6)
+  const [count, setCount] = useState(2400)
+  const [radius, setRadius] = useState(1.4)
   // Re-mount the canvas to fully reseed.
   const [resetKey, setResetKey] = useState(0)
 
@@ -16,10 +16,11 @@ export default function FaceParticles2DExplorer() {
         <span className={styles.eyebrow}>§ explore — face particles · 2d canvas</span>
         <h1 className={styles.title}>Build the face from particles.</h1>
         <p className={styles.lede}>
-          Each particle has a target point sampled along the original SVG paths.
-          Particles spawn off-screen, fly inward, and settle into the face.
-          Click anywhere on the canvas to scatter — they re-form on their own.
-          Pure Canvas2D, no Three.js.
+          The real MazFace SVG is rasterised to an offscreen canvas, and each
+          non-transparent pixel is a candidate target. Particles sample from
+          that pool — so dense filled regions (head, hair, shirt) get more
+          particles, and every particle inherits the colour of its source
+          pixel. Click anywhere to scatter; they re-form on their own.
         </p>
       </header>
 
@@ -37,9 +38,9 @@ export default function FaceParticles2DExplorer() {
             Particles
             <input
               type="range"
-              min={300}
-              max={3000}
-              step={50}
+              min={500}
+              max={6000}
+              step={100}
               value={count}
               onChange={(e) => setCount(Number(e.target.value))}
             />
@@ -77,9 +78,9 @@ export default function FaceParticles2DExplorer() {
           </button>
         </div>
         <p className={styles.notes}>
-          Notes: this version draws each particle as a Canvas2D <code>arc()</code>.
-          Cheap and predictable. The translucent background fill creates the
-          gentle motion-trail look — drop alpha to 1 for hard particles.
+          Notes: pure Canvas2D <code>arc()</code> per particle. Target points
+          and colours come from rasterising the actual face SVG, so changing
+          the source artwork updates the experiment automatically.
         </p>
       </aside>
     </main>
