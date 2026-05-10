@@ -5,8 +5,8 @@ import FaceParticles2D from '@/components/face-experiments/FaceParticles2D'
 import styles from './page.module.css'
 
 export default function FaceParticles2DExplorer() {
-  const [count, setCount] = useState(2400)
-  const [radius, setRadius] = useState(1.4)
+  const [count, setCount] = useState(5000)
+  const [radius, setRadius] = useState(1.3)
   // Re-mount the canvas to fully reseed.
   const [resetKey, setResetKey] = useState(0)
 
@@ -39,8 +39,8 @@ export default function FaceParticles2DExplorer() {
             <input
               type="range"
               min={500}
-              max={6000}
-              step={100}
+              max={12000}
+              step={250}
               value={count}
               onChange={(e) => setCount(Number(e.target.value))}
             />

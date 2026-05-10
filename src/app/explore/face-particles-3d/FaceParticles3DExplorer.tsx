@@ -5,8 +5,8 @@ import FaceParticles3D from '@/components/face-experiments/FaceParticles3D'
 import styles from './page.module.css'
 
 export default function FaceParticles3DExplorer() {
-  const [count, setCount] = useState(2400)
-  const [radius, setRadius] = useState(0.02)
+  const [count, setCount] = useState(5000)
+  const [radius, setRadius] = useState(0.018)
   const [depth, setDepth] = useState(0.35)
   const [resetKey, setResetKey] = useState(0)
 
@@ -20,7 +20,8 @@ export default function FaceParticles3DExplorer() {
           an instanced sphere coloured by its source pixel. Depth is
           assigned per region by looking at the pixel colour — hair and
           shirt sit back, glasses pull forward — so the face has real
-          thickness. Click inside the canvas to push particles away.
+          thickness. Drag to rotate (clamped to ±30°). Click inside the
+          canvas to push particles away.
         </p>
       </header>
 
@@ -40,8 +41,8 @@ export default function FaceParticles3DExplorer() {
             <input
               type="range"
               min={500}
-              max={6000}
-              step={100}
+              max={12000}
+              step={250}
               value={count}
               onChange={(e) => setCount(Number(e.target.value))}
             />

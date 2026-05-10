@@ -33,11 +33,11 @@ function rgbToCss(rgb: [number, number, number]): string {
 }
 
 export default function FaceParticles2D({
-  count = 2200,
+  count = 5000,
   background = '#0c0a07',
-  radius = 1.6,
+  radius = 1.3,
   className,
-  rasterSize = 480,
+  rasterSize = 640,
 }: FaceParticles2DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])

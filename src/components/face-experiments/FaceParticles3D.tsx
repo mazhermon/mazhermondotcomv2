@@ -1,9 +1,25 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rasteriseFaceTargets, FACE_VIEWBOX, type FacePixelTarget } from './rasterize-face'
+
+/* ── Drag-rotate ─────────────────────────────────────────────── */
+
+interface DragState {
+  rotX: number
+  rotY: number
+  active: boolean
+}
+
+/** Clamp range for the user-driven rotation. ±30° each axis. */
+const ROT_LIMIT = Math.PI / 6
+const DRAG_RAD_PER_PX = 0.005
+
+function clamp(v: number, lo: number, hi: number) {
+  return v < lo ? lo : v > hi ? hi : v
+}
 
 /** Z-bias per colour bucket — gives the face physical depth.
  *  We bucket by colour because the rasterised pixels no longer carry
@@ -47,11 +63,12 @@ interface SceneProps {
   count: number
   startedAt: number
   clickRef: React.RefObject<{ at: number; x: number; y: number; z: number } | null>
+  dragRef: React.RefObject<DragState>
   size: number
   radius: number
 }
 
-function Scene({ particlesRef, count, startedAt, clickRef, size, radius }: SceneProps) {
+function Scene({ particlesRef, count, startedAt, clickRef, dragRef, size, radius }: SceneProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const groupRef = useRef<THREE.Group>(null)
 
@@ -118,8 +135,21 @@ function Scene({ particlesRef, count, startedAt, clickRef, size, radius }: Scene
       mesh.setMatrixAt(i, TMP_OBJECT.matrix)
     }
     mesh.instanceMatrix.needsUpdate = true
-    if (groupRef.current) {
-      groupRef.current.rotation.y = Math.sin(elapsed * 0.18) * 0.18
+
+    // Drag-driven rotation, clamped to ±30°. When idle, drift back toward
+    // a slow auto-yaw so the face never sits perfectly still.
+    const group = groupRef.current
+    const drag = dragRef.current
+    if (group) {
+      if (!drag.active) {
+        const autoY = Math.sin(elapsed * 0.18) * 0.18
+        drag.rotY += (autoY - drag.rotY) * 0.04
+        drag.rotX += (-drag.rotX) * 0.04
+      }
+      drag.rotX = clamp(drag.rotX, -ROT_LIMIT, ROT_LIMIT)
+      drag.rotY = clamp(drag.rotY, -ROT_LIMIT, ROT_LIMIT)
+      group.rotation.x = drag.rotX
+      group.rotation.y = drag.rotY
     }
   })
 
@@ -175,11 +205,11 @@ export interface FaceParticles3DProps {
 }
 
 export default function FaceParticles3D({
-  count = 2200,
+  count = 5000,
   size = 4,
-  radius = 0.022,
+  radius = 0.018,
   depth = 0.35,
-  rasterSize = 480,
+  rasterSize = 640,
   className,
 }: FaceParticles3DProps) {
   const particlesRef = useRef<ParticleState[]>([])
@@ -187,6 +217,46 @@ export default function FaceParticles3D({
   const [startedAt, setStartedAt] = useState(0)
   const clickRef = useRef<{ at: number; x: number; y: number; z: number } | null>(
     null,
+  )
+  const dragRef = useRef<DragState>({ rotX: 0, rotY: 0, active: false })
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      // Don't fight the canvas's own onPointerDown click-impulse — give the
+      // user a moment of "drag intent" before we commit. Easiest version:
+      // arm drag immediately and let the click-impulse fire on its own.
+      e.currentTarget.setPointerCapture(e.pointerId)
+      dragRef.current.active = true
+    },
+    [],
+  )
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current
+      if (!drag.active) return
+      drag.rotY = clamp(
+        drag.rotY + e.movementX * DRAG_RAD_PER_PX,
+        -ROT_LIMIT,
+        ROT_LIMIT,
+      )
+      drag.rotX = clamp(
+        drag.rotX + e.movementY * DRAG_RAD_PER_PX,
+        -ROT_LIMIT,
+        ROT_LIMIT,
+      )
+    },
+    [],
+  )
+
+  const handlePointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+      dragRef.current.active = false
+    },
+    [],
   )
 
   const targetsKey = useMemo(
@@ -240,7 +310,14 @@ export default function FaceParticles3D({
   }, [targetsKey])
 
   return (
-    <div className={className} style={{ width: '100%', height: '100%' }}>
+    <div
+      className={className}
+      style={{ width: '100%', height: '100%', cursor: 'grab', touchAction: 'none' }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+    >
       <Canvas camera={{ position: [0, 0, 5], fov: 36 }} dpr={[1, 1.5]}>
         <ambientLight intensity={0.7} />
         {particleCount > 0 && (
@@ -249,6 +326,7 @@ export default function FaceParticles3D({
             count={particleCount}
             startedAt={startedAt}
             clickRef={clickRef}
+            dragRef={dragRef}
             size={size}
             radius={radius}
           />
