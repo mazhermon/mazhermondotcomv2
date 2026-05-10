@@ -1,13 +1,14 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import LifeFigure from '@/components/shared/LifeFigure'
+import LifeFigure, { SOUND_THEMES } from '@/components/shared/LifeFigure'
 import styles from './page.module.css'
 
 export default function LifeExplorer() {
   const [population, setPopulation] = useState(0)
   const [seed, setSeed] = useState(40)
   const [resetSignal, setResetSignal] = useState(0)
+  const [themeId, setThemeId] = useState(SOUND_THEMES[0].id)
 
   const reset = useCallback(() => {
     setResetSignal((n) => n + 1)
@@ -30,6 +31,7 @@ export default function LifeExplorer() {
           initialDotCount={seed}
           onPopulationChange={setPopulation}
           resetSignal={resetSignal}
+          themeId={themeId}
         />
       </section>
 
@@ -60,6 +62,29 @@ export default function LifeExplorer() {
           <button type="button" className={styles.resetBtn} onClick={reset}>
             Reset world
           </button>
+          <fieldset className={styles.themes}>
+            <legend>Sound theme</legend>
+            <div className={styles.themeList}>
+              {SOUND_THEMES.map((t) => (
+                <label
+                  key={t.id}
+                  className={`${styles.themeOption}${
+                    themeId === t.id ? ` ${styles.themeOptionActive}` : ''
+                  }`}
+                  title={t.description}
+                >
+                  <input
+                    type="radio"
+                    name="sound-theme"
+                    value={t.id}
+                    checked={themeId === t.id}
+                    onChange={() => setThemeId(t.id)}
+                  />
+                  <span>{t.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </div>
         <ul className={styles.legend}>
           <li>

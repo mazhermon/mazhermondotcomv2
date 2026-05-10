@@ -89,22 +89,70 @@ function buildTorusKnotShape(): ShapeData {
 
 interface PaletteEntry {
   rgb: [number, number, number]
-  freq: number
   label: string
 }
 
-// Rainbow → C major scale ascending, leaving room above for merge harmonies.
+// Pure rainbow palette. Sound is decoupled — see SOUND_THEMES below.
 const PALETTE: PaletteEntry[] = [
-  { rgb: [0.95, 0.28, 0.32], freq: 261.63, label: 'red' },
-  { rgb: [0.97, 0.56, 0.22], freq: 293.66, label: 'orange' },
-  { rgb: [0.96, 0.83, 0.28], freq: 329.63, label: 'yellow' },
-  { rgb: [0.45, 0.83, 0.42], freq: 349.23, label: 'green' },
-  { rgb: [0.32, 0.78, 0.86], freq: 392.00, label: 'cyan' },
-  { rgb: [0.42, 0.55, 0.95], freq: 440.00, label: 'blue' },
-  { rgb: [0.78, 0.45, 0.92], freq: 493.88, label: 'magenta' },
+  { rgb: [0.95, 0.28, 0.32], label: 'red' },
+  { rgb: [0.97, 0.56, 0.22], label: 'orange' },
+  { rgb: [0.96, 0.83, 0.28], label: 'yellow' },
+  { rgb: [0.45, 0.83, 0.42], label: 'green' },
+  { rgb: [0.32, 0.78, 0.86], label: 'cyan' },
+  { rgb: [0.42, 0.55, 0.95], label: 'blue' },
+  { rgb: [0.78, 0.45, 0.92], label: 'magenta' },
 ]
 
 const PALETTE_LEN = PALETTE.length
+
+export interface SoundTheme {
+  id: string
+  label: string
+  description: string
+  /** One frequency per palette slot (7 entries). */
+  freqs: number[]
+}
+
+export const SOUND_THEMES: SoundTheme[] = [
+  {
+    id: 'c-major',
+    label: 'C major',
+    description: 'Bright, conventional — the default scale.',
+    freqs: [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88],
+  },
+  {
+    id: 'pentatonic',
+    label: 'Pentatonic',
+    description: 'No semitone clashes — settles into harmony fast.',
+    freqs: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33],
+  },
+  {
+    id: 'lydian',
+    label: 'Lydian',
+    description: 'Cinematic, dreamy — that raised 4th.',
+    freqs: [261.63, 293.66, 329.63, 369.99, 392.0, 440.0, 493.88],
+  },
+  {
+    id: 'hirajoshi',
+    label: 'Hirajoshi',
+    description: 'Japanese mode — haunting and sparse.',
+    freqs: [220.0, 246.94, 261.63, 329.63, 349.23, 440.0, 493.88],
+  },
+  {
+    id: 'whole-tone',
+    label: 'Whole tone',
+    description: 'Equal whole-step climb — Debussy-esque drift.',
+    freqs: [261.63, 293.66, 329.63, 369.99, 415.3, 466.16, 523.25],
+  },
+  {
+    id: 'minor-pentatonic',
+    label: 'Minor pentatonic',
+    description: 'Bluesy, melancholic.',
+    freqs: [261.63, 311.13, 349.23, 392.0, 466.16, 523.25, 622.25],
+  },
+]
+
+const DEFAULT_THEME_ID = SOUND_THEMES[0].id
 const MAX_GEN = 3
 const SIZE_PER_GEN = [0.022, 0.034, 0.052, 0.078]
 const MAX_DOTS = 500
@@ -310,6 +358,7 @@ interface SimProps {
   initialDotCount: number
   onPopulationChange: (n: number) => void
   dragRef: React.RefObject<DragRotation>
+  themeFreqs: number[]
 }
 
 function Sim({
@@ -318,6 +367,7 @@ function Sim({
   initialDotCount,
   onPopulationChange,
   dragRef,
+  themeFreqs,
 }: SimProps) {
   const groupRef = useRef<THREE.Group>(null)
   const meshRef = useRef<THREE.InstancedMesh>(null)
@@ -451,31 +501,37 @@ function Sim({
           const r = a.size + b.size
           if (distSq > r * r) continue
 
-          // Same pure base → shatter.
-          if (
-            a.baseIdx !== null &&
-            b.baseIdx !== null &&
-            a.baseIdx === b.baseIdx
-          ) {
+          // Same SIZE shatter — but only above the smallest tier so the
+          // base level stays as a merge-only floor and we don't get an
+          // infinite shatter cascade. Two gen-0 dots just merge.
+          if (a.gen === b.gen && a.gen >= 1) {
             a.alive = false
             b.alive = false
+            // Use whichever dot still has a pure base for the shatter pitch;
+            // fall back to the average gen frequency if both are mixed.
+            const seedFreq =
+              a.baseIdx !== null
+                ? themeFreqs[a.baseIdx]
+                : b.baseIdx !== null
+                  ? themeFreqs[b.baseIdx]
+                  : 220 + a.gen * 80
             spawnShatter(dots, shape, {
               current: a.current,
               next: a.next,
               t: a.t,
             })
-            audio.shatter(PALETTE[a.baseIdx].freq)
+            audio.shatter(seedFreq)
             topologyChanged = true
             break
           }
 
-          // Different (or one already mixed) → merge into bigger dot.
+          // Otherwise merge into a bigger dot.
           const newGen = Math.min(MAX_GEN, Math.max(a.gen, b.gen) + 1)
           const newRgb = mixRgb(a.rgb, b.rgb)
           const freqA =
-            a.baseIdx !== null ? PALETTE[a.baseIdx].freq : 220 + a.gen * 60
+            a.baseIdx !== null ? themeFreqs[a.baseIdx] : 220 + a.gen * 60
           const freqB =
-            b.baseIdx !== null ? PALETTE[b.baseIdx].freq : 220 + b.gen * 60
+            b.baseIdx !== null ? themeFreqs[b.baseIdx] : 220 + b.gen * 60
           a.alive = false
           b.alive = false
           const baseIdx =
@@ -514,7 +570,7 @@ function Sim({
     }
     if (writeIdx !== dots.length) dots.length = writeIdx
 
-    // 4. Cap population — old big dots die first when overflowing.
+    // 4. Cap population — keep biggest, newest dots; trim oldest small ones.
     if (dots.length > MAX_DOTS) {
       dots.sort((x, y) => y.gen - x.gen || y.id - x.id)
       dots.length = MAX_DOTS
@@ -734,6 +790,8 @@ export interface LifeFigureProps {
   className?: string
   onPopulationChange?: (n: number) => void
   resetSignal?: number
+  /** Sound theme id from SOUND_THEMES — defaults to the first entry. */
+  themeId?: string
 }
 
 export default function LifeFigure({
@@ -741,9 +799,15 @@ export default function LifeFigure({
   className,
   onPopulationChange,
   resetSignal = 0,
+  themeId = DEFAULT_THEME_ID,
 }: LifeFigureProps) {
   const shape = useMemo(() => buildTorusKnotShape(), [])
   const audio = useMemo(() => new LifeAudio(), [])
+  const themeFreqs = useMemo(
+    () =>
+      (SOUND_THEMES.find((t) => t.id === themeId) ?? SOUND_THEMES[0]).freqs,
+    [themeId],
+  )
   const [, setPop] = useState(initialDotCount)
   const handlePop = useCallback(
     (n: number) => {
@@ -838,6 +902,7 @@ export default function LifeFigure({
           initialDotCount={initialDotCount}
           onPopulationChange={handlePop}
           dragRef={dragRef}
+          themeFreqs={themeFreqs}
         />
       </Canvas>
     </div>
