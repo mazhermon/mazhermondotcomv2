@@ -88,18 +88,30 @@ export async function rasteriseFaceTargets({
     }
   }
 
+  // Pixels were collected row-by-row, so a stride sample picks every Nth
+  // pixel along scanlines and produces visible horizontal stripes. Shuffle
+  // the pool once so any later subsample is uniform across the face.
+  shuffleInPlace(opaque)
+
   cache = { key: cacheKey, pixels: opaque }
   return resample(opaque, count)
 }
 
+function shuffleInPlace<T>(arr: T[]): void {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = arr[i]
+    arr[i] = arr[j]
+    arr[j] = tmp
+  }
+}
+
 /**
- * Reservoir-style uniform sample. Faithfully preserves the per-pixel
- * colour distribution of the source.
+ * Pool was shuffled at construction time, so a stride sample is now a
+ * proper uniform random sample across the face.
  */
 function resample(pool: FacePixelTarget[], count: number): FacePixelTarget[] {
   if (pool.length <= count) return pool.slice()
-  // Use a stride sample with a random offset — way cheaper than a full
-  // shuffle, and uniform enough for a particle scatter.
   const stride = pool.length / count
   const offset = Math.random() * stride
   const out: FacePixelTarget[] = new Array(count)
