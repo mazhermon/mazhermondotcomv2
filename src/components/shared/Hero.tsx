@@ -69,6 +69,13 @@ export default function Hero({
       <div className={styles.textColumn}>
         <MoodLockup
           mood={mood}
+          displayWord={
+            view === 'particles2d'
+              ? 'dotty'
+              : view === 'particles3d'
+                ? 'spacey'
+                : undefined
+          }
           playNote={playNote}
           controls={
             <>

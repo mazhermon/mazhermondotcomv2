@@ -48,7 +48,7 @@ export default function MoodControls({
             </button>
           )
         })}
-        <span className={styles.moodSeparator} aria-hidden="true">·</span>
+        <span className={styles.moodSeparator} aria-hidden="true" />
         {/* Two extra mood words that flip the face into particle territory. */}
         <button
           type="button"

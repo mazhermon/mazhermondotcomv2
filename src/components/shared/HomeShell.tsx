@@ -29,8 +29,8 @@ export default function HomeShell() {
   )
   // Dust settings live up here so they persist when the user flips between
   // 2D and 3D variants. Two independent sets so each mode keeps its own feel.
-  const [dust2D, setDust2D] = useState({ count: 7000, radius: 0.9 })
-  const [dust3D, setDust3D] = useState({ count: 6000, radius: 0.012 })
+  const [dust2D, setDust2D] = useState({ count: 12000, radius: 0.75 })
+  const [dust3D, setDust3D] = useState({ count: 9000, radius: 0.011 })
 
   const soundTheme = getSoundTheme(soundIndex)
   const { playNote } = useFaceAudio(soundTheme, mood)

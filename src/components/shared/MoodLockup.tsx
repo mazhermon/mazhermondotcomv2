@@ -10,6 +10,11 @@ gsap.registerPlugin(useGSAP)
 
 interface MoodLockupProps {
   mood: Mood
+  /** Optional override for the big handwriting word — keeps `mood` for
+   *  animation choice but renders this text instead. Use for view-modes
+   *  like "dotty"/"spacey" that aren't real moods but want a matching
+   *  word in the lockup. */
+  displayWord?: string
   /** Optional per-letter note trigger; one call fires as each letter lands. */
   playNote?: (i: number) => void
   /** Slot rendered between the statement copy and the big mood word. */
@@ -164,7 +169,12 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
   },
 }
 
-export default function MoodLockup({ mood, playNote, controls }: MoodLockupProps) {
+export default function MoodLockup({
+  mood,
+  displayWord,
+  playNote,
+  controls,
+}: MoodLockupProps) {
   const wordRef = useRef<HTMLSpanElement>(null)
   const playNoteRef = useRef(playNote)
   useEffect(() => {
@@ -197,10 +207,11 @@ export default function MoodLockup({ mood, playNote, controls }: MoodLockupProps
       const fire = (i: number) => playNoteRef.current?.(i)
       MOOD_ANIM[mood](Array.from(letters), fire)
     },
-    { scope: wordRef, dependencies: [mood] },
+    { scope: wordRef, dependencies: [mood, displayWord] },
   )
 
-  const letters = (mood + '.').split('')
+  const word = displayWord ?? mood
+  const letters = (word + '.').split('')
 
   return (
     <div className={styles.lockup}>
@@ -222,11 +233,11 @@ export default function MoodLockup({ mood, playNote, controls }: MoodLockupProps
         className={styles.word}
         style={MOOD_FONT[mood]}
         data-mood-word
-        aria-label={mood}
+        aria-label={word}
       >
         {letters.map((c, i) => (
           <span
-            key={`${mood}-${i}`}
+            key={`${word}-${i}`}
             className={styles.letter}
             data-letter
             aria-hidden="true"

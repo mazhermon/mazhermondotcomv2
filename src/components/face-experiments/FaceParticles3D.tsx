@@ -206,7 +206,11 @@ export interface FaceParticles3DProps {
 
 export default function FaceParticles3D({
   count = 6000,
-  size = 4,
+  // Sized to make the rendered figure occupy the same vertical span as
+  // the sketch SVG: with z=5, fov=36° the camera sees ~3.25 world units
+  // vertically, so size≈3.3 fills the frame at the same scale as the
+  // 1:1 sketch and the swap-in doesn't shrink the head.
+  size = 3.3,
   radius = 0.012,
   depth = 0.4,
   rasterSize = 720,
