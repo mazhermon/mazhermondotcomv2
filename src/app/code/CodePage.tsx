@@ -63,6 +63,93 @@ export default function CodePage() {
         </div>
       </section>
 
+      {/* ── How it works ──────────────────────────────────────────── */}
+      <section className={styles.rules} aria-labelledby="rules-heading">
+        <div className={styles.rulesInner}>
+          <header className={styles.rulesHeader}>
+            <p className={styles.rulesEyebrow}>§ rules of the game</p>
+            <h2 id="rules-heading" className={styles.rulesTitle}>
+              A small game of life, on a knotted torus.
+            </h2>
+            <p className={styles.rulesLede}>
+              Coloured dots travel the edges of a torus knot. Each one is
+              alive, has a size, and a sound. What happens next depends on
+              who they bump into.
+            </p>
+          </header>
+
+          <ol className={styles.rulesGrid}>
+            <li className={styles.rule}>
+              <h3 className={styles.ruleTitle}>Different sizes merge</h3>
+              <p className={styles.ruleBody}>
+                When two dots of different sizes collide they fuse into one
+                bigger, slower dot. The new colour is the average of its
+                parents — so the palette drifts toward muddy mixes the
+                more merging happens.
+              </p>
+            </li>
+            <li className={styles.rule}>
+              <h3 className={styles.ruleTitle}>Same size shatters</h3>
+              <p className={styles.ruleBody}>
+                Two dots of the same size meet and the impact breaks them
+                both apart into a handful of fresh, smallest-tier dots.
+                Order out of order — the simulation never goes quiet for
+                long.
+              </p>
+            </li>
+            <li className={styles.rule}>
+              <h3 className={styles.ruleTitle}>The smallest are the floor</h3>
+              <p className={styles.ruleBody}>
+                The smallest tier doesn&rsquo;t shatter — those dots can
+                only merge. Without that floor the cascade would never
+                stop and the whole graph would dissolve into static.
+              </p>
+            </li>
+            <li className={styles.rule}>
+              <h3 className={styles.ruleTitle}>Bigger means slower</h3>
+              <p className={styles.ruleBody}>
+                Speed is inversely tied to size, the same way a real ball
+                of mass moves more reluctantly than a marble. The biggest
+                merged dots crawl; the babies bolt.
+              </p>
+            </li>
+            <li className={styles.rule}>
+              <h3 className={styles.ruleTitle}>Click breaks a dot</h3>
+              <p className={styles.ruleBody}>
+                You can poke the simulation: clicking any dot fractures
+                it into two or three smaller pieces that scatter outward.
+                Hold-and-drag spins the whole figure.
+              </p>
+            </li>
+            <li className={styles.rule}>
+              <h3 className={styles.ruleTitle}>Every collision is a note</h3>
+              <p className={styles.ruleBody}>
+                Each of the seven base colours maps to a pitch in the
+                active scale. Merges play a small chord, shatters play a
+                short descending arpeggio. The piece is composed entirely
+                by accidents.
+              </p>
+            </li>
+          </ol>
+
+          <p className={styles.rulesCredit}>
+            With a nod to{' '}
+            <a
+              href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <strong>John Horton Conway</strong>&rsquo;s Game of Life (1970)
+            </a>
+            , the cellular automaton whose four-rule grid showed how rich
+            behaviour can fall out of laughably simple local rules. This
+            piece keeps that spirit and trades the grid for a 3D graph,
+            cells for moving particles, and birth/death for merge/shatter.
+            Same idea, different stage.
+          </p>
+        </div>
+      </section>
+
       {/* ── Featured case study ───────────────────────────────────── */}
       {featured && featured.caseStudy && (
         <section className={styles.featured} aria-labelledby="featured-heading">

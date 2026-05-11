@@ -15,9 +15,10 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: clamp(620px, 78vh, 820px);
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .heroCanvas {
@@ -26,19 +27,22 @@
   z-index: 0;
 }
 
+/* Lighter, bottom-weighted scrim — the animation gets the whole stage; text
+   only needs enough contrast at the foot of the hero. */
 .heroScrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse 60% 80% at 25% 60%,
-      rgba(13, 20, 36, 0.85),
-      rgba(13, 20, 36, 0.5) 45%,
-      rgba(13, 20, 36, 0) 75%
-    ),
-    linear-gradient(180deg, rgba(13, 20, 36, 0.4) 0%, rgba(13, 20, 36, 0) 30%, rgba(13, 20, 36, 0.4) 100%);
+    linear-gradient(
+      180deg,
+      rgba(13, 20, 36, 0.35) 0%,
+      rgba(13, 20, 36, 0) 22%,
+      rgba(13, 20, 36, 0) 55%,
+      rgba(13, 20, 36, 0.55) 88%,
+      rgba(13, 20, 36, 0.88) 100%
+    );
 }
 
 .heroInner {
@@ -47,10 +51,10 @@
   max-width: 1280px;
   margin: 0 auto;
   width: 100%;
-  padding: clamp(5rem, 9vw, 8rem) clamp(1.5rem, 5vw, 4rem);
+  padding: 0 clamp(1.5rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
   pointer-events: none;
 }
 
@@ -101,6 +105,155 @@
   margin-top: auto;
   pointer-events: none;
   letter-spacing: 0.04em;
+}
+
+/* ── Rules of the game ──────────────────────── */
+
+.rules {
+  border-top: 1px solid var(--page-rule);
+  border-bottom: 1px solid var(--page-rule);
+  background:
+    radial-gradient(circle at 88% 8%, rgba(94, 234, 212, 0.07), transparent 55%),
+    radial-gradient(circle at 12% 92%, rgba(252, 211, 77, 0.05), transparent 55%),
+    #0b121f;
+}
+
+.rulesInner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.rulesHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 60ch;
+}
+
+.rulesEyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--page-accent);
+  margin: 0;
+}
+
+.rulesTitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  margin: 0;
+  color: var(--page-ink);
+}
+
+.rulesLede {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--page-ink-soft);
+  margin: 0;
+  max-width: 56ch;
+}
+
+.rulesGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem 1.25rem;
+  counter-reset: rule;
+}
+
+@media (min-width: 720px) {
+  .rulesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .rulesGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.rule {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+  background: rgba(255, 255, 255, 0.022);
+  border: 1px solid var(--page-rule);
+  border-radius: 4px;
+  position: relative;
+  counter-increment: rule;
+}
+
+.rule::before {
+  content: counter(rule, decimal-leading-zero);
+  font-family: 'Special Elite', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--page-accent);
+  position: absolute;
+  top: 0.85rem;
+  right: 1.1rem;
+}
+
+.ruleTitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--page-ink);
+  padding-right: 2.5rem;
+}
+
+.ruleBody {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--page-ink-soft);
+  margin: 0;
+}
+
+.rulesCredit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--page-rule);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--page-ink-soft);
+  max-width: 70ch;
+}
+
+.rulesCredit strong {
+  font-weight: 600;
+  color: var(--page-ink);
+}
+
+.rulesCredit a {
+  color: var(--page-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.rulesCredit a:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* ── Featured ────────────────────────────────── */
