@@ -27,10 +27,36 @@
   right: clamp(0.5rem, 2vw, 1rem);
   width: clamp(110px, 30vw, 160px);
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
   z-index: 0;
   pointer-events: auto;
+}
+
+/* The frame holds whichever face renderer is active. Aspect 1:1 so the
+   particle canvases line up with the SVG sketch. */
+.faceFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.faceFrame > * {
+  position: absolute;
+  inset: 0;
+}
+
+.faceFrame svg {
+  width: 100%;
+  height: 100%;
+}
+
+.viewSwitcher {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .textColumn {
