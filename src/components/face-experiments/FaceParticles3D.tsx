@@ -191,46 +191,27 @@ function Scene({ particlesRef, count, startedAt, clickRef, dragRef, size, radius
   )
 }
 
-export type FaceVibe = 'calm' | 'spacey' | 'neon'
-
-const VIBE_3D: Record<FaceVibe, {
-  radius: number
-  depth: number
-  background: string
-}> = {
-  calm: { radius: 0.018, depth: 0.35, background: '#04060f' },
-  spacey: { radius: 0.024, depth: 0.7, background: '#06061a' },
-  neon: { radius: 0.014, depth: 0.4, background: '#020308' },
-}
-
 export interface FaceParticles3DProps {
   count?: number
   /** World size of the face's longest axis. */
   size?: number
-  /** Particle world-radius (overrides vibe). */
+  /** Particle world-radius. */
   radius?: number
-  /** Z-jitter scale on top of the per-region depth bias (overrides vibe). */
+  /** Z-jitter scale on top of the per-region depth bias. */
   depth?: number
-  /** Visual mood — changes radius + depth + background. */
-  vibe?: FaceVibe
   /** Inner rasterise resolution. Higher = more candidate pixels. */
   rasterSize?: number
   className?: string
 }
 
 export default function FaceParticles3D({
-  count = 5000,
+  count = 6000,
   size = 4,
-  radius,
-  depth,
-  vibe = 'calm',
-  rasterSize = 640,
+  radius = 0.012,
+  depth = 0.4,
+  rasterSize = 720,
   className,
 }: FaceParticles3DProps) {
-  const vibePreset = VIBE_3D[vibe]
-  const resolvedRadius = radius ?? vibePreset.radius
-  const resolvedDepth = depth ?? vibePreset.depth
-  const resolvedBg = vibePreset.background
   const particlesRef = useRef<ParticleState[]>([])
   const [particleCount, setParticleCount] = useState(0)
   const [startedAt, setStartedAt] = useState(0)
@@ -279,8 +260,8 @@ export default function FaceParticles3D({
   )
 
   const targetsKey = useMemo(
-    () => `${count}-${size}-${resolvedDepth}-${rasterSize}`,
-    [count, size, resolvedDepth, rasterSize],
+    () => `${count}-${size}-${depth}-${rasterSize}`,
+    [count, size, depth, rasterSize],
   )
 
   useEffect(() => {
@@ -300,8 +281,8 @@ export default function FaceParticles3D({
         const tx = (t.x - cx) * scale
         const ty = -(t.y - cy) * scale
         const tz =
-          depthForRgb(t.rgb) * resolvedDepth +
-          (Math.random() - 0.5) * resolvedDepth * 0.25
+          depthForRgb(t.rgb) * depth +
+          (Math.random() - 0.5) * depth * 0.25
         const a = Math.random() * Math.PI * 2
         const b = Math.acos(2 * Math.random() - 1)
         const r = size * 0.9 + Math.random() * size * 0.4
@@ -338,15 +319,19 @@ export default function FaceParticles3D({
         height: '100%',
         cursor: 'grab',
         touchAction: 'none',
-        background: resolvedBg,
+        background: 'transparent',
       }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
     >
-      <Canvas camera={{ position: [0, 0, 5], fov: 36 }} dpr={[1, 1.5]}>
-        <ambientLight intensity={0.7} />
+      <Canvas
+        camera={{ position: [0, 0, 5], fov: 36 }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: true }}
+        style={{ background: 'transparent' }}
+      >
         {particleCount > 0 && (
           <Scene
             particlesRef={particlesRef}
@@ -355,7 +340,7 @@ export default function FaceParticles3D({
             clickRef={clickRef}
             dragRef={dragRef}
             size={size}
-            radius={resolvedRadius}
+            radius={radius}
           />
         )}
       </Canvas>

@@ -24,6 +24,13 @@ export default function HomeShell() {
   const [colourIndex, setColourIndex] = useState(0)
   const [soundIndex, setSoundIndex] = useState(0)
   const [flipKey, setFlipKey] = useState(0)
+  const [view, setView] = useState<'sketch' | 'particles2d' | 'particles3d'>(
+    'sketch',
+  )
+  // Dust settings live up here so they persist when the user flips between
+  // 2D and 3D variants. Two independent sets so each mode keeps its own feel.
+  const [dust2D, setDust2D] = useState({ count: 7000, radius: 0.9 })
+  const [dust3D, setDust3D] = useState({ count: 6000, radius: 0.012 })
 
   const soundTheme = getSoundTheme(soundIndex)
   const { playNote } = useFaceAudio(soundTheme, mood)
@@ -40,7 +47,20 @@ export default function HomeShell() {
       setColourIndex(preset.colourIndex)
       setSoundIndex(preset.soundIndex)
       setFlipKey((k) => k + 1)
+      // Mood pills always pop us back to the sketch face. Particle
+      // moods (dotty, spacey) are the only way into dust mode.
+      setView('sketch')
       announce(`Expression changed to ${nextMood}`)
+    },
+    [announce],
+  )
+
+  const handleViewChange = useCallback(
+    (next: 'sketch' | 'particles2d' | 'particles3d') => {
+      setView(next)
+      const label =
+        next === 'sketch' ? 'sketch face' : next === 'particles2d' ? 'dotty face' : 'spacey face'
+      announce(`Face switched to ${label}`)
     },
     [announce],
   )
@@ -73,9 +93,15 @@ export default function HomeShell() {
         mood={mood}
         colourIndex={colourIndex}
         flipKey={flipKey}
+        view={view}
+        dust2D={dust2D}
+        dust3D={dust3D}
         onMoodChange={setMood}
         onSchemeChange={handleSchemeChange}
         onMoodPresetSelect={handleMoodPresetSelect}
+        onViewChange={handleViewChange}
+        onDust2DChange={setDust2D}
+        onDust3DChange={setDust3D}
         playNote={playNote}
       />
       <CodeBand theme={codeTheme} />

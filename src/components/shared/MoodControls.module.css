@@ -61,3 +61,19 @@
   outline-offset: 4px;
   border-radius: 2px;
 }
+
+/* Particle-view moods sit on the same line but with a softer accent
+   colour so they read as "extras" without breaking the family. The
+   underline still appears when active. */
+.moodAlt[aria-checked='true'] {
+  text-decoration-color: var(--scheme-highlight-1, var(--scheme-feature));
+}
+
+.moodSeparator {
+  display: inline-block;
+  opacity: 0.35;
+  color: var(--scheme-ink);
+  font-weight: 600;
+  user-select: none;
+  pointer-events: none;
+}

@@ -15,36 +15,14 @@ interface Particle {
   phase: number
 }
 
-export type FaceVibe = 'calm' | 'spacey' | 'neon'
-
-const VIBE_2D: Record<FaceVibe, {
-  background: string
-  radius: number
-  filter: string
-}> = {
-  calm: { background: '#0c0a07', radius: 1.3, filter: 'none' },
-  spacey: {
-    background: '#080a1d',
-    radius: 1.7,
-    filter: 'hue-rotate(40deg) saturate(0.85) brightness(1.1)',
-  },
-  neon: {
-    background: '#02060a',
-    radius: 0.95,
-    filter: 'saturate(2) contrast(1.15)',
-  },
-}
-
 export interface FaceParticles2DProps {
   /** How many particles to aim for. Capped by the count of non-transparent
    *  pixels in the rasterised face. */
   count?: number
-  /** Background colour (overrides vibe). */
-  background?: string
-  /** Particle disc radius in CSS pixels (overrides vibe). */
+  /** Particle disc radius in CSS pixels. */
   radius?: number
-  /** Visual mood — changes bg + radius + colour treatment. */
-  vibe?: FaceVibe
+  /** Optional Canvas2D filter applied to all particle draws. */
+  filter?: string
   className?: string
   /** Inner rasterise resolution. Higher = more candidate pixels, slower init. */
   rasterSize?: number
@@ -55,17 +33,12 @@ function rgbToCss(rgb: [number, number, number]): string {
 }
 
 export default function FaceParticles2D({
-  count = 5000,
-  background,
-  radius,
-  vibe = 'calm',
+  count = 7000,
+  radius = 0.9,
+  filter = 'none',
   className,
-  rasterSize = 640,
+  rasterSize = 720,
 }: FaceParticles2DProps) {
-  const vibePreset = VIBE_2D[vibe]
-  const resolvedBg = background ?? vibePreset.background
-  const resolvedRadius = radius ?? vibePreset.radius
-  const resolvedFilter = vibePreset.filter
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])
   const [ready, setReady] = useState(false)
@@ -158,10 +131,10 @@ export default function FaceParticles2D({
       const offsetX = (rect.width - FACE_VIEWBOX.w * scale) / 2
       const offsetY = (rect.height - FACE_VIEWBOX.h * scale) / 2
 
+      // Transparent canvas — let the host page's background show through.
       ctx.filter = 'none'
-      ctx.fillStyle = resolvedBg
-      ctx.fillRect(0, 0, rect.width, rect.height)
-      ctx.filter = resolvedFilter
+      ctx.clearRect(0, 0, rect.width, rect.height)
+      ctx.filter = filter
 
       const stiffness = Math.min(1, elapsed / 1.6) * 0.12
       const damping = 0.84
@@ -194,7 +167,7 @@ export default function FaceParticles2D({
         const sy = offsetY + p.y * scale
         ctx.fillStyle = p.color
         ctx.beginPath()
-        ctx.arc(sx, sy, resolvedRadius, 0, Math.PI * 2)
+        ctx.arc(sx, sy, radius, 0, Math.PI * 2)
         ctx.fill()
       }
     }
@@ -205,7 +178,7 @@ export default function FaceParticles2D({
       ro.disconnect()
       canvas.removeEventListener('click', onClick)
     }
-  }, [ready, resolvedBg, resolvedRadius, resolvedFilter])
+  }, [ready, radius, filter])
 
   return (
     <canvas
@@ -216,7 +189,7 @@ export default function FaceParticles2D({
         height: '100%',
         display: 'block',
         cursor: 'crosshair',
-        background: resolvedBg,
+        background: 'transparent',
       }}
     />
   )
