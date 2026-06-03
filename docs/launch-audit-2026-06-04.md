@@ -88,4 +88,32 @@ Lighthouse performance (home): **44/100** — poor, dominated by JS weight and r
 ---
 
 ## Fix log
-_(updated as fixes land — see git history on `feat/home-redesign`)_
+
+**Accessibility — DONE (commit `49d8a32`).** axe-core WCAG 2.1 AA: every route 0
+violations except one documented decorative exemption (home §-number watermark,
+1.4.3 incidental text). Fixed: SiteNav token cycle (SOUND toggle), `--ink-soft`
+→ 0.68 (stone), accent-as-text → ink+underline, status green, MusicGrid +
+DustControls labels, mood-word `role="img"`, face `role="group"`, plus the
+nested-`<main>` landmark. Earlier commits added focus rings, heading order,
+drawing alt-text, ARIA tablist, rel=noopener, `&nearr;`→↗.
+
+**SEO — DONE (commit `9cbade4`).** metadataBase, title template, per-route
+canonical + derived OG titles, `sitemap.ts`, `robots.ts`, generated
+`opengraph-image.tsx`, Person + WebSite JSON-LD, landmark fix. Verified against
+a prod server. **Owed by Maz:** real `sameAs` profile URLs (left as TODO).
+
+**Performance — PARTIAL (commit `3ba5cc6`).** Done: `next/dynamic` for all
+Three.js scenes, dropped 4 unused fonts, reduced-motion auto-spin freeze,
+`priority`→`preload`. Home Lighthouse ~45 (intentionally JS-heavy interactive
+site). **Remaining (recommended, not yet done):**
+- `next/image` for the drawing gallery (~3MB → >50% cut) — needs careful
+  visual verification of the 86%-inset composition.
+- IntersectionObserver gating so WebGL scenes pause off-screen.
+- Click-to-load facade for the 5 music embeds.
+- Consider defaulting the home face to `sketch` and loading dust only on user
+  toggle (would keep Three.js off ~70% of first loads) — a design call.
+
+## Still owed (manual / human)
+- Keyboard-only walkthrough + screen-reader spot check (axe ≠ full AA).
+- Tablet 768 visual pass; confirm `/drawing` decor SVGs are final art.
+- Populate real social URLs in JSON-LD `sameAs`.
