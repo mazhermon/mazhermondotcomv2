@@ -2,10 +2,6 @@ import type { Metadata } from 'next'
 import {
   Quicksand,
   Bricolage_Grotesque,
-  Pacifico,
-  Cormorant_Garamond,
-  Frijole,
-  Playfair_Display,
   DM_Serif_Display,
 } from 'next/font/google'
 import './globals.css'
@@ -24,35 +20,9 @@ const bricolage = Bricolage_Grotesque({
   variable: '--font-bricolage',
 })
 
-const pacifico = Pacifico({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-pacifico',
-  display: 'swap',
-})
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400'],
-  style: ['normal', 'italic'],
-  variable: '--font-cormorant',
-  display: 'swap',
-})
-
-const frijole = Frijole({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-frijole',
-  display: 'swap',
-})
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-playfair',
-  display: 'swap',
-})
+// Pacifico / Cormorant / Frijole / Playfair were only referenced by the
+// experiment-only MoodWord/Hero/HomeShell (/v1), so they're not loaded on the
+// launch routes — dropping them removes ~10 font files from every page.
 
 const dmSerif = DM_Serif_Display({
   subsets: ['latin'],
@@ -121,7 +91,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${quicksand.variable} ${bricolage.variable} ${pacifico.variable} ${cormorant.variable} ${frijole.variable} ${playfair.variable} ${dmSerif.variable}`}
+      className={`${quicksand.variable} ${bricolage.variable} ${dmSerif.variable}`}
     >
       <body>
         {/* eslint-disable-next-line react/no-danger */}

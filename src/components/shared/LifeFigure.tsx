@@ -423,6 +423,20 @@ function Sim({
     })(),
   )
 
+  // Honour prefers-reduced-motion: freeze the idle auto-spin (user drag/throw
+  // still works). WCAG 2.2.2, and it stops continuous GPU/CPU churn for users
+  // who opt out of motion.
+  const reducedMotionRef = useRef(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    reducedMotionRef.current = mq.matches
+    const onChange = () => {
+      reducedMotionRef.current = mq.matches
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   // Report initial population + allocate per-instance attributes.
   useEffect(() => {
     onPopulationChange(dotsRef.current.length)
@@ -669,8 +683,9 @@ function Sim({
         drag.bonusVelY *= decay
         if (Math.abs(drag.bonusVelX) < 1e-4) drag.bonusVelX = 0
         if (Math.abs(drag.bonusVelY) < 1e-4) drag.bonusVelY = 0
-        drag.rotY += (AUTO_ROT_Y + drag.bonusVelY) * dt
-        drag.rotX += (AUTO_ROT_X + drag.bonusVelX) * dt
+        const auto = reducedMotionRef.current ? 0 : 1
+        drag.rotY += (AUTO_ROT_Y * auto + drag.bonusVelY) * dt
+        drag.rotX += (AUTO_ROT_X * auto + drag.bonusVelX) * dt
         group.rotation.y = drag.rotY
         group.rotation.x = drag.rotX
       }

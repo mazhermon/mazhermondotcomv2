@@ -1,10 +1,18 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
-import LifeFigure from '@/components/shared/LifeFigure'
-import MusicGrid from '@/components/home/MusicGrid'
+
+// Code-split the WebGL figure and the Web-Audio synth grid out of the entry
+// bundle (three/R3F is heavy); they're client-only, so ssr:false.
+const LifeFigure = dynamic(() => import('@/components/shared/LifeFigure'), {
+  ssr: false,
+})
+const MusicGrid = dynamic(() => import('@/components/home/MusicGrid'), {
+  ssr: false,
+})
 import {
   CODE_PROJECTS,
   featuredProject,

@@ -1,18 +1,33 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import Image from 'next/image'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import MazFace from '@/components/face/MazFace'
-import FaceParticles2D from '@/components/face-experiments/FaceParticles2D'
-import FaceParticles3D from '@/components/face-experiments/FaceParticles3D'
 import DustControls, {
   type DustSettings,
 } from '@/components/shared/DustControls'
-import LifeFigure from '@/components/shared/LifeFigure'
 import SiteNav from '@/components/layout/SiteNav'
+
+/* Three.js / R3F scenes are code-split out of the entry bundle and loaded
+ * only when actually shown (dust views are opt-in; the LifeFigure mounts in
+ * the Code section). ssr:false because they're client-only WebGL canvases.
+ * MazFace stays statically imported — it's lightweight SVG and the default
+ * hero view, so it should render immediately for LCP. */
+const FaceParticles2D = dynamic(
+  () => import('@/components/face-experiments/FaceParticles2D'),
+  { ssr: false },
+)
+const FaceParticles3D = dynamic(
+  () => import('@/components/face-experiments/FaceParticles3D'),
+  { ssr: false },
+)
+const LifeFigure = dynamic(() => import('@/components/shared/LifeFigure'), {
+  ssr: false,
+})
 import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
 import { useFaceAudio } from '@/components/face/use-face-audio'
@@ -731,7 +746,7 @@ export default function Home({ drawings = [] }: HomeProps) {
                 alt="Featured drawing"
                 width={1400}
                 height={1400}
-                priority
+                preload
                 className={styles.paperImage}
                 sizes="(min-width: 880px) 56vmin, 88vw"
               />
