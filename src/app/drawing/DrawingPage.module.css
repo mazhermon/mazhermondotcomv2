@@ -4,7 +4,7 @@
   --bone: #ecebe6;
   --bone-warm: #f3f0ea;
   --ink: #1a1814;
-  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
+  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --rule: rgba(26, 24, 20, 0.14);
   --accent: #B82A1E;
 

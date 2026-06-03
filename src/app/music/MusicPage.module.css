@@ -8,7 +8,7 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
+  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -219,17 +219,24 @@
   background: transparent;
 }
 
-.platformPill:hover,
-.platformPill:focus-visible {
-  color: var(--accent);
+.platformPill:hover {
+  color: var(--ink);
   border-color: var(--accent);
-  outline: none;
 }
 
+.platformPill:focus-visible {
+  color: var(--ink);
+  border-color: var(--accent);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* a11y AA: ink text (raw accent failed as small text — e.g. orange 2.81:1 on
+   paper); accent kept on the border for the colour cue. */
 .platformPill[data-kind='rollup'],
 .platformPill[data-kind='press'] {
-  color: var(--accent);
-  border-color: currentColor;
+  color: var(--ink);
+  border-color: var(--accent);
 }
 
 .platformPill[data-kind='rollup']:hover,
@@ -267,8 +274,10 @@
   font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent);
-  text-decoration: none;
+  color: var(--ink); /* a11y AA: was accent; accent kept as underline */
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
   width: max-content;
   display: inline-flex;
   gap: 0.4rem;
@@ -304,7 +313,7 @@
 }
 
 .featuredYear {
-  color: var(--accent);
+  color: var(--ink); /* a11y AA: was accent (failed on light tones) */
 }
 
 .featuredTitle {
@@ -396,12 +405,12 @@
 }
 
 .catalogueLink {
-  color: var(--accent);
+  color: var(--ink); /* a11y AA: was accent; accent kept as the underline */
   text-decoration: none;
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  border-bottom: 1px solid currentColor;
+  border-bottom: 1px solid var(--accent);
   padding-bottom: 0.1rem;
 }
 

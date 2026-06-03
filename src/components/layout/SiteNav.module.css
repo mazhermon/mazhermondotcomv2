@@ -5,11 +5,16 @@
    desktop, solid-ink hamburger on mobile.                    */
 
 .nav {
-  --brut-bone: var(--brut-bone, #ecebe6);
-  --brut-bone-cool: var(--brut-bone-cool, #e6e4dc);
-  --brut-ink: var(--brut-ink, #0a0a0a);
-  --brut-ink-soft: var(--brut-ink-soft, rgba(10, 10, 10, 0.55));
-  --brut-rule: var(--brut-rule, rgba(10, 10, 10, 0.18));
+  /* Map the brutalist tokens from the shell's base tokens. These reference
+     *different* property names than they set, so there's no self-reference
+     cycle (the previous `var(--brut-ink-soft, …)` form cycled and always fell
+     back to a too-light 0.55, failing contrast). Fallbacks are AA-safe for any
+     standalone use outside a shell. */
+  --brut-bone: var(--bone, #ecebe6);
+  --brut-bone-cool: var(--bone-cool, #e6e4dc);
+  --brut-ink: var(--ink, #0a0a0a);
+  --brut-ink-soft: var(--ink-soft, rgba(26, 24, 20, 0.68));
+  --brut-rule: var(--rule, rgba(26, 24, 20, 0.18));
 
   display: flex;
   align-items: stretch;

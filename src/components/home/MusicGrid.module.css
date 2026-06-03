@@ -181,7 +181,7 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   margin: 0;
-  color: rgba(10, 10, 10, 0.55);
+  color: rgba(10, 10, 10, 0.7); /* a11y AA: was 0.55/4.27:1 */
 }
 
 .controlsGrid {

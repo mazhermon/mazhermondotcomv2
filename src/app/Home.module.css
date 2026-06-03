@@ -13,7 +13,7 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
+  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 

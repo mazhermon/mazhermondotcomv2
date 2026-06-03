@@ -211,7 +211,7 @@ export default function MazFace({
       className={styles.faceContainer}
       data-mood={mood}
       aria-label="Interactive face illustration of Maz Hermon"
-      role="img"
+      role="group"
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >

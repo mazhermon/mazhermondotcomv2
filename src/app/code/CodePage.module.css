@@ -7,7 +7,7 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
+  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -83,8 +83,11 @@
 }
 
 .inlineLink {
-  color: var(--accent);
+  /* a11y AA: ink text (passes on every tone) with the accent kept as the
+     underline colour — raw accent as body text failed (teal 1.31:1 on stone). */
+  color: var(--ink);
   text-decoration: underline;
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
@@ -496,14 +499,17 @@
   font-size: 0.7rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--accent);
+  /* a11y AA: neutral ink-soft by default — raw accent (e.g. #C25A1A 4.2:1 on
+     paper) failed as small text. Status meaning is carried by the text label,
+     not colour (WCAG 1.4.1). */
+  color: var(--ink-soft);
   padding-top: 0.3rem;
 }
 
-.status-wip { color: var(--accent); }
-.status-live { color: #1a8a4a; }
+.status-wip { color: var(--ink-soft); }
+.status-live { color: #157a40; } /* darkened green ~5:1 on paper (was #1a8a4a/4.2:1) */
 .status-archive { color: var(--ink-soft); }
-.status-upcoming { color: var(--accent); opacity: 0.7; }
+.status-upcoming { color: var(--ink-soft); }
 
 .projectLink {
   display: inline-flex;

@@ -20,8 +20,9 @@
   font-style: italic;
   font-size: 0.78rem;
   letter-spacing: 0.02em;
+  /* a11y AA: --scheme-ink-soft (0.68) already meets contrast; the extra
+     opacity:0.85 dragged it to 4.03:1, so it's removed. */
   color: var(--scheme-ink-soft);
-  opacity: 0.85;
 }
 
 .row input[type='range'] {

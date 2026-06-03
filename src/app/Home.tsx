@@ -210,7 +210,12 @@ function MoodWord({
   return (
     <p className={styles.moodWord} aria-live="polite">
       <span className={styles.moodWordEyebrow}>FEELING</span>
-      <span ref={wordRef} className={styles.moodWordText} aria-label={text}>
+      <span
+        ref={wordRef}
+        className={styles.moodWordText}
+        role="img"
+        aria-label={text}
+      >
         {Array.from(text).map((char, i) => (
           <span
             key={`${mood}-${i}`}
@@ -571,7 +576,9 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#C25A1A' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum}>01</span>
+          <span className={styles.galleryNum} aria-hidden="true">
+            01
+          </span>
           <div className={styles.codeFigure}>
             <LifeFigure />
           </div>
@@ -605,7 +612,9 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#FFC34A' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum}>02</span>
+          <span className={styles.galleryNum} aria-hidden="true">
+            02
+          </span>
           <article className={styles.releasePlate}>
             <p className={styles.releaseAlias}>9CUPS · UKG · NOW</p>
             {/* Styled as a display title but not a heading: the section's
@@ -711,7 +720,9 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#B82A1E' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum}>03</span>
+          <span className={styles.galleryNum} aria-hidden="true">
+            03
+          </span>
           {featuredDrawing ? (
             <figure className={styles.paperFrame}>
               <Image
