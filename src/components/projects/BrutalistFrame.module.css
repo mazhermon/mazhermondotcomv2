@@ -1,0 +1,99 @@
+/* ── Brutalist page frame ──────────────────────────────────
+   Shared banner + main + footer for sub-pages re-skinned in
+   the same language as the home. Pages override colour vars
+   via the optional themeClass slot.                          */
+
+.shell {
+  --brut-bone: #ecebe6;
+  --brut-bone-cool: #e6e4dc;
+  --brut-ink: #0a0a0a;
+  --brut-ink-soft: rgba(10, 10, 10, 0.55);
+  --brut-rule: rgba(10, 10, 10, 0.18);
+  --brut-paper: #ffffff;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--brut-bone);
+  color: var(--brut-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 2px solid var(--brut-ink);
+  padding: 0.6rem clamp(1rem, 4vw, 3rem);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--brut-bone);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.bannerLeft,
+.bannerRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.banner a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bannerHome {
+  font-weight: 700;
+}
+
+.bannerSection {
+  color: var(--brut-ink-soft);
+}
+
+.banner a:hover,
+.banner a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.foot {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  padding: clamp(2rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+}
+
+.footInner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.footLine,
+.footMeta {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.footMeta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

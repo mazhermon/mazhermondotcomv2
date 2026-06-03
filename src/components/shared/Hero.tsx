@@ -6,6 +6,7 @@ import MazFace from '@/components/face/MazFace'
 import FaceParticles2D from '@/components/face-experiments/FaceParticles2D'
 import FaceParticles3D from '@/components/face-experiments/FaceParticles3D'
 import MoodLockup from './MoodLockup'
+import MoodWord from './MoodWord'
 import MoodControls, { type FaceView } from './MoodControls'
 import DustControls, { type DustSettings } from './DustControls'
 import styles from './Hero.module.css'
@@ -43,9 +44,16 @@ export default function Hero({
 }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null)
 
+  const displayWord =
+    view === 'particles2d'
+      ? 'dotty'
+      : view === 'particles3d'
+        ? 'spacey'
+        : undefined
+
   return (
     <section ref={heroRef} className={styles.hero}>
-      <div className={styles.faceColumn}>
+      <div className={styles.face}>
         <div className={styles.faceFrame} key={view} data-view={view}>
           {view === 'sketch' && (
             <MazFace
@@ -66,43 +74,38 @@ export default function Hero({
           )}
         </div>
       </div>
-      <div className={styles.textColumn}>
-        <MoodLockup
+
+      <div className={styles.pills}>
+        <MoodControls
           mood={mood}
-          displayWord={
-            view === 'particles2d'
-              ? 'dotty'
-              : view === 'particles3d'
-                ? 'spacey'
-                : undefined
-          }
-          playNote={playNote}
-          controls={
-            <>
-              <MoodControls
-                mood={mood}
-                view={view}
-                onMoodPresetSelect={onMoodPresetSelect}
-                onViewChange={onViewChange}
-              />
-              {view === 'particles2d' && (
-                <DustControls
-                  threeD={false}
-                  value={dust2D}
-                  onChange={onDust2DChange}
-                />
-              )}
-              {view === 'particles3d' && (
-                <DustControls
-                  threeD={true}
-                  value={dust3D}
-                  onChange={onDust3DChange}
-                />
-              )}
-            </>
-          }
+          view={view}
+          onMoodPresetSelect={onMoodPresetSelect}
+          onViewChange={onViewChange}
         />
       </div>
+
+      <div className={styles.lockup}>
+        <MoodLockup />
+      </div>
+
+      <div className={styles.word}>
+        <MoodWord mood={mood} displayWord={displayWord} playNote={playNote} />
+      </div>
+
+      {(view === 'particles2d' || view === 'particles3d') && (
+        <div className={styles.dust}>
+          {view === 'particles2d' && (
+            <DustControls
+              threeD={false}
+              value={dust2D}
+              onChange={onDust2DChange}
+            />
+          )}
+          {view === 'particles3d' && (
+            <DustControls threeD={true} value={dust3D} onChange={onDust3DChange} />
+          )}
+        </div>
+      )}
     </section>
   )
 }

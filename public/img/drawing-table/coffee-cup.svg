@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="saucer" cx="38%" cy="32%" r="80%">
+      <stop offset="0%" stop-color="#fdfaf3"/>
+      <stop offset="55%" stop-color="#ece2cf"/>
+      <stop offset="100%" stop-color="#c7b89b"/>
+    </radialGradient>
+    <radialGradient id="cup" cx="36%" cy="32%" r="80%">
+      <stop offset="0%" stop-color="#fffefa"/>
+      <stop offset="70%" stop-color="#efe5d0"/>
+      <stop offset="100%" stop-color="#bca684"/>
+    </radialGradient>
+    <radialGradient id="brew" cx="36%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#a47451"/>
+      <stop offset="15%" stop-color="#6a3f23"/>
+      <stop offset="65%" stop-color="#3a1e0d"/>
+      <stop offset="100%" stop-color="#1b0b04"/>
+    </radialGradient>
+    <filter id="cupShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dx="3" dy="9"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#cupShadow)">
+    <!-- handle peeking from the right -->
+    <path d="M170,100 C200,100 204,116 188,128 C176,134 168,124 166,118 C170,114 170,108 170,100 Z"
+          fill="url(#cup)" stroke="rgba(40,28,14,0.18)" stroke-width="1.2"/>
+    <!-- saucer -->
+    <circle cx="110" cy="110" r="98" fill="url(#saucer)" stroke="rgba(40,28,14,0.12)" stroke-width="1"/>
+    <!-- saucer inner well -->
+    <circle cx="110" cy="110" r="78" fill="none" stroke="rgba(40,28,14,0.08)" stroke-width="2"/>
+    <!-- cup body -->
+    <circle cx="110" cy="110" r="72" fill="url(#cup)" stroke="rgba(40,28,14,0.18)" stroke-width="1.2"/>
+    <!-- rim inner shadow -->
+    <circle cx="110" cy="110" r="63" fill="none" stroke="rgba(40,28,14,0.18)" stroke-width="2"/>
+    <!-- coffee -->
+    <circle cx="110" cy="110" r="60" fill="url(#brew)"/>
+    <!-- crema highlight -->
+    <ellipse cx="90" cy="86" rx="28" ry="12" fill="rgba(255,255,255,0.08)"/>
+    <ellipse cx="98" cy="90" rx="18" ry="6" fill="rgba(255,255,255,0.06)"/>
+  </g>
+</svg>

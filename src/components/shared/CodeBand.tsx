@@ -14,7 +14,14 @@ export default function CodeBand({ theme }: CodeBandProps) {
       aria-labelledby="code-heading"
     >
       <div className={styles.canvas} aria-hidden="true">
-        <LifeFigure initialDotCount={30} themeId="pentatonic" muted fill />
+        <LifeFigure
+          initialDotCount={30}
+          themeId="pentatonic"
+          muted
+          fill
+          lineColor="#aed7d2"
+          lineOpacity={0.95}
+        />
       </div>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.inner}>

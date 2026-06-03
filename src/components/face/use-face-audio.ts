@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
 import type { SoundTheme } from '@/lib/types'
 import type { Mood } from '@/lib/types'
 
@@ -23,7 +23,10 @@ interface MoodEffects {
 const MOOD_EFFECTS: Record<Mood, MoodEffects> = {
   happy: {},
   sad: { reverseNotes: true },
-  grumpy: {},
+  grumpy: {
+    // A growling fifth below thickens grumpy into a low-end snarl.
+    blend: { type: 'sawtooth', gainRatio: 0.45, octave: 0.5 },
+  },
   thinking: {
     // Pensive echo — short delay + low feedback so notes hang for a beat.
     delay: { time: 0.22, feedback: 0.32, mix: 0.45 },
@@ -33,8 +36,33 @@ const MOOD_EFFECTS: Record<Mood, MoodEffects> = {
   },
 }
 
-function getNotesForMood(theme: SoundTheme, mood: Mood): number[] {
-  const base = mood === 'happy' ? theme.majorNotes : theme.minorNotes
+/* ── Per-mood scales ─────────────────────────────────────────
+ * Each mood gets its own key + mode so the four feel musically
+ * distinct rather than just being major/minor flavours of the
+ * same scale.
+ *
+ *   happy    → D major (Ionian)        — bright, confident
+ *   sad      → A natural minor         — descending, wistful (reversed)
+ *   grumpy   → E phrygian              — dark, semitone-heavy, agitated
+ *   thinking → F lydian                — dreamy, hangs in the air
+ *
+ * Eight-note ascending sequences (root → octave). The reverseNotes
+ * effect on `sad` flips this into a falling lament.                    */
+
+const SCALES: Record<Mood, number[]> = {
+  // D4 E4 F#4 G4 A4 B4 C#5 D5
+  happy: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 554.37, 587.33],
+  // A3 B3 C4 D4 E4 F4 G4 A4
+  sad: [220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0],
+  // E3 F3 G3 A3 B3 C4 D4 E4 — phrygian's b2 (F natural) is the bite
+  grumpy: [164.81, 174.61, 196.0, 220.0, 246.94, 261.63, 293.66, 329.63],
+  // F4 G4 A4 B4 C5 D5 E5 F5 — lydian's #4 (B natural) gives the float
+  thinking: [349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46],
+}
+
+function getNotesForMood(_theme: SoundTheme, mood: Mood): number[] {
+  // Theme controls timbre + envelope; mood owns the pitch sequence.
+  const base = SCALES[mood]
   return MOOD_EFFECTS[mood]?.reverseNotes ? [...base].reverse() : base
 }
 
@@ -132,16 +160,25 @@ export function useFaceAudio(theme: SoundTheme, mood: Mood) {
   const moodRef = useRef<Mood>(mood)
   const themeRef = useRef<SoundTheme>(theme)
 
-  // Rebuild audio when theme or mood changes
-  if (theme !== themeRef.current || mood !== moodRef.current) {
-    audioRef.current = null
-    themeRef.current = theme
-    moodRef.current = mood
-  }
+  // Rebuild audio when theme or mood changes. Effect mirrors prop → ref so
+  // we never touch refs during render.
+  useEffect(() => {
+    if (theme !== themeRef.current || mood !== moodRef.current) {
+      audioRef.current = null
+      themeRef.current = theme
+      moodRef.current = mood
+    }
+  }, [theme, mood])
 
   const ensureContext = useCallback(() => {
     if (!ctxRef.current) {
       ctxRef.current = new AudioContext()
+    }
+    // Browser autoplay policies start AudioContexts in "suspended" until
+    // a user gesture. Call resume() lazily so the first click / hover
+    // actually produces sound.
+    if (ctxRef.current.state === 'suspended') {
+      void ctxRef.current.resume()
     }
     if (!audioRef.current) {
       audioRef.current = createFaceAudio(ctxRef.current, theme, mood)

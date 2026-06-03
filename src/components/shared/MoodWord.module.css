@@ -1,0 +1,44 @@
+.wordBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  color: var(--scheme-ink);
+}
+
+.currently {
+  margin: 0 0 clamp(0.25rem, 0.7vw, 0.45rem);
+  font-family: var(--font-body);
+  font-size: clamp(0.85rem, 1.2vw, 0.95rem);
+  letter-spacing: 0.02em;
+  color: var(--scheme-ink);
+  line-height: 1.4;
+}
+
+.dash {
+  color: var(--scheme-ink-soft);
+  opacity: 0.7;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.pre {
+  color: var(--scheme-ink-soft);
+}
+
+.word {
+  font-size: clamp(3rem, 8vw, 6.4rem);
+  line-height: 0.95;
+  color: var(--scheme-feature);
+  display: inline-block;
+  align-self: flex-start;
+  margin-left: -0.04em;
+  letter-spacing: -0.01em;
+}
+
+.letter {
+  display: inline-block;
+  will-change: transform, opacity;
+}

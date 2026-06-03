@@ -1,0 +1,295 @@
+/* ── /explore/home-modernist — direction 02 ───────────────
+   Swiss/modernist. 12-col grid, hairlines, one red accent.
+   All vertical rhythm is multiples of the same baseline.   */
+
+.shell {
+  --mod-bone: #ffffff;
+  --mod-soft: #f4f4f1;
+  --mod-ink: #111111;
+  --mod-ink-soft: rgba(17, 17, 17, 0.55);
+  --mod-rule: rgba(17, 17, 17, 0.12);
+  --mod-accent: #e02a1d;
+
+  --brut-bone: var(--mod-bone);
+  --brut-ink: var(--mod-ink);
+  --brut-ink-soft: var(--mod-ink-soft);
+  --brut-rule: var(--mod-rule);
+
+  background: var(--mod-bone);
+  color: var(--mod-ink);
+  min-height: 100dvh;
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui,
+    sans-serif;
+  --gutter: clamp(1.5rem, 4vw, 4rem);
+  --col-gap: clamp(1rem, 2vw, 2rem);
+}
+
+/* ── 12-col grid ─────────────────────────────────────────── */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--col-gap);
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  position: relative;
+}
+
+/* Subtle baseline grid — visible at low contrast */
+.grid::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--gutter);
+  pointer-events: none;
+  background-image: linear-gradient(
+    to right,
+    var(--mod-rule) 1px,
+    transparent 1px
+  );
+  background-size: calc((100% + var(--col-gap)) / 12) 100%;
+  opacity: 0.4;
+  z-index: -1;
+}
+
+.col1to3 {
+  grid-column: 1 / span 3;
+}
+.col1to4 {
+  grid-column: 1 / span 4;
+}
+.col1to6 {
+  grid-column: 1 / span 6;
+}
+.col1to8 {
+  grid-column: 1 / span 8;
+}
+.col1to12 {
+  grid-column: 1 / span 12;
+}
+.col5to7 {
+  grid-column: 5 / span 3;
+}
+.col5to10 {
+  grid-column: 5 / span 6;
+}
+.col5to12 {
+  grid-column: 5 / span 8;
+}
+.col9to12 {
+  grid-column: 9 / span 4;
+}
+.col10to12 {
+  grid-column: 10 / span 3;
+}
+
+@media (max-width: 720px) {
+  .col1to3,
+  .col1to4,
+  .col1to6,
+  .col1to8,
+  .col1to12,
+  .col5to7,
+  .col5to10,
+  .col5to12,
+  .col9to12,
+  .col10to12 {
+    grid-column: 1 / -1;
+  }
+}
+
+.accent {
+  color: var(--mod-accent);
+  margin-right: 0.4em;
+}
+
+/* ── Hero ────────────────────────────────────────────────── */
+
+.hero {
+  min-height: calc(100dvh - 56px);
+  display: grid;
+  align-items: end;
+  padding: 4rem 0 6rem;
+  border-bottom: 1px solid var(--mod-rule);
+}
+
+.hero .grid {
+  row-gap: clamp(3rem, 6vw, 6rem);
+}
+
+.eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mod-ink-soft);
+  margin: 0;
+  line-height: 1.6;
+  align-self: end;
+}
+
+.heroTitle {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui,
+    sans-serif;
+  font-weight: 800;
+  font-size: clamp(5rem, 18vw, 18rem);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  margin: 0;
+  color: var(--mod-ink);
+}
+
+.heroTitleEm {
+  display: inline-block;
+  font-weight: 300;
+}
+
+.heroLede {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--mod-ink);
+  margin: 0;
+}
+
+.heroIndex {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--mod-ink);
+  padding-top: 0.6rem;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.heroIndexLabel {
+  color: var(--mod-ink-soft);
+}
+
+.heroIndexValue {
+  font-weight: 700;
+  color: var(--mod-accent);
+  font-size: 1rem;
+}
+
+/* ── Section ─────────────────────────────────────────────── */
+
+.section {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: 6rem 0;
+  border-bottom: 1px solid var(--mod-rule);
+}
+
+.section .grid {
+  row-gap: clamp(2rem, 4vw, 3rem);
+}
+
+.sectionNum {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mod-accent);
+  margin: 0;
+  font-weight: 700;
+}
+
+.sectionTitle {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 11vw, 11rem);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  margin: 0;
+  color: var(--mod-ink);
+}
+
+.sectionStatement {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  line-height: 1.45;
+  color: var(--mod-ink);
+  margin: 0;
+}
+
+.sectionStats {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--mod-rule);
+  padding: 0.4rem 0;
+}
+
+.statRow dt {
+  color: var(--mod-ink-soft);
+  letter-spacing: 0.22em;
+}
+
+.statRow dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.sectionLink {
+  align-self: end;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mod-ink);
+  text-decoration: none;
+  border-top: 1px solid var(--mod-ink);
+  padding-top: 0.5rem;
+  transition: color 0.15s ease;
+}
+
+.sectionLink:hover,
+.sectionLink:focus-visible {
+  color: var(--mod-accent);
+  outline: none;
+}
+
+.linkArrow {
+  font-size: 1.1em;
+}
+
+/* ── Foot ────────────────────────────────────────────────── */
+
+.foot {
+  padding: 3rem 0;
+}
+
+.footLine {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mod-ink);
+  line-height: 1.6;
+  margin: 0;
+}

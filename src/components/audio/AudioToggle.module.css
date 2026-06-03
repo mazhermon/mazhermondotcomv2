@@ -1,0 +1,63 @@
+.button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--brut-rule, rgba(10, 10, 10, 0.18));
+  color: var(--brut-ink-soft, rgba(10, 10, 10, 0.55));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  margin-right: 0.6rem;
+}
+
+.button:hover,
+.button:focus-visible {
+  border-color: var(--brut-ink, #0a0a0a);
+  color: var(--brut-ink, #0a0a0a);
+  outline: none;
+}
+
+.button[data-active] {
+  background: var(--brut-ink, #0a0a0a);
+  color: var(--brut-bone, #ecebe6);
+  border-color: var(--brut-ink, #0a0a0a);
+}
+
+.icon {
+  width: 16px;
+  height: 10px;
+  fill: currentColor;
+}
+
+.icon rect {
+  opacity: 0.4;
+  transition: opacity 0.18s ease;
+}
+
+.button[data-active] .icon rect {
+  opacity: 1;
+}
+
+.label {
+  font-variant-numeric: tabular-nums;
+}
+
+.state {
+  font-weight: 700;
+  margin-left: 0.2em;
+}
+
+@media (max-width: 720px) {
+  .label {
+    display: none;
+  }
+  .button {
+    padding: 0.5rem;
+  }
+}

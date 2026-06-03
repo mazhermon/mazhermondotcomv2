@@ -25,10 +25,16 @@ const mockFilter = {
   connect: vi.fn(),
 }
 
+const mockDelay = {
+  delayTime: { value: 0 },
+  connect: vi.fn(() => mockDelay),
+}
+
 const mockAudioContext = {
   createOscillator: vi.fn(() => mockOscillator),
   createGain: vi.fn(() => mockGain),
   createBiquadFilter: vi.fn(() => mockFilter),
+  createDelay: vi.fn(() => mockDelay),
   destination: {},
   currentTime: 0,
 } as unknown as AudioContext
@@ -51,85 +57,45 @@ describe('createFaceAudio', () => {
     vi.clearAllMocks()
   })
 
-  it('plays a note at the given index', () => {
+  /* Mood-owned scales — happy=D Ionian, sad=A Aeolian (reversed),
+   * grumpy=E Phrygian, thinking=F Lydian. The theme controls timbre
+   * only. Asserting the first/expected note of each scale guards
+   * against accidental mode swaps. */
+  it('happy plays D Ionian — first note is D4 (293.66)', () => {
     const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'happy')
     audio.playNote(0)
-
-    expect(mockAudioContext.createOscillator).toHaveBeenCalled()
-    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(
-      DEFAULT_THEME.majorNotes[0],
-      0,
-    )
-    expect(mockOscillator.start).toHaveBeenCalled()
-    expect(mockOscillator.stop).toHaveBeenCalled()
+    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(293.66, 0)
   })
 
-  it('wraps note index if out of bounds', () => {
+  it('wraps note index across the 8-note scale', () => {
     const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'happy')
     audio.playNote(10)
-
-    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(
-      DEFAULT_THEME.majorNotes[10 % DEFAULT_THEME.majorNotes.length],
-      0,
-    )
+    // happy D-major has 8 notes; 10 % 8 = 2 → F#4 (369.99)
+    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(369.99, 0)
   })
 
   it('sets the waveform from the theme', () => {
     const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'happy')
     audio.playNote(0)
-
     expect(mockOscillator.type).toBe('triangle')
   })
 
-  it('uses majorNotes for happy mood', () => {
-    const theme: SoundTheme = {
-      name: 'Test',
-      majorNotes: [440, 880],
-      minorNotes: [466.16, 932.33],
-      waveform: 'sine',
-      attack: 0.01,
-      decay: 0.1,
-      sustain: 0.05,
-      release: 0.1,
-      gain: 0.3,
-    }
-    const audio = createFaceAudio(mockAudioContext, theme, 'happy')
+  it('sad plays A natural minor reversed — first note is A4 (440)', () => {
+    const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'sad')
     audio.playNote(0)
+    // A natural minor [A3..A4] reversed → [A4, G4, F4, ...]; first = 440
     expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(440, 0)
   })
 
-  it('uses minorNotes for grumpy mood', () => {
-    const theme: SoundTheme = {
-      name: 'Test',
-      majorNotes: [440, 880],
-      minorNotes: [466.16, 932.33],
-      waveform: 'sine',
-      attack: 0.01,
-      decay: 0.1,
-      sustain: 0.05,
-      release: 0.1,
-      gain: 0.3,
-    }
-    const audio = createFaceAudio(mockAudioContext, theme, 'grumpy')
+  it('grumpy plays E Phrygian — first note is E3 (164.81)', () => {
+    const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'grumpy')
     audio.playNote(0)
-    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(466.16, 0)
+    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(164.81, 0)
   })
 
-  it('plays sad notes in descending order (reversed minor scale)', () => {
-    const theme: SoundTheme = {
-      name: 'Test',
-      majorNotes: [440, 880],
-      minorNotes: [466.16, 932.33],
-      waveform: 'sine',
-      attack: 0.01,
-      decay: 0.1,
-      sustain: 0.05,
-      release: 0.1,
-      gain: 0.3,
-    }
-    const audio = createFaceAudio(mockAudioContext, theme, 'sad')
+  it('thinking plays F Lydian — first note is F4 (349.23)', () => {
+    const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'thinking')
     audio.playNote(0)
-    // index 0 → first item of reversed minor → 932.33 (was the last note)
-    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(932.33, 0)
+    expect(mockOscillator.frequency.setValueAtTime).toHaveBeenCalledWith(349.23, 0)
   })
 })

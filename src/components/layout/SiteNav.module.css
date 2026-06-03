@@ -1,0 +1,308 @@
+/* ── Site nav ─────────────────────────────────────────────
+   Sticky brutalist banner. All elements use the same mono +
+   small-caps treatment as the rest of the site's banners and
+   helper text. Wordmark left, optional § label, link rail on
+   desktop, solid-ink hamburger on mobile.                    */
+
+.nav {
+  --brut-bone: var(--brut-bone, #ecebe6);
+  --brut-bone-cool: var(--brut-bone-cool, #e6e4dc);
+  --brut-ink: var(--brut-ink, #0a0a0a);
+  --brut-ink-soft: var(--brut-ink-soft, rgba(10, 10, 10, 0.55));
+  --brut-rule: var(--brut-rule, rgba(10, 10, 10, 0.18));
+
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border-bottom: 2px solid var(--brut-ink);
+  background: var(--brut-bone);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ── Wordmark cell ───────────────────────────────────── */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--brut-ink);
+  text-decoration: none;
+  padding: 0.85rem clamp(1rem, 4vw, 2.4rem);
+  border-right: 2px solid var(--brut-ink);
+  white-space: nowrap;
+}
+
+.wordmark:hover,
+.wordmark:focus-visible {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  outline: none;
+}
+
+/* ── Section label (optional, ≥ 720 px only) ─────────── */
+
+.sectionLabel {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .sectionLabel {
+    display: inline-flex;
+    align-items: center;
+    color: var(--brut-ink-soft);
+    padding: 0 1.2rem;
+    border-right: 1px solid var(--brut-rule);
+  }
+}
+
+/* ── Desktop link rail ───────────────────────────────── */
+
+.linksDesktop {
+  display: none;
+  list-style: none;
+  /* Pushes the link rail to the right; audioSlot + menuButton sit
+     immediately after it. */
+  margin: 0 0 0 auto;
+  padding: 0;
+  align-items: stretch;
+}
+
+@media (min-width: 720px) {
+  .linksDesktop {
+    display: inline-flex;
+  }
+}
+
+.linksDesktop li {
+  display: inline-flex;
+  border-left: 1px solid var(--brut-rule);
+}
+
+.linksDesktop a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brut-ink-soft);
+  text-decoration: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  padding: 0 1.1rem;
+  text-transform: uppercase;
+  transition: color 0.15s ease, background 0.15s ease;
+  position: relative;
+}
+
+.linksDesktop a:hover,
+.linksDesktop a:focus-visible {
+  color: var(--brut-ink);
+  outline: none;
+}
+
+.linksDesktop a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  outline: 2px solid var(--brut-ink);
+  outline-offset: -4px;
+}
+
+.linksDesktop a[data-active] {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  font-weight: 700;
+}
+
+/* ── Hamburger button (mobile only) ──────────────────── */
+
+/* Audio toggle sits flush against the link rail / hamburger. On
+   mobile (rail hidden) it owns the auto-margin so it floats right. */
+.audioSlot {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  border-left: 1px solid var(--brut-rule);
+}
+
+@media (max-width: 720px) {
+  .audioSlot {
+    margin-left: auto;
+    padding: 0 0.4rem;
+  }
+}
+
+.menuButton {
+  appearance: none;
+  background: var(--brut-ink);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 56px;
+  align-self: stretch;
+  position: relative;
+  z-index: 65;
+  /* audioSlot sits to the left of the hamburger on mobile and
+     handles the auto-margin push, so we no longer set it here. */
+  display: inline-block;
+  border-left: 2px solid var(--brut-ink);
+}
+
+@media (min-width: 720px) {
+  .menuButton {
+    display: none;
+  }
+}
+
+.menuButton:hover {
+  background: #1c1c1c;
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--brut-ink);
+  outline-offset: -4px;
+}
+
+.bar {
+  display: block;
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 3px;
+  background: var(--brut-bone);
+  transition: transform 0.22s ease, opacity 0.18s ease, top 0.22s ease;
+}
+
+.bar:nth-child(1) {
+  top: calc(50% - 11px);
+}
+.bar:nth-child(2) {
+  top: calc(50% - 1.5px);
+}
+.bar:nth-child(3) {
+  top: calc(50% + 8px);
+}
+
+.barTop {
+  top: calc(50% - 1.5px) !important;
+  transform: rotate(45deg);
+}
+.barMid {
+  opacity: 0;
+}
+.barBot {
+  top: calc(50% - 1.5px) !important;
+  transform: rotate(-45deg);
+}
+
+/* ── Backdrop + drawer ───────────────────────────────── */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+  z-index: 55;
+  backdrop-filter: blur(2px);
+}
+
+.backdropOpen {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(88vw, 360px);
+  background: var(--brut-bone);
+  border-left: 2px solid var(--brut-ink);
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  z-index: 58;
+  padding: 5rem 1.75rem 2rem;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.drawerOpen {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawerEyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  color: var(--brut-ink-soft);
+  margin: 0;
+}
+
+.linksMobile {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--brut-ink);
+}
+
+.linksMobile li {
+  border-bottom: 1px solid var(--brut-rule);
+}
+
+.linksMobile a {
+  display: block;
+  color: var(--brut-ink);
+  text-decoration: none;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  padding: 0.75em 0.3em;
+  text-transform: uppercase;
+}
+
+.linksMobile a[data-active] {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+}
+
+.linksMobile a:hover,
+.linksMobile a:focus-visible {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  outline: none;
+}
+
+.drawerFoot {
+  margin: auto 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--brut-ink-soft);
+  line-height: 1.6;
+}
+
+/* ── Reduced motion ──────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .backdrop,
+  .bar,
+  .linksDesktop a {
+    transition: none;
+  }
+}

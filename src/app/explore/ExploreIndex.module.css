@@ -1,0 +1,156 @@
+.shell {
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(1.5rem, 4vw, 4rem) 6rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5rem);
+}
+
+/* ── Hero ────────────────────────────────────────────────── */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 2px solid var(--brut-ink);
+}
+
+.eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--brut-ink-soft);
+  margin: 0;
+}
+
+.title {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.titleEm {
+  display: inline-block;
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  padding: 0 0.18em;
+}
+
+.lede {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--brut-ink-soft);
+  margin: 0;
+  max-width: 56ch;
+}
+
+/* ── Group of items ──────────────────────────────────────── */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.groupHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 56ch;
+}
+
+.groupTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.groupIntro {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--brut-ink-soft);
+  margin: 0;
+}
+
+/* ── List items ──────────────────────────────────────────── */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--brut-ink);
+}
+
+.item {
+  border-bottom: 1px solid var(--brut-rule);
+}
+
+.itemLink {
+  display: grid;
+  grid-template-columns: 5rem 1fr 2.5rem;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: 1.2rem 0.4rem;
+  text-decoration: none;
+  color: var(--brut-ink);
+  align-items: start;
+  transition: background 0.15s ease, color 0.15s ease, padding 0.15s ease;
+}
+
+.itemLink:hover,
+.itemLink:focus-visible {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  outline: none;
+  padding-left: 1rem;
+}
+
+.itemNum {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.itemName {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.itemDesc {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.itemArrow {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 1.2rem;
+  align-self: center;
+}

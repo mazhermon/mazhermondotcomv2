@@ -19,7 +19,12 @@ import DesignPanel from './DesignPanel'
 import { useThemePicker } from './use-theme-picker'
 import styles from './HomeShell.module.css'
 
-export default function HomeShell() {
+interface HomeShellProps {
+  /** Drawing thumbnail paths read server-side from /public/img/drawing-table/* */
+  drawings?: string[]
+}
+
+export default function HomeShell({ drawings = [] }: HomeShellProps = {}) {
   const [mood, setMood] = useState<Mood>('happy')
   const [colourIndex, setColourIndex] = useState(0)
   const [soundIndex, setSoundIndex] = useState(0)
@@ -107,7 +112,7 @@ export default function HomeShell() {
       <CodeBand theme={codeTheme} />
       <MusicBand />
       <MazmaticsBand />
-      <DrawingBand />
+      <DrawingBand drawings={drawings} />
       <Footer />
       <DesignPanel
         state={themePicker.state}

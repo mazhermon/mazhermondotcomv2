@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rasteriseFaceTargets, FACE_VIEWBOX, type FacePixelTarget } from './rasterize-face'
+import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
+
+silenceThreeClockDeprecation()
 
 /* ── Drag-rotate ─────────────────────────────────────────────── */
 
@@ -206,11 +209,12 @@ export interface FaceParticles3DProps {
 
 export default function FaceParticles3D({
   count = 6000,
-  // Sized to make the rendered figure occupy the same vertical span as
-  // the sketch SVG: with z=5, fov=36° the camera sees ~3.25 world units
-  // vertically, so size≈3.3 fills the frame at the same scale as the
-  // 1:1 sketch and the swap-in doesn't shrink the head.
-  size = 3.3,
+  // Sized to feel ~30% larger than the dotty (2D) face — gives spacey more
+  // presence so it reads as a proper hero piece. Camera vertical view at
+  // z=5, fov=36° is ~3.25 world units; size 3.25 nearly fills the frame
+  // height. The wider frame area is fine because the SVG content is
+  // narrower than the viewBox in the horizontal extremes.
+  size = 3.25,
   radius = 0.012,
   depth = 0.4,
   rasterSize = 720,

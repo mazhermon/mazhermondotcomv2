@@ -1,0 +1,941 @@
+/* ── Page shell — brutalist defaults ─────────────────────── */
+
+.shell {
+  --brut-bone: #ecebe6;
+  --brut-bone-cool: #e6e4dc;
+  --brut-ink: #0a0a0a;
+  --brut-ink-soft: rgba(10, 10, 10, 0.55);
+  --brut-rule: rgba(10, 10, 10, 0.18);
+  --brut-red: #d6261c;
+  --brut-yellow: #f6d800;
+
+  background: var(--brut-bone);
+  color: var(--brut-ink);
+  min-height: 100dvh;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0;
+}
+
+/* ── Intro / outro ────────────────────────────────────────── */
+
+.intro {
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem)
+    clamp(2rem, 4vw, 3rem);
+  border-bottom: 2px solid var(--brut-ink);
+  max-width: 1200px;
+}
+
+.crumb {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 1.5rem;
+  color: var(--brut-ink-soft);
+}
+
+.crumb a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.introTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4.2vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+  max-width: 22ch;
+}
+
+.introLede {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 64ch;
+  color: var(--brut-ink-soft);
+  margin: 0;
+}
+
+.outro {
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem)
+    clamp(3rem, 5vw, 4rem);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  max-width: 70ch;
+  color: var(--brut-ink);
+}
+
+.outro p { margin: 0; }
+
+/* ── Prototype block (shared chrome) ─────────────────────── */
+
+.proto {
+  border-bottom: 2px solid var(--brut-ink);
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+  position: relative;
+}
+
+.protoLabel {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 2rem;
+  color: var(--brut-ink-soft);
+}
+
+.protoNote {
+  margin: 2.5rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--brut-ink-soft);
+  max-width: 64ch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--brut-rule);
+}
+
+/* ── Shared face cage. The face uses its own painted colour
+       scheme — no overrides — so we just give it the room to
+       breathe and let the MazFace component carry the colour. ── */
+
+.faceCage {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 1;
+}
+
+.faceCage > * {
+  position: absolute;
+  inset: 0;
+}
+
+.faceCage svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MONOLITH FAMILY — pure ink on bone, no accent, type-led.
+   Three versions vary only by composition: how face and type
+   share the canvas.
+   ════════════════════════════════════════════════════════════ */
+
+.protoMonolith,
+.protoPortrait,
+.protoBanner {
+  background: var(--brut-bone);
+  color: var(--brut-ink);
+}
+
+/* ── 01A — SLAB. Balanced grid, big type beside big face. ─── */
+
+.slabStage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: stretch;
+}
+
+@media (min-width: 980px) {
+  .slabStage {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 5rem);
+    align-items: center;
+  }
+}
+
+.slabFaceCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.slabFaceCell .faceCage {
+  max-width: 720px;
+}
+
+.slabTypeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.slabEyebrow {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.slabTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(3.4rem, 9vw, 6.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.slabBlock {
+  border-top: 1px solid var(--brut-ink);
+  padding-top: 1rem;
+}
+
+.slabMood {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--brut-ink);
+}
+
+.slabMoodValue {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  padding: 0.1em 0.4em;
+}
+
+/* ── 01D — SLAB / FOOT BAR. Title up top, metadata as a single
+       horizontal foot bar so the type cell stays inside the face's
+       vertical envelope. ───────────────────────────────────── */
+
+.footTypeCell {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 1rem;
+  align-self: stretch;
+}
+
+.footTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.footMoodRow {
+  border-top: 2px solid var(--brut-ink);
+  padding-top: 0.8rem;
+}
+
+.footRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  border-top: 2px solid var(--brut-ink);
+  padding-top: 0.9rem;
+  align-self: end;
+}
+
+@media (min-width: 720px) {
+  .footRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.8rem, 1.6vw, 1.4rem);
+  }
+}
+
+.footCell {
+  padding-right: 0.8rem;
+  border-right: 1px solid var(--brut-rule);
+  min-width: 0;
+}
+
+.footCell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.footCellLabel {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 0.4rem;
+  color: var(--brut-ink-soft);
+}
+
+/* ── 01E — SLAB / ROWS. Title compressed, dl beneath as a
+       label / value passport sheet. ─────────────────────────── */
+
+.rowsTypeCell {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 1rem;
+  align-self: stretch;
+}
+
+.rowsTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  margin: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 4px solid var(--brut-ink);
+}
+
+.rowsTable {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1.2rem;
+  row-gap: 0.6rem;
+  margin: 0;
+  align-self: start;
+}
+
+.rowsTable dt {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brut-ink-soft);
+  border-top: 1px solid var(--brut-rule);
+  padding-top: 0.5rem;
+  align-self: start;
+}
+
+.rowsTable dd {
+  margin: 0;
+  border-top: 1px solid var(--brut-rule);
+  padding-top: 0.3rem;
+  min-width: 0;
+}
+
+.rowsState {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+/* ── 01F — SLAB / INLINE MOOD. Title and mood share the top row;
+       supporting blocks stack tight beneath. ─────────────────── */
+
+.inlineTypeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  align-self: stretch;
+}
+
+.inlineHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 4px solid var(--brut-ink);
+}
+
+.inlineTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5.4vw, 4.2rem);
+  line-height: 0.85;
+  letter-spacing: -0.035em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.inlineMood {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.inlineMoodLabel {
+  color: var(--brut-ink-soft);
+}
+
+.inlineMoodValue {
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  padding: 0.18em 0.5em;
+}
+
+.inlineBlock {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--brut-rule);
+}
+
+/* ── 01B — PORTRAIT. Face hero, name tucked in corner. ───── */
+
+.portraitStage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 980px) {
+  .portraitStage {
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1.5rem clamp(2rem, 4vw, 4rem);
+  }
+
+  .portraitFaceCell { grid-column: 1; grid-row: 1; }
+  .portraitCorner   { grid-column: 2; grid-row: 1; }
+  .portraitFootRow  { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.portraitFaceCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.portraitFaceCell .faceCage {
+  max-width: 860px;
+}
+
+.portraitCorner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-self: end;
+  border-top: 2px solid var(--brut-ink);
+  padding-top: 1rem;
+}
+
+.portraitEyebrow {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.portraitName {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 4.8vw, 3.6rem);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-transform: none;
+}
+
+.portraitMood {
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--brut-ink);
+}
+
+.portraitFootRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  border-top: 2px solid var(--brut-ink);
+  padding-top: 1.2rem;
+}
+
+@media (min-width: 760px) {
+  .portraitFootRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+}
+
+.portraitFootCell {
+  padding-right: 1rem;
+  border-right: 1px solid var(--brut-rule);
+}
+
+.portraitFootCell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+/* ── 01C — BANNER. Huge title spans across, face beneath. ── */
+
+.bannerStage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.bannerEyebrow {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  margin: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--brut-ink);
+}
+
+.bannerTitle {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(4rem, 14vw, 12rem);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  margin: 0;
+  text-transform: uppercase;
+  padding-bottom: 0.6rem;
+  border-bottom: 4px solid var(--brut-ink);
+}
+
+.bannerFaceCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bannerFaceCell .faceCage {
+  max-width: 760px;
+}
+
+.bannerFootRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  border-top: 1px solid var(--brut-ink);
+  padding-top: 1.2rem;
+}
+
+@media (min-width: 760px) {
+  .bannerFootRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+}
+
+.bannerFootCell {
+  padding-right: 1rem;
+  border-right: 1px solid var(--brut-rule);
+}
+
+.bannerFootCell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   MANIFESTO FAMILY — agit-prop / poster energy. Claim type,
+   loud accent. Three versions vary the accent and composition.
+   ════════════════════════════════════════════════════════════ */
+
+.protoManifesto,
+.protoHazard,
+.protoOverlay {
+  background: var(--brut-bone);
+  color: var(--brut-ink);
+}
+
+/* ── 04A — RED. Hot red accent, face stamped, claim type. ── */
+
+.manifestoStage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  position: relative;
+}
+
+@media (min-width: 980px) {
+  .manifestoStage {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 5rem);
+  }
+}
+
+.manifestoFaceCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.manifestoFaceCell .faceCage {
+  max-width: 720px;
+  transform: rotate(-3deg);
+}
+
+.manifestoFaceStamp {
+  position: absolute;
+  bottom: 4%;
+  left: 4%;
+  display: inline-block;
+  background: var(--brut-red);
+  color: #fff;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  padding: 0.35em 0.6em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  z-index: 2;
+}
+
+.manifestoTypeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.manifestoNumber {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  background: var(--brut-ink);
+  color: var(--brut-bone);
+  align-self: flex-start;
+  padding: 0.2em 0.6em;
+  margin: 0;
+}
+
+.manifestoTitle {
+  font-family: 'Helvetica Neue Condensed', 'Arial Narrow',
+    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-stretch: condensed;
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.manifestoTitle em {
+  font-style: normal;
+  color: var(--brut-red);
+}
+
+.manifestoList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--brut-ink);
+  counter-reset: manifestoCount;
+}
+
+.manifestoList li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--brut-ink);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.manifestoList li::before {
+  content: counter(manifestoCount, decimal-leading-zero);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--brut-red);
+  counter-increment: manifestoCount;
+}
+
+.manifestoBlock {
+  border-top: 1px solid var(--brut-ink);
+  padding-top: 0.8rem;
+}
+
+/* ── 04B — HAZARD. Yellow caution-tape accent, warning copy. ─ */
+
+.hazardStage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  position: relative;
+  padding-top: 32px;
+}
+
+@media (min-width: 980px) {
+  .hazardStage {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 5rem);
+  }
+}
+
+.hazardTape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--brut-yellow) 0,
+    var(--brut-yellow) 14px,
+    var(--brut-ink) 14px,
+    var(--brut-ink) 28px
+  );
+  pointer-events: none;
+}
+
+.hazardFaceCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hazardFaceCell .faceCage {
+  max-width: 720px;
+}
+
+.hazardStamp {
+  position: absolute;
+  bottom: 4%;
+  left: 4%;
+  display: inline-block;
+  background: var(--brut-yellow);
+  color: var(--brut-ink);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  padding: 0.35em 0.6em;
+  text-transform: uppercase;
+  z-index: 2;
+  border: 2px solid var(--brut-ink);
+}
+
+.hazardTypeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hazardNumber {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  background: var(--brut-yellow);
+  color: var(--brut-ink);
+  align-self: flex-start;
+  padding: 0.2em 0.6em;
+  margin: 0;
+  border: 2px solid var(--brut-ink);
+}
+
+.hazardTitle {
+  font-family: 'Helvetica Neue Condensed', 'Arial Narrow',
+    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-stretch: condensed;
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.hazardTitleAlt {
+  display: inline-block;
+  background: var(--brut-yellow);
+  padding: 0 0.12em;
+}
+
+.hazardList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--brut-ink);
+  border-bottom: 2px solid var(--brut-ink);
+}
+
+.hazardList li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--brut-rule);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+}
+
+.hazardList li:last-child {
+  border-bottom: none;
+}
+
+.hazardListMark {
+  color: var(--brut-yellow);
+  background: var(--brut-ink);
+  width: 1.4em;
+  height: 1.4em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+  flex-shrink: 0;
+}
+
+.hazardBlock {
+  border-top: 1px solid var(--brut-ink);
+  padding-top: 0.8rem;
+}
+
+/* ── 04C — OVERLAY. Face full-bleed, red claim bands stack. ─ */
+
+.overlayStage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 980px) {
+  .overlayStage {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .overlayFaceCell { grid-column: 1; grid-row: 1; }
+  .overlayMeta     { grid-column: 2; grid-row: 1; }
+  .overlayFootRow  { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.overlayFaceCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlayFaceCell .faceCage {
+  max-width: 820px;
+}
+
+.overlayBands {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.overlayBand {
+  background: var(--brut-red);
+  color: #fff;
+  align-self: flex-start;
+  font-family: 'Helvetica Neue Condensed', 'Arial Narrow',
+    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-stretch: condensed;
+  font-size: clamp(1.8rem, 5vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  padding: 0.18em 0.55em 0.22em;
+  text-transform: uppercase;
+}
+
+.overlayBand:nth-child(2) {
+  align-self: flex-end;
+  background: var(--brut-ink);
+}
+
+.overlayBand:nth-child(3) {
+  align-self: flex-start;
+  margin-left: clamp(2rem, 6vw, 5rem);
+}
+
+.overlayMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-self: end;
+  border-top: 2px solid var(--brut-ink);
+  padding-top: 1rem;
+}
+
+.overlayMetaLabel {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  background: var(--brut-red);
+  color: #fff;
+  align-self: flex-start;
+  padding: 0.2em 0.6em;
+  margin: 0;
+}
+
+.overlayList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--brut-ink);
+  counter-reset: overlayCount;
+}
+
+.overlayList li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.4rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--brut-rule);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.overlayList li::before {
+  content: counter(overlayCount, decimal-leading-zero);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--brut-red);
+  counter-increment: overlayCount;
+}
+
+.overlayFootRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  border-top: 1px solid var(--brut-ink);
+  padding-top: 1.2rem;
+}
+
+@media (min-width: 760px) {
+  .overlayFootRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+}
+
+.overlayFootCell {
+  padding-right: 1rem;
+  border-right: 1px solid var(--brut-rule);
+}
+
+.overlayFootCell:last-child {
+  border-right: none;
+  padding-right: 0;
+}

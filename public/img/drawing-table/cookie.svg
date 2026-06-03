@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="cookieBody" cx="36%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#dca066"/>
+      <stop offset="55%" stop-color="#a16c39"/>
+      <stop offset="100%" stop-color="#5e3c1a"/>
+    </radialGradient>
+    <radialGradient id="chip" cx="40%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#5b3724"/>
+      <stop offset="60%" stop-color="#2a160b"/>
+      <stop offset="100%" stop-color="#120802"/>
+    </radialGradient>
+    <filter id="cookieShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.5"/>
+      <feOffset dx="2" dy="6"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="biteMask">
+      <rect width="220" height="220" fill="white"/>
+      <!-- Bite chunk taken out of the top-right edge -->
+      <path d="M165,18 Q188,38 196,58 Q186,72 168,68 Q150,58 154,38 Z" fill="black"/>
+    </mask>
+  </defs>
+  <g filter="url(#cookieShadow)">
+    <g mask="url(#biteMask)">
+      <!-- cookie body -->
+      <circle cx="110" cy="110" r="90" fill="url(#cookieBody)"/>
+      <!-- texture freckles (toasted highlights) -->
+      <circle cx="60" cy="60" r="3" fill="rgba(255,235,200,0.35)"/>
+      <circle cx="160" cy="75" r="2" fill="rgba(255,235,200,0.35)"/>
+      <circle cx="80" cy="170" r="2.5" fill="rgba(255,235,200,0.3)"/>
+      <circle cx="155" cy="145" r="2" fill="rgba(255,235,200,0.3)"/>
+      <circle cx="120" cy="120" r="1.5" fill="rgba(255,235,200,0.3)"/>
+      <!-- chocolate chips -->
+      <ellipse cx="62" cy="74" rx="11" ry="10" fill="url(#chip)" transform="rotate(-12 62 74)"/>
+      <ellipse cx="130" cy="92" rx="9" ry="8" fill="url(#chip)" transform="rotate(14 130 92)"/>
+      <ellipse cx="92" cy="138" rx="10" ry="9" fill="url(#chip)" transform="rotate(-8 92 138)"/>
+      <ellipse cx="148" cy="148" rx="8" ry="7" fill="url(#chip)" transform="rotate(22 148 148)"/>
+      <ellipse cx="100" cy="102" rx="6" ry="5.5" fill="url(#chip)" transform="rotate(40 100 102)"/>
+      <ellipse cx="60" cy="118" rx="5" ry="4.5" fill="url(#chip)" transform="rotate(-30 60 118)"/>
+      <!-- chip highlights -->
+      <ellipse cx="58" cy="69" rx="3" ry="2" fill="rgba(255,255,255,0.18)"/>
+      <ellipse cx="127" cy="88" rx="2.5" ry="1.6" fill="rgba(255,255,255,0.18)"/>
+      <!-- inner edge of bite — darker rim where dough is exposed -->
+      <path d="M154,38 Q150,58 168,68 Q186,72 196,58"
+            fill="none" stroke="rgba(40,18,8,0.55)" stroke-width="2.5"/>
+    </g>
+    <!-- Crumbs scattered nearby (outside the cookie) -->
+    <circle cx="200" cy="38" r="4" fill="#a16c39"/>
+    <circle cx="212" cy="62" r="2.5" fill="#a16c39"/>
+    <circle cx="206" cy="78" r="1.8" fill="#a16c39"/>
+    <circle cx="184" cy="14" r="2" fill="#a16c39"/>
+    <circle cx="218" cy="44" r="1.5" fill="#a16c39"/>
+  </g>
+</svg>

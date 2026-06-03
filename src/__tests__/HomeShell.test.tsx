@@ -54,6 +54,10 @@ vi.mock('@/components/shared/CodeFigure', () => ({
   default: () => <div data-testid="code-figure-mock" />,
 }))
 
+vi.mock('@/components/shared/LifeFigure', () => ({
+  default: () => <div data-testid="life-figure-mock" />,
+}))
+
 afterEach(() => cleanup())
 
 describe('HomeShell', () => {
@@ -81,7 +85,7 @@ describe('HomeShell', () => {
     expect(headings[0]).toMatch(/^Code/)
     expect(headings[1]).toMatch(/^Music/)
     expect(headings[2]).toMatch(/^Mazmatics/)
-    expect(headings[3]).toMatch(/^Drawing/)
+    expect(headings[3]).toMatch(/^Loose sheets/)
   })
 
   it('renders the footer with wordmark', () => {

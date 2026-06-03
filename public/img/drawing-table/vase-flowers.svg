@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260">
+  <defs>
+    <radialGradient id="vaseRim" cx="35%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#f4eddc"/>
+      <stop offset="60%" stop-color="#cebfa6"/>
+      <stop offset="100%" stop-color="#7d6b54"/>
+    </radialGradient>
+    <radialGradient id="water" cx="38%" cy="32%" r="78%">
+      <stop offset="0%" stop-color="#6e9eb4"/>
+      <stop offset="50%" stop-color="#36647b"/>
+      <stop offset="100%" stop-color="#13303e"/>
+    </radialGradient>
+    <radialGradient id="petalY" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#ffe28a"/>
+      <stop offset="80%" stop-color="#e6a624"/>
+      <stop offset="100%" stop-color="#a76b08"/>
+    </radialGradient>
+    <radialGradient id="petalR" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#f29c8b"/>
+      <stop offset="80%" stop-color="#cf3b28"/>
+      <stop offset="100%" stop-color="#7c1408"/>
+    </radialGradient>
+    <radialGradient id="petalP" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#f6c3d2"/>
+      <stop offset="80%" stop-color="#d96f93"/>
+      <stop offset="100%" stop-color="#8a2748"/>
+    </radialGradient>
+    <radialGradient id="petalW" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="85%" stop-color="#f4ead2"/>
+      <stop offset="100%" stop-color="#b9aa7e"/>
+    </radialGradient>
+    <radialGradient id="leaf" cx="45%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#7bc06a"/>
+      <stop offset="65%" stop-color="#3a7a36"/>
+      <stop offset="100%" stop-color="#1c3f1b"/>
+    </radialGradient>
+    <filter id="vaseShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dx="4" dy="10"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#vaseShadow)">
+    <!-- vase outer rim (ceramic) -->
+    <circle cx="130" cy="130" r="100" fill="url(#vaseRim)" stroke="rgba(40,28,14,0.18)" stroke-width="1.4"/>
+    <!-- rim ring -->
+    <circle cx="130" cy="130" r="90" fill="none" stroke="rgba(40,28,14,0.22)" stroke-width="2"/>
+    <!-- water -->
+    <circle cx="130" cy="130" r="86" fill="url(#water)"/>
+    <!-- water highlight -->
+    <ellipse cx="106" cy="100" rx="32" ry="14" fill="rgba(255,255,255,0.16)"/>
+    <!-- leaves peeking out from under the bouquet -->
+    <ellipse cx="74" cy="100" rx="14" ry="32" fill="url(#leaf)" transform="rotate(-40 74 100)"/>
+    <ellipse cx="200" cy="116" rx="14" ry="32" fill="url(#leaf)" transform="rotate(30 200 116)"/>
+    <ellipse cx="178" cy="194" rx="14" ry="30" fill="url(#leaf)" transform="rotate(70 178 194)"/>
+    <ellipse cx="92" cy="190" rx="13" ry="28" fill="url(#leaf)" transform="rotate(-60 92 190)"/>
+    <!-- flowers, top-down view -->
+    <!-- daisy white -->
+    <g transform="translate(100 96)">
+      <g>
+        <ellipse cx="0" cy="-20" rx="8" ry="16" fill="url(#petalW)"/>
+        <ellipse cx="14" cy="-14" rx="8" ry="16" fill="url(#petalW)" transform="rotate(40)"/>
+        <ellipse cx="20" cy="0" rx="8" ry="16" fill="url(#petalW)" transform="rotate(80)"/>
+        <ellipse cx="14" cy="14" rx="8" ry="16" fill="url(#petalW)" transform="rotate(125)"/>
+        <ellipse cx="0" cy="20" rx="8" ry="16" fill="url(#petalW)" transform="rotate(180)"/>
+        <ellipse cx="-14" cy="14" rx="8" ry="16" fill="url(#petalW)" transform="rotate(220)"/>
+        <ellipse cx="-20" cy="0" rx="8" ry="16" fill="url(#petalW)" transform="rotate(260)"/>
+        <ellipse cx="-14" cy="-14" rx="8" ry="16" fill="url(#petalW)" transform="rotate(300)"/>
+      </g>
+      <circle r="9" fill="#e6a624"/>
+      <circle r="3" fill="#7c4708"/>
+    </g>
+    <!-- sunflower yellow -->
+    <g transform="translate(168 100)">
+      <g>
+        <ellipse cx="0" cy="-22" rx="9" ry="20" fill="url(#petalY)"/>
+        <ellipse cx="14" cy="-14" rx="9" ry="20" fill="url(#petalY)" transform="rotate(40)"/>
+        <ellipse cx="22" cy="0" rx="9" ry="20" fill="url(#petalY)" transform="rotate(80)"/>
+        <ellipse cx="14" cy="14" rx="9" ry="20" fill="url(#petalY)" transform="rotate(125)"/>
+        <ellipse cx="0" cy="22" rx="9" ry="20" fill="url(#petalY)" transform="rotate(180)"/>
+        <ellipse cx="-14" cy="14" rx="9" ry="20" fill="url(#petalY)" transform="rotate(220)"/>
+        <ellipse cx="-22" cy="0" rx="9" ry="20" fill="url(#petalY)" transform="rotate(260)"/>
+        <ellipse cx="-14" cy="-14" rx="9" ry="20" fill="url(#petalY)" transform="rotate(300)"/>
+      </g>
+      <circle r="11" fill="#5a3814"/>
+      <circle r="6" fill="#2a1804"/>
+    </g>
+    <!-- rose red (concentric petals) -->
+    <g transform="translate(120 168)">
+      <circle r="28" fill="url(#petalR)" opacity="0.95"/>
+      <circle r="20" fill="url(#petalR)"/>
+      <circle r="13" fill="url(#petalR)"/>
+      <circle r="7" fill="#4f1006"/>
+    </g>
+    <!-- carnation pink -->
+    <g transform="translate(168 168)">
+      <circle r="22" fill="url(#petalP)" opacity="0.95"/>
+      <circle r="14" fill="url(#petalP)"/>
+      <circle r="7" fill="#691e36"/>
+    </g>
+    <!-- small bud -->
+    <g transform="translate(90 152)">
+      <circle r="12" fill="url(#petalY)"/>
+      <circle r="3" fill="#5a3814"/>
+    </g>
+  </g>
+</svg>

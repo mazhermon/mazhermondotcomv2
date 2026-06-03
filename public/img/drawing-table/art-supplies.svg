@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">
+  <defs>
+    <linearGradient id="brushFerrule" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#a39580"/>
+      <stop offset="50%" stop-color="#e7dec7"/>
+      <stop offset="100%" stop-color="#7e745e"/>
+    </linearGradient>
+    <linearGradient id="brushHandle" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#8e2a2a"/>
+      <stop offset="50%" stop-color="#c4453d"/>
+      <stop offset="100%" stop-color="#6b1c1c"/>
+    </linearGradient>
+    <linearGradient id="brushBristle" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#e0c8a8"/>
+      <stop offset="60%" stop-color="#a8865a"/>
+      <stop offset="100%" stop-color="#6a4b22"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#cfd6df"/>
+      <stop offset="50%" stop-color="#f6f8fb"/>
+      <stop offset="100%" stop-color="#7e8693"/>
+    </linearGradient>
+    <linearGradient id="tubeCap" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#1a2d4c"/>
+      <stop offset="50%" stop-color="#39537e"/>
+      <stop offset="100%" stop-color="#0d1828"/>
+    </linearGradient>
+    <linearGradient id="paint" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#e94a5c"/>
+      <stop offset="100%" stop-color="#9c1b2a"/>
+    </linearGradient>
+    <linearGradient id="pencilBody" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#b58420"/>
+      <stop offset="40%" stop-color="#f3c84c"/>
+      <stop offset="100%" stop-color="#8b6212"/>
+    </linearGradient>
+    <linearGradient id="pencilWood" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#e0bd8a"/>
+      <stop offset="100%" stop-color="#a88457"/>
+    </linearGradient>
+    <filter id="suppliesShadow" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.5"/>
+      <feOffset dx="2" dy="6"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.4"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#suppliesShadow)">
+    <!-- Paint brush, angled diagonally -->
+    <g transform="translate(20 110) rotate(-22)">
+      <!-- handle -->
+      <rect x="0" y="-6" width="170" height="12" rx="5" fill="url(#brushHandle)"/>
+      <rect x="0" y="-6" width="170" height="2" fill="rgba(255,255,255,0.18)"/>
+      <!-- ferrule -->
+      <rect x="168" y="-8" width="40" height="16" fill="url(#brushFerrule)"/>
+      <rect x="172" y="-8" width="3" height="16" fill="rgba(0,0,0,0.25)"/>
+      <rect x="200" y="-8" width="3" height="16" fill="rgba(0,0,0,0.25)"/>
+      <!-- bristles -->
+      <path d="M208,-8 L238,-12 L246,-2 L246,2 L238,12 L208,8 Z" fill="url(#brushBristle)"/>
+      <path d="M208,-6 L236,-10" stroke="rgba(60,40,16,0.55)" stroke-width="0.5"/>
+      <path d="M208,-2 L242,-4" stroke="rgba(60,40,16,0.4)" stroke-width="0.5"/>
+      <path d="M208,2 L242,4" stroke="rgba(60,40,16,0.4)" stroke-width="0.5"/>
+      <path d="M208,6 L236,10" stroke="rgba(60,40,16,0.55)" stroke-width="0.5"/>
+    </g>
+    <!-- Paint tube, lying horizontally -->
+    <g transform="translate(132 92) rotate(8)">
+      <!-- cap -->
+      <rect x="0" y="-12" width="22" height="24" rx="3" fill="url(#tubeCap)"/>
+      <rect x="0" y="-12" width="22" height="3" fill="rgba(255,255,255,0.18)"/>
+      <!-- neck -->
+      <rect x="22" y="-7" width="8" height="14" fill="#a9b1bc"/>
+      <!-- body -->
+      <path d="M30,-14 L150,-12 C160,-12 160,12 150,12 L30,14 Z" fill="url(#tube)" stroke="rgba(40,28,14,0.18)" stroke-width="0.8"/>
+      <!-- label -->
+      <rect x="60" y="-9" width="60" height="18" fill="url(#paint)" stroke="rgba(40,28,14,0.18)" stroke-width="0.6"/>
+      <text x="90" y="3" font-family="sans-serif" font-size="8" fill="#fff" text-anchor="middle" font-weight="bold">CADMIUM</text>
+      <!-- crimped end -->
+      <path d="M150,-12 L160,-6 L160,6 L150,12 Z" fill="url(#tube)"/>
+      <path d="M155,-9 L155,9" stroke="rgba(40,28,14,0.3)" stroke-width="0.8"/>
+    </g>
+    <!-- A red pencil, angled the other way -->
+    <g transform="translate(220 50) rotate(20)">
+      <rect x="0" y="-5" width="100" height="10" fill="url(#pencilBody)"/>
+      <rect x="0" y="-5" width="100" height="2" fill="rgba(255,255,255,0.22)"/>
+      <rect x="-12" y="-5" width="12" height="10" fill="#d36c5a"/>
+      <rect x="-14" y="-5" width="3" height="10" fill="#a35042"/>
+      <path d="M100,-5 L108,0 L100,5 Z" fill="url(#pencilWood)"/>
+      <path d="M108,0 L114,0" stroke="#2a2520" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

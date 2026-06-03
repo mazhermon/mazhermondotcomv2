@@ -1,19 +1,33 @@
 import type { CSSProperties } from 'react'
 import styles from './DrawingBand.module.css'
 
-const TILES = [
-  { seed: 'maz-draw-01', cls: 'tileLarge', size: '720x540' },
-  { seed: 'maz-draw-02', cls: 'tileMedA',  size: '360x360' },
-  { seed: 'maz-draw-03', cls: 'tileMedB',  size: '360x360' },
-  { seed: 'maz-draw-04', cls: 'tileWide1', size: '540x270' },
-  { seed: 'maz-draw-05', cls: 'tileWide2', size: '540x270' },
+/* ── Folder-driven thumbnails ────────────────────────────────
+   Drawings are read server-side (in the route's page.tsx) so
+   parent client components don't drag node:fs into the bundle.
+   We just receive a list and lay them out as loose sheets on
+   the table to echo the main drawing page.                       */
+
+/* Tile layout cycle. Drawings stream in and fill slots in this
+ * order; if more are added later, the extras simply roll over
+ * into the same shapes.                                          */
+const LAYOUT = [
+  { cls: 'tileLarge', rot: -2 },
+  { cls: 'tileMedA',  rot: 3 },
+  { cls: 'tileMedB',  rot: -3 },
+  { cls: 'tileWide1', rot: 2 },
+  { cls: 'tileWide2', rot: -1 },
 ] as const
 
 interface DrawingBandProps {
   theme?: Record<string, string>
+  /** Image paths from /public/img/drawing-table/*.
+   *  First five are used; extras are ignored. */
+  drawings?: string[]
 }
 
-export default function DrawingBand({ theme }: DrawingBandProps) {
+export default function DrawingBand({ theme, drawings = [] }: DrawingBandProps) {
+  const featured = drawings.slice(0, LAYOUT.length)
+
   return (
     <section
       className={styles.band}
@@ -24,27 +38,30 @@ export default function DrawingBand({ theme }: DrawingBandProps) {
         <div className={styles.text}>
           <span className={styles.index}>§ 04 — drawing</span>
           <h2 id="drawing-heading" className={styles.title}>
-            Drawing
+            Loose sheets.
           </h2>
           <p className={styles.blurb}>
-            A slow, ongoing sketchbook. Pen and paper, mostly. Filed in chronological
-            order &mdash; the early ones are not the good ones.
+            A slow, ongoing sketchbook. Pen and paper, mostly. Filed in
+            chronological order &mdash; the early ones are not the good ones.
           </p>
           <a className={styles.cta} href="/drawing">
             See all drawings <span aria-hidden="true">→</span>
           </a>
         </div>
         <div className={styles.mosaic} aria-hidden="true">
-          {TILES.map((tile) => (
-            <div key={tile.seed} className={`${styles.tile} ${styles[tile.cls]}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://picsum.photos/seed/${tile.seed}/${tile.size.replace('x', '/')}`}
-                alt=""
-                loading="lazy"
-              />
-            </div>
-          ))}
+          {featured.map((src, i) => {
+            const layout = LAYOUT[i % LAYOUT.length]
+            return (
+              <figure
+                key={src}
+                className={`${styles.tile} ${styles[layout.cls]}`}
+                style={{ '--rot': `${layout.rot}deg` } as CSSProperties}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" loading="lazy" />
+              </figure>
+            )
+          })}
         </div>
       </div>
     </section>

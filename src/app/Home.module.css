@@ -1,0 +1,703 @@
+/* ── Canonical home — V3 Atelier, wired ───────────────────
+   Bone + ink axis, with subtle per-section tone changes that
+   split the page into chapters. The music pair shares a dark
+   ink surface; everything else floats around the lightest end
+   of the same value ladder.                                   */
+
+.shell {
+  /* Surfaces — all on the same ink axis */
+  --bone: #ecebe6;
+  --bone-warm: #f3f0ea;
+  --bone-cool: #e6e4dc;
+  --stone: #dfdcd2;
+  --paper: #fafaf6;
+  --ink: #1a1814;
+  --ink-deep: #0f0d09;
+  --ink-soft: rgba(26, 24, 20, 0.55);
+  --ink-faint: rgba(26, 24, 20, 0.18);
+  --rule: rgba(26, 24, 20, 0.14);
+
+  /* Brutalist + scheme tokens consumed by the nav and shared components */
+  --brut-bone: var(--bone);
+  --brut-bone-cool: var(--bone-cool);
+  --brut-ink: var(--ink);
+  --brut-ink-soft: var(--ink-soft);
+  --brut-rule: var(--rule);
+  --scheme-bg: var(--bone);
+  --scheme-ink: var(--ink);
+  --scheme-ink-soft: var(--ink-soft);
+  --scheme-feature: var(--ink);
+  --scheme-rule: var(--rule);
+
+  /* MusicGrid neon flashes desaturated to ink washes */
+  --mg-flash-1: rgba(26, 24, 20, 0.4);
+  --mg-flash-1-fade: rgba(26, 24, 20, 0);
+  --mg-flash-2: rgba(26, 24, 20, 0.3);
+  --mg-flash-2-fade: rgba(26, 24, 20, 0);
+  --mg-flash-3: rgba(26, 24, 20, 0.5);
+  --mg-flash-3-fade: rgba(26, 24, 20, 0);
+
+  background: var(--bone);
+  color: var(--ink);
+  min-height: 100dvh;
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui,
+    sans-serif;
+}
+
+/* ── Shared primitives ───────────────────────────────────── */
+
+.plateRow {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.plate {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.pixelStamp {
+  display: inline-grid;
+  gap: 1px;
+  color: var(--ink);
+}
+
+/* Per-section accent — small painted swatch in the plate row.
+   Only the featured content carries colour; typography stays subdued. */
+.accentDot {
+  width: 14px;
+  height: 14px;
+  background: var(--accent, transparent);
+  border-radius: 1px;
+  margin-left: auto;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08) inset;
+}
+
+.pixel {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.linkArrow {
+  display: inline-block;
+  transition: transform 0.18s ease;
+}
+
+/* ── Hero — bone surface, gently tints with mood ────────── */
+
+.hero {
+  min-height: calc(100dvh - 56px);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  background: var(--bone-warm);
+  transition: background 0.6s ease;
+}
+
+.hero[data-mood='happy'] {
+  background: #f1ece0;
+}
+.hero[data-mood='sad'] {
+  background: #ebeeef;
+}
+.hero[data-mood='grumpy'] {
+  background: #e8e2d2;
+}
+.hero[data-mood='thinking'] {
+  background: #e8e8e3;
+}
+
+@media (max-width: 920px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 3rem 1.5rem;
+  }
+}
+
+.heroStage {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.faceFrame {
+  width: min(78vmin, 840px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: stretch;
+}
+
+.faceFrame > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* Both dotty and spacey were sitting low in the frame — lift the entire
+ * canvas (not just the rendered content) so any overflow extends naturally
+ * above into the hero's negative space without clipping inside the canvas. */
+.dustLift {
+  transform: translateY(-50px);
+  width: 100%;
+  height: 100%;
+}
+
+.heroLabel {
+  max-width: 38ch;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.heroTitle {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.8rem, 5vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.heroTitleSub {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ── Animated mood word ──────────────────────────────────── */
+
+.moodWord {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+
+.moodWordEyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.moodWordText {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  /* Smaller than the hero name so the mood reads as a secondary beat,
+     not a competing headline. */
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  will-change: transform;
+}
+
+.moodLetter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.moodFinal {
+  display: inline-block;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moodLetter {
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── Mood controls ───────────────────────────────────────── */
+
+.moodControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.moodButton {
+  appearance: none;
+  border: 1px solid var(--ink-faint);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.moodButton:hover,
+.moodButton:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+  outline: none;
+}
+
+.moodButton[data-active] {
+  background: var(--ink);
+  color: var(--bone);
+  border-color: var(--ink);
+}
+
+.moodButtonDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+  transition: opacity 0.18s ease;
+}
+
+.moodButton[data-active] .moodButtonDot {
+  opacity: 1;
+}
+
+.heroNote {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0.6rem 0 0;
+  max-width: 38ch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.heroMeta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.heroMeta div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.heroMeta dt {
+  color: var(--ink-soft);
+  letter-spacing: 0.22em;
+  font-size: 0.6rem;
+}
+
+.heroMeta dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ── Gallery sections (§ I–III + II.b) ────────────────────── */
+
+.gallery {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  position: relative;
+}
+
+.galleryFlip {
+  grid-template-columns: 1fr 1.5fr;
+}
+
+.galleryFlip .galleryStage {
+  order: 2;
+}
+
+.galleryFlip .galleryLabel {
+  order: 1;
+}
+
+@media (max-width: 880px) {
+  .gallery,
+  .galleryFlip {
+    grid-template-columns: 1fr;
+    padding: 4rem 1.5rem;
+  }
+  .galleryFlip .galleryStage,
+  .galleryFlip .galleryLabel {
+    order: 0;
+  }
+}
+
+/* ── Section tones ───────────────────────────────────────── */
+
+.gallery[data-tone='stone'] {
+  background: var(--stone);
+}
+
+.gallery[data-tone='dark'] {
+  /* Invert tokens so every child renders bone-on-ink. */
+  --ink: #ecebe6;
+  --ink-soft: rgba(236, 235, 230, 0.62);
+  --ink-faint: rgba(236, 235, 230, 0.22);
+  --rule: rgba(236, 235, 230, 0.16);
+  --bone: #1a1814;
+  --brut-ink: #ecebe6;
+  --brut-bone: #1a1814;
+  --brut-ink-soft: rgba(236, 235, 230, 0.62);
+  --brut-rule: rgba(236, 235, 230, 0.16);
+  background: var(--ink-deep);
+  color: #ecebe6;
+}
+
+.gallery[data-tone='paper'] {
+  background: var(--paper);
+}
+
+/* Hairline between tone changes for crispness; suppress between
+   paired dark sections so they read as one block. */
+.hero + .gallery,
+.gallery + .gallery {
+  border-top: 1px solid var(--rule);
+}
+
+.gallery[data-tone='dark'] + .gallery[data-tone='dark'] {
+  border-top: 1px solid rgba(236, 235, 230, 0.06);
+}
+
+/* ── Gallery stage primitives ─────────────────────────────── */
+
+.galleryStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+.galleryNum {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-size: clamp(8rem, 18vw, 16rem);
+  line-height: 0.85;
+  color: var(--ink);
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: 0;
+  letter-spacing: -0.04em;
+}
+
+.galleryFlip .galleryNum {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: 0;
+}
+
+.galleryLabel {
+  max-width: 38ch;
+}
+
+.galleryEyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 0.8rem;
+}
+
+.galleryTitle {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  /* One step below hero so chapters read as sub-titles, not co-equals. */
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+
+.galleryMedium {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 1.8rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.galleryNote {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 2rem;
+  max-width: 32ch;
+}
+
+.galleryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--ink);
+  transition: gap 0.18s ease;
+}
+
+.galleryLink:hover,
+.galleryLink:focus-visible {
+  gap: 1.1rem;
+  outline: none;
+  color: var(--accent, var(--ink));
+  border-bottom-color: var(--accent, var(--ink));
+}
+
+.galleryLink:hover .linkArrow,
+.galleryLink:focus-visible .linkArrow {
+  /* Brisk, slightly arc'd push — reads as confident, not apologetic. */
+  transform: translateX(8px) rotate(-4deg);
+  color: var(--accent, var(--ink));
+}
+
+/* ── § I Code stage ──────────────────────────────────────── */
+
+.codeFigure {
+  position: relative;
+  z-index: 1;
+  width: min(56vmin, 620px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: stretch;
+  border: 1px solid var(--rule);
+  background: var(--bone-warm);
+}
+
+.codeFigure > * {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ── § II Music stage ─────────────────────────────────────── */
+
+.musicFrame {
+  position: relative;
+  z-index: 1;
+  width: min(64vmin, 680px);
+}
+
+/* ── § II·b Release plate (dark surface) ────────────────── */
+
+.releasePlate {
+  position: relative;
+  z-index: 1;
+  width: min(58vmin, 640px);
+  padding: clamp(2.4rem, 5.5vw, 4.4rem);
+  background: rgba(236, 235, 230, 0.06);
+  border: 1px solid rgba(236, 235, 230, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.releaseAlias {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.releaseTitle {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.releaseMedium {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.releaseBlurb {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0;
+}
+
+.releaseMeta {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.releaseMeta li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--rule);
+  padding: 0.4rem 0;
+}
+
+.releaseMeta li > span:first-child {
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+}
+
+.releaseInlineLink {
+  color: var(--accent, var(--ink));
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.18s ease;
+}
+
+.releaseInlineLink:hover,
+.releaseInlineLink:focus-visible {
+  outline: none;
+  opacity: 0.7;
+}
+
+.releaseInlineLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+}
+
+.releaseQuote {
+  margin: 1.4rem 0 0;
+  padding: 1rem 1.1rem;
+  /* Thicker bar so the press call-out actually reads as a quote rather
+     than a hairline divider. */
+  border-left: 3px solid var(--accent);
+  background: rgba(236, 235, 230, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.releaseQuote p {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  margin: 0;
+  color: var(--ink);
+}
+
+/* ── § III Drawing stage ─────────────────────────────────── */
+
+.paperFrame {
+  position: relative;
+  z-index: 1;
+  width: min(56vmin, 600px);
+  aspect-ratio: 5 / 6;
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  box-shadow: 0 24px 60px -32px rgba(26, 24, 20, 0.4);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.paperImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.paperEmpty {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.12em;
+  text-align: center;
+  padding: 2rem;
+}
+
+.paperEmpty code {
+  background: var(--bone-cool);
+  padding: 0.05em 0.4em;
+  border-radius: 2px;
+}
+
+/* ── Foot ────────────────────────────────────────────────── */
+
+.foot {
+  padding: 6rem clamp(2rem, 6vw, 6rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+  background: var(--bone);
+}
+
+.foot p {
+  margin: 0;
+}
+
+.footFin {
+  color: var(--ink);
+}

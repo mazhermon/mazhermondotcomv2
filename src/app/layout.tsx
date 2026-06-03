@@ -9,6 +9,7 @@ import {
   DM_Serif_Display,
 } from 'next/font/google'
 import './globals.css'
+import { AudioGateProvider } from '@/components/audio/AudioGate'
 
 const quicksand = Quicksand({
   subsets: ['latin'],
@@ -89,7 +90,9 @@ export default function RootLayout({
       className={`${quicksand.variable} ${bricolage.variable} ${pacifico.variable} ${cormorant.variable} ${frijole.variable} ${playfair.variable} ${dmSerif.variable}`}
     >
       <body>
-        <main>{children}</main>
+        <AudioGateProvider>
+          <main>{children}</main>
+        </AudioGateProvider>
       </body>
     </html>
   )

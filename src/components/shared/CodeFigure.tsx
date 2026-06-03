@@ -11,7 +11,10 @@ import {
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
+import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './CodeFigure.module.css'
+
+silenceThreeClockDeprecation()
 
 export type CodeFigureVariant =
   | 'icosahedron'

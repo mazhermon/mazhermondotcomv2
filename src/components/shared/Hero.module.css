@@ -1,11 +1,20 @@
+/* Mobile-first: face is the lead, pills sit directly underneath so they
+   read as a single unit, then headline, then word, then optional dust. */
+
 .hero {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'face'
+    'pills'
+    'lockup'
+    'word'
+    'dust';
+  align-content: start;
   min-height: 100dvh;
-  position: relative;
-  padding: clamp(3.5rem, 8vw, 4.5rem) clamp(1rem, 4vw, 1.5rem) clamp(2rem, 4vw, 3rem);
-  gap: clamp(0.4rem, 1.4vw, 0.8rem);
+  padding: clamp(5rem, 12vw, 6rem) clamp(1.1rem, 4vw, 1.5rem)
+    clamp(2rem, 6vw, 3rem);
+  gap: clamp(1rem, 3vw, 1.5rem);
   background-color: var(--scheme-bg);
   transition: background-color 0.6s ease;
 }
@@ -16,28 +25,16 @@
   }
 }
 
-/* ── Mobile / tablet: face is a small portrait pinned top-right of the
-       lockup, so face + quote read as one composition. The statement gets
-       right-padding to clear the face block; the controls slot and big
-       mood word use the full content width below the face. ── */
+/* ── Face: full-width on mobile, capped so it never overruns ── */
 
-.faceColumn {
-  position: absolute;
-  top: clamp(4.5rem, 10vw, 5.5rem);
-  right: clamp(0.5rem, 2vw, 1rem);
-  width: clamp(110px, 30vw, 160px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.6rem;
+.face {
+  grid-area: face;
+  width: min(78vw, 360px);
+  margin: 0 auto;
+  position: relative;
   z-index: 0;
-  pointer-events: auto;
 }
 
-/* The frame holds whichever face renderer is active. Aspect 1:1 so the
-   particle canvases line up with the SVG sketch. The `key={view}` on the
-   wrapper forces a remount on view-change which triggers the fade-in. */
 .faceFrame {
   position: relative;
   width: 100%;
@@ -55,9 +52,27 @@
   height: 100%;
 }
 
+/* When dust takes over the face, the canvas escapes the face cell and
+   spans the full viewport horizontally — so particles read as flying in
+   from off-screen rather than from a clipped square. Height stays bound
+   to the face cell so the face stays anchored at its visual size. */
+.faceFrame[data-view='particles2d'] > *,
+.faceFrame[data-view='particles3d'] > * {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+
 @keyframes faceFadeIn {
-  from { opacity: 0; transform: scale(0.985); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66,59 +81,119 @@
   }
 }
 
-.textColumn {
+/* ── Pills: live right under the face so the association is unmistakable ── */
+
+.pills {
+  grid-area: pills;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  /* Pull pills tight to the face on mobile */
+  margin-top: -0.35rem;
   position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  max-width: 640px;
-  min-width: 0;
+  z-index: 2;
 }
 
-/* ── Tablet — face slightly larger, more breathing room ── */
+/* ── Lockup: quote + headline ── */
+
+.lockup {
+  grid-area: lockup;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Word: the big mood-driven handwriting ── */
+
+.word {
+  grid-area: word;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Dust sliders (only visible in particle modes) ── */
+
+.dust {
+  grid-area: dust;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Small tablet ─────────────────────────────────────── */
 
 @media (min-width: 600px) {
   .hero {
-    padding: clamp(4rem, 6vw, 5rem) 2rem clamp(2rem, 4vw, 3rem);
-    gap: clamp(0.6rem, 1.6vw, 1rem);
+    padding: clamp(5rem, 8vw, 6rem) clamp(1.5rem, 5vw, 2.5rem)
+      clamp(2.5rem, 5vw, 3.5rem);
+    gap: clamp(1.2rem, 2.6vw, 1.8rem);
   }
 
-  .faceColumn {
-    width: clamp(180px, 28vw, 280px);
-    right: 2rem;
-    top: clamp(4rem, 6vw, 5rem);
+  .face {
+    width: min(60vw, 420px);
   }
 }
 
-/* ── Desktop side-by-side ────────────────────── */
+/* ── Desktop: two columns. Face anchors the left, the text-stack on the
+       right runs lockup → pills → word → dust. The face row spans all
+       text rows so the column heights match. ── */
 
 @media (min-width: 1024px) {
   .hero {
-    flex-direction: row;
-    align-items: center;
-    gap: clamp(2rem, 4vw, 4rem);
-    padding: clamp(4rem, 5vw, 6rem) clamp(2rem, 4vw, 3rem) clamp(2.5rem, 4vw, 3rem);
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      'face lockup'
+      'face pills'
+      'face word'
+      'face dust';
+    align-content: center;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    row-gap: clamp(0.9rem, 1.8vw, 1.4rem);
+    padding: clamp(5rem, 6vw, 7rem) clamp(2rem, 4vw, 3rem)
+      clamp(3rem, 5vw, 4rem);
   }
 
-  .faceColumn {
-    position: static;
-    flex: 1 1 50%;
-    width: auto;
+  .face {
+    width: 100%;
     max-width: 560px;
-    align-items: center;
-    justify-content: center;
+    margin: 0;
+    align-self: center;
+    justify-self: end;
   }
 
-  .textColumn {
-    flex: 1 1 50%;
+  .pills,
+  .lockup,
+  .word,
+  .dust {
+    margin: 0;
+    justify-self: start;
+    width: 100%;
     max-width: 560px;
+  }
+
+  .pills {
+    margin-top: 0;
   }
 }
 
-@media (min-width: 1280px) {
-  .faceColumn {
-    max-width: 620px;
+/* ── Wide-screen Swiss: asymmetric columns, more breathing room around
+       the face, a more confident type scale. The face owns more of the
+       canvas; the right column stays tightly stacked so the negative
+       space between the two columns becomes a feature. ── */
+
+@media (min-width: 1440px) {
+  .hero {
+    grid-template-columns: 7fr 5fr;
+    column-gap: clamp(4rem, 7vw, 8rem);
+    padding: clamp(6rem, 7vw, 8rem) clamp(3rem, 6vw, 6rem)
+      clamp(4rem, 6vw, 5rem);
+  }
+
+  .face {
+    max-width: 680px;
   }
 }

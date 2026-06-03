@@ -1,0 +1,148 @@
+{
+  "entries": {
+    "large/10AAAD75-F196-4763-AD69-E133A83A67D9.webp": {
+      "hash": "be6ecc8512cf9fb7",
+      "sourceHash": "a5676c1179382bfd",
+      "sourceName": "10AAAD75-F196-4763-AD69-E133A83A67D9.JPG",
+      "width": 3024,
+      "height": 3024,
+      "bytesIn": 1195225,
+      "bytesOut": 203986
+    },
+    "large/2BC9575D-F301-44D4-BC38-61E99410624E.webp": {
+      "hash": "3e8584ede1aaf445",
+      "sourceHash": "c23221f1e472d652",
+      "sourceName": "2BC9575D-F301-44D4-BC38-61E99410624E.JPG",
+      "width": 1440,
+      "height": 1800,
+      "bytesIn": 342132,
+      "bytesOut": 182672
+    },
+    "large/3C18A9E8-79E1-456E-B1CB-C0049B650F79.webp": {
+      "hash": "5f9cd4f7d0af0e5f",
+      "sourceHash": "2b5f2bf37373a154",
+      "sourceName": "3C18A9E8-79E1-456E-B1CB-C0049B650F79.JPG",
+      "width": 1440,
+      "height": 1800,
+      "bytesIn": 371766,
+      "bytesOut": 212100
+    },
+    "large/57808CEC-23B5-4371-99CC-121DCD75022D.webp": {
+      "hash": "c46854889769e0b8",
+      "sourceHash": "f95d7e5257ee08a3",
+      "sourceName": "57808CEC-23B5-4371-99CC-121DCD75022D.JPG",
+      "width": 1440,
+      "height": 1800,
+      "bytesIn": 360465,
+      "bytesOut": 201620
+    },
+    "large/610ACD74-6AA7-4A9D-A175-8795B20BB61E.webp": {
+      "hash": "6139b3ad0ba71c15",
+      "sourceHash": "6b2b2afc9ca09854",
+      "sourceName": "610ACD74-6AA7-4A9D-A175-8795B20BB61E.JPG",
+      "width": 1440,
+      "height": 1792,
+      "bytesIn": 344150,
+      "bytesOut": 193592
+    },
+    "large/7EBC2561-1F38-4CE3-AA5D-9FBCD8E84EF0.webp": {
+      "hash": "3b682fd796eae9e6",
+      "sourceHash": "8a8c4161f9cac87a",
+      "sourceName": "7EBC2561-1F38-4CE3-AA5D-9FBCD8E84EF0.JPG",
+      "width": 1440,
+      "height": 1800,
+      "bytesIn": 281595,
+      "bytesOut": 159822
+    },
+    "large/96CEA43C-D001-4607-9262-BEDF4D406E72.webp": {
+      "hash": "6809972177d49f05",
+      "sourceHash": "3aba70dcd3cf6caa",
+      "sourceName": "96CEA43C-D001-4607-9262-BEDF4D406E72.JPG",
+      "width": 1440,
+      "height": 1800,
+      "bytesIn": 376351,
+      "bytesOut": 214606
+    },
+    "large/A4A57590-D593-4721-8F76-7451D55C84B9.webp": {
+      "hash": "2c09e9da287370ce",
+      "sourceHash": "fa8c70e582193597",
+      "sourceName": "A4A57590-D593-4721-8F76-7451D55C84B9.JPG",
+      "width": 1440,
+      "height": 1792,
+      "bytesIn": 424050,
+      "bytesOut": 256052
+    },
+    "large/CB6BFF63-6B0A-4ABB-9465-A754941B0936.webp": {
+      "hash": "082ea53c6bec9be8",
+      "sourceHash": "de064bc5ef702172",
+      "sourceName": "CB6BFF63-6B0A-4ABB-9465-A754941B0936.JPG",
+      "width": 1440,
+      "height": 1794,
+      "bytesIn": 243337,
+      "bytesOut": 122874
+    },
+    "medium/888A0052-2430-4B52-9B0A-44B59409FDA8.webp": {
+      "hash": "466efdfa1857ba87",
+      "sourceHash": "693475d3133c01d4",
+      "sourceName": "888A0052-2430-4B52-9B0A-44B59409FDA8.JPG",
+      "width": 1440,
+      "height": 1440,
+      "bytesIn": 365536,
+      "bytesOut": 194498
+    },
+    "medium/98BFB73A-9B9F-4685-B205-B7ABDBE9DAE8.webp": {
+      "hash": "be983f5f93d8e439",
+      "sourceHash": "ab4530431426351e",
+      "sourceName": "98BFB73A-9B9F-4685-B205-B7ABDBE9DAE8.JPG",
+      "width": 1440,
+      "height": 1440,
+      "bytesIn": 624395,
+      "bytesOut": 417078
+    },
+    "medium/9D1FA455-A713-484C-93B7-615959902C9E.webp": {
+      "hash": "5cef9047bcc8512c",
+      "sourceHash": "022ff40f4dd8f015",
+      "sourceName": "9D1FA455-A713-484C-93B7-615959902C9E.JPG",
+      "width": 1440,
+      "height": 1440,
+      "bytesIn": 206173,
+      "bytesOut": 94830
+    },
+    "medium/B7FECCDF-E5D8-49B4-B8FC-E31576770B60.webp": {
+      "hash": "0ca1193d034047fe",
+      "sourceHash": "7775af42d9c72cd8",
+      "sourceName": "B7FECCDF-E5D8-49B4-B8FC-E31576770B60.JPG",
+      "width": 1440,
+      "height": 1440,
+      "bytesIn": 373508,
+      "bytesOut": 194794
+    },
+    "small/064D0117-95EB-492B-AEBB-6A378F1F892F.webp": {
+      "hash": "7b9f39525b4f300e",
+      "sourceHash": "d83702fc23bb7b94",
+      "sourceName": "064D0117-95EB-492B-AEBB-6A378F1F892F.JPG",
+      "width": 1440,
+      "height": 1440,
+      "bytesIn": 230149,
+      "bytesOut": 54526
+    },
+    "small/IMG_0010-2.webp": {
+      "hash": "b7f14f4b8b95dab8",
+      "sourceHash": "7139426ea8f97c19",
+      "sourceName": "IMG_0010-2.JPG",
+      "width": 2448,
+      "height": 2448,
+      "bytesIn": 1049286,
+      "bytesOut": 75928
+    },
+    "small/IMG_0154.webp": {
+      "hash": "3a3eb2ba4fc96725",
+      "sourceHash": "a77e7ab91359025a",
+      "sourceName": "IMG_0154.JPG",
+      "width": 1942,
+      "height": 1942,
+      "bytesIn": 418115,
+      "bytesOut": 28912
+    }
+  }
+}

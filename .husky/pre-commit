@@ -1,0 +1,20 @@
+# Pre-commit hook
+# ─────────────────────────────────────────────────────────────
+# If this commit touches any raw image files inside the drawing
+# folders, optimise them in place first. We re-stage the result so
+# the commit captures the converted .webp and the moved-to-.originals/
+# source files in one go.
+#
+# Hash-based skipping inside the optimiser means this is cheap when
+# no new images need processing.
+
+PATTERN='^public/img/drawing-table/(large|medium|small)/[^.][^/]*\.(jpe?g|png)$'
+
+if git diff --cached --name-only --diff-filter=AM -z \
+    | tr '\0' '\n' \
+    | grep -i -E "$PATTERN" -q
+then
+    echo "[husky] new drawings detected — optimising…"
+    node scripts/optimize-drawings.mjs || exit $?
+    git add -A public/img/drawing-table
+fi

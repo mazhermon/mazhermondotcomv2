@@ -26,6 +26,10 @@ export interface FaceParticles2DProps {
   className?: string
   /** Inner rasterise resolution. Higher = more candidate pixels, slower init. */
   rasterSize?: number
+  /** Shift the rendered face up (negative) or down (positive) by this many
+   *  CSS pixels. Used by the hero to lift the dotty face higher in the frame
+   *  so the head doesn't sit too low. */
+  yOffset?: number
 }
 
 function rgbToCss(rgb: [number, number, number]): string {
@@ -38,6 +42,7 @@ export default function FaceParticles2D({
   filter = 'none',
   className,
   rasterSize = 720,
+  yOffset = 0,
 }: FaceParticles2DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])
@@ -107,7 +112,7 @@ export default function FaceParticles2D({
         rect.height / FACE_VIEWBOX.h,
       )
       const offsetX = (rect.width - FACE_VIEWBOX.w * scale) / 2
-      const offsetY = (rect.height - FACE_VIEWBOX.h * scale) / 2
+      const offsetY = (rect.height - FACE_VIEWBOX.h * scale) / 2 + yOffset
       clickRef.current = {
         at: performance.now(),
         cx: (sx - offsetX) / scale,
@@ -129,7 +134,7 @@ export default function FaceParticles2D({
         rect.height / FACE_VIEWBOX.h,
       )
       const offsetX = (rect.width - FACE_VIEWBOX.w * scale) / 2
-      const offsetY = (rect.height - FACE_VIEWBOX.h * scale) / 2
+      const offsetY = (rect.height - FACE_VIEWBOX.h * scale) / 2 + yOffset
 
       // Transparent canvas — let the host page's background show through.
       ctx.filter = 'none'
@@ -178,7 +183,7 @@ export default function FaceParticles2D({
       ro.disconnect()
       canvas.removeEventListener('click', onClick)
     }
-  }, [ready, radius, filter])
+  }, [ready, radius, filter, yOffset])
 
   return (
     <canvas

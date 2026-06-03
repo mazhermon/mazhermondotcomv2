@@ -9,7 +9,6 @@ import { getNextMood, MOOD_TRANSFORMS } from './moods'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
 import { useMoodAnimation } from './use-mood-animation'
-import { COLOUR_SCHEMES } from './colour-schemes'
 
 interface MazFaceProps {
   heroRef?: React.RefObject<HTMLElement | null>
@@ -76,17 +75,29 @@ export default function MazFace({
   // flipKey is bumped by mood-preset selection — when it changes we apply the
   // palette without the mirror animation. Cheek clicks change colourIndex
   // alone, which we treat as a request for the full flip animation.
-  const mountedRef = useRef(false)
-  const lastFlipKeyRef = useRef(flipKey)
+  //
+  // We use `applied` instead of a mount flag so strict-mode double-effects
+  // don't accidentally trigger a real flip on the second setup pass: if the
+  // (colourIndex, flipKey) pair we just applied is unchanged, no-op.
+  const appliedRef = useRef<{ colourIndex: number; flipKey: number } | null>(null)
   useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true
-      lastFlipKeyRef.current = flipKey
+    const applied = appliedRef.current
+    if (applied === null) {
+      // First real apply — snap into the mood-correct palette without any pop.
+      appliedRef.current = { colourIndex, flipKey }
+      triggerFlip(colourIndex, { instant: true, snap: true })
       return
     }
-    const isMoodPresetChange = flipKey !== lastFlipKeyRef.current
-    lastFlipKeyRef.current = flipKey
+    if (applied.colourIndex === colourIndex && applied.flipKey === flipKey) {
+      return // strict-mode re-run; nothing genuinely changed
+    }
+    const isMoodPresetChange = flipKey !== applied.flipKey
+    appliedRef.current = { colourIndex, flipKey }
     triggerFlip(colourIndex, { instant: isMoodPresetChange })
+    // Any external mood-preset selection counts as interaction — dismiss the
+    // "Click my face to play" hint so it doesn't linger after the user has
+    // already started engaging from the controls.
+    if (isMoodPresetChange) setHasInteracted(true)
   }, [colourIndex, flipKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { leftPupilRef, rightPupilRef, lockPupils } = useMouseTracking({
@@ -160,11 +171,11 @@ export default function MazFace({
       if (!hasInteracted) setHasInteracted(true)
 
       if (region === 'cheek') {
-        const nextIndex = (getColourIndex() + 1) % COLOUR_SCHEMES.length
-        onSchemeChange(nextIndex)
-        announce(
-          `Colour scheme changed to ${COLOUR_SCHEMES[nextIndex].name}`,
-        )
+        // Cheek-click triggers the mirror-flip animation against the current
+        // scheme. This used to cycle palettes but on the mood-driven home
+        // the scheme is owned by the parent, so we just flip-and-play.
+        triggerFlip(getColourIndex())
+        announce('Face flipped')
       } else if (region === 'eye' || region === 'mouth') {
         const nextMood = getNextMood(mood)
         onMoodChange(nextMood)
@@ -172,7 +183,7 @@ export default function MazFace({
         announce(`Expression changed to ${nextMood}`)
       }
     },
-    [hasInteracted, mood, getColourIndex, onSchemeChange, onMoodChange, playNote, announce],
+    [hasInteracted, mood, getColourIndex, triggerFlip, onMoodChange, playNote, announce],
   )
 
   // Click handler

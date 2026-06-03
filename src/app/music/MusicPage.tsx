@@ -1,253 +1,353 @@
-'use client'
-
-import { useMemo, useState } from 'react'
-import PageShell from '@/components/projects/PageShell'
-import CrossLinks from '@/components/projects/CrossLinks'
-import {
-  MUSIC_PROJECTS,
-  featuredProject,
-  type MusicProject,
-} from '@/lib/projects'
+import Link from 'next/link'
+import SiteNav from '@/components/layout/SiteNav'
+import MusicEmbed from '@/components/music/MusicEmbed'
+import { MUSIC_PROJECTS, type MusicProject } from '@/lib/projects'
 import styles from './MusicPage.module.css'
 
-const ALIAS_BLURBS: Record<string, string> = {
-  'arc·lights':
-    'Slow, quiet songs. Mostly written in kitchens. Acoustic and tape, with the seams still showing.',
-  witmer: 'A song-a-week project that turned into something longer.',
+/* ── /music — atelier longform ─────────────────────────────
+   Five aliases, several records. Each alias gets its own panel
+   with a featured embed and a tight catalogue line. The same
+   pentatonic synth lives at the top so the page makes noise
+   on its own terms. */
+
+const ALIAS_ORDER = [
+  '9cups',
+  'Mazroy',
+  'Roy G and the BIVinators',
+  'Felix Fielding',
+  'Western Dip',
+] as const
+
+type AliasName = (typeof ALIAS_ORDER)[number]
+
+/* Content-specific eyebrow per alias — replaces a generic "§ alias"
+ * placeholder so each panel reads as its own chapter. */
+const ALIAS_EYEBROW: Record<AliasName, string> = {
+  '9cups': '§ 02·a — house / now',
+  Mazroy: '§ 02·b — beats / shed',
+  'Roy G and the BIVinators': '§ 02·c — band / catalogue',
+  'Felix Fielding': '§ 02·d — indie folk',
+  'Western Dip': '§ 02·e — duo / live synth',
+}
+
+const ALIAS_BLURB: Record<AliasName, string> = {
   '9cups':
-    'House, UKG and bassline for daytime dance floors. Currently the loudest room in the building.',
+    'Wellington-based house project. Soulful house with its heart on its sleeve — emotionally resonant, subtly nostalgic, built for modern dancefloors. Debut EP: Tee Time 9pm.',
+  Mazroy:
+    'Beats made in a shed. Loose, lo-fi, mostly improvised. Released as they land on SoundCloud.',
+  'Roy G and the BIVinators':
+    'Wellington-era band, 2007–2012. Soul, funk, ska, folk, reggae and rock — conscious lyrics over up-beat grooves. Five releases across the run.',
+  'Felix Fielding':
+    'Indie folk / indie pop solo project. Songs released as they finish — Creative Commons, quiet, song-led.',
+  'Western Dip':
+    'Wellington duo with Tim Gittos. Live-synth Chicago House and Detroit Techno jams over a hip-hop chassis. First album, Warm Ups, archives the 2021 sessions.',
 }
 
-/** Sleeve placeholder seed — turns into a coloured panel + glyph composition. */
-function sleeveSeed(id: string) {
-  let h = 0
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
-  return h
+/* Per-alias platform links rendered as a tight row of pill-buttons
+ * under the alias header. Order matters — primary listening platforms
+ * (Bandcamp / SoundCloud) come first, social last. */
+interface AliasLinks {
+  bandcamp?: string
+  soundcloud?: string
+  spotify?: string
+  tidal?: string
+  youtube?: string
+  instagram?: string
+  tiktok?: string
+  /** Aggregator like bit.ly/m/9cups — shown as "all links". */
+  rollup?: string
+  /** Press / writeup. */
+  press?: string
 }
 
-interface SleeveProps {
-  project: MusicProject
-  className?: string
-  big?: boolean
+const ALIAS_LINKS: Partial<Record<AliasName, AliasLinks>> = {
+  '9cups': {
+    bandcamp: 'https://9cups.bandcamp.com/',
+    soundcloud: 'https://soundcloud.com/dj9cups',
+    spotify: 'https://open.spotify.com/artist/1VExMsPShzwuXk7zMDHbDJ',
+    tidal: 'https://tidal.com/artist/55881504',
+    youtube: 'https://www.youtube.com/@DJ9Cups',
+    instagram: 'https://www.instagram.com/dj9cups',
+    tiktok: 'https://www.tiktok.com/@dj9cups',
+    rollup: 'https://bit.ly/m/9cups',
+    press: 'https://www.emptyspaces.co.nz/9cups-tee-time-9pm/',
+  },
+  Mazroy: {
+    soundcloud: 'https://soundcloud.com/mazroy',
+  },
+  'Roy G and the BIVinators': {
+    bandcamp: 'https://royg.bandcamp.com/',
+    rollup: 'https://royg.co.nz',
+  },
+  'Felix Fielding': {
+    bandcamp: 'https://felixfielding.bandcamp.com/',
+  },
+  'Western Dip': {
+    bandcamp: 'https://westerndip.bandcamp.com/',
+    soundcloud: 'https://soundcloud.com/westerndip',
+    instagram: 'https://www.instagram.com/westerndip/',
+  },
 }
 
-function Sleeve({ project, className, big }: SleeveProps) {
-  const seed = sleeveSeed(project.id)
-  // Pick a hue slot, derive complementary swatches deterministically per project.
-  const hueSlot = seed % 6
-  const palettes = [
-    ['#1f2746', '#f0c267', '#d76048'], // navy/yellow/coral
-    ['#1c2624', '#9bb38e', '#d4502d'], // forest/sage/orange
-    ['#2a1c2e', '#e9c5d3', '#a25f9d'], // plum/pink/violet
-    ['#0f1a26', '#7fc4c0', '#f0e6c8'], // slate/teal/cream
-    ['#16221c', '#c8a23a', '#3a4d2c'], // moss/gold
-    ['#211611', '#d68a52', '#f6e4c0'], // bronze/cream
-  ]
-  const [bg, fg, accent] = palettes[hueSlot]
-  // Stripe / circle / wedge composition switch
-  const motif = seed % 3
-  const initial = project.title[0]?.toUpperCase() ?? '·'
+function byYearDesc(a: MusicProject, b: MusicProject) {
+  return b.year - a.year
+}
+
+/* PlatformLinks — tight pill row under each alias header. Each pill
+ * is monospace + accent on hover. Order is curated, not alphabetical. */
+const PLATFORM_LABEL: Record<keyof AliasLinks, string> = {
+  bandcamp: 'Bandcamp',
+  soundcloud: 'SoundCloud',
+  spotify: 'Spotify',
+  tidal: 'TIDAL',
+  youtube: 'YouTube',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  rollup: 'All links',
+  press: 'Press',
+}
+
+const PLATFORM_ORDER: (keyof AliasLinks)[] = [
+  'bandcamp',
+  'soundcloud',
+  'spotify',
+  'tidal',
+  'youtube',
+  'instagram',
+  'tiktok',
+  'rollup',
+  'press',
+]
+
+function PlatformLinks({ links }: { links: AliasLinks }) {
   return (
-    <div
-      className={`${styles.sleeve}${big ? ` ${styles.sleeveBig}` : ''}${
-        className ? ` ${className}` : ''
-      }`}
-      style={
-        {
-          '--sleeve-bg': bg,
-          '--sleeve-fg': fg,
-          '--sleeve-accent': accent,
-        } as React.CSSProperties
-      }
-      aria-hidden="true"
-    >
-      <span className={styles.sleeveBg} />
-      {motif === 0 && (
-        <span className={`${styles.sleeveMotif} ${styles.motifStripes}`} />
-      )}
-      {motif === 1 && (
-        <span className={`${styles.sleeveMotif} ${styles.motifCircle}`} />
-      )}
-      {motif === 2 && (
-        <span className={`${styles.sleeveMotif} ${styles.motifWedge}`} />
-      )}
-      <span className={styles.sleeveInitial}>{initial}</span>
-      <span className={styles.sleeveLabel}>
-        {project.alias} · {project.year}
-      </span>
-    </div>
+    <ul className={styles.platforms} aria-label="Listen on">
+      {PLATFORM_ORDER.map((key) => {
+        const href = links[key]
+        if (!href) return null
+        // `rollup` is overloaded — show "Website" when the URL is a
+        // bona-fide artist site, not an aggregator like bit.ly.
+        const label =
+          key === 'rollup' && !/bit\.ly|linktr\.ee|li\.sten\.to|songwhip/i.test(href)
+            ? 'Website'
+            : PLATFORM_LABEL[key]
+        return (
+          <li key={key}>
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.platformPill}
+              data-kind={key}
+            >
+              {label}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-export default function MusicPage() {
-  const featured = featuredProject('music')
-  const others = MUSIC_PROJECTS.filter((p) => p.id !== featured?.id)
+interface AliasPanelProps {
+  alias: AliasName
+  projects: MusicProject[]
+  tone: 'paper' | 'stone' | 'dark' | 'bone'
+  accent: string
+}
 
-  // Group all releases by alias
-  const aliases = useMemo(() => {
-    const map = new Map<string, MusicProject[]>()
-    for (const p of MUSIC_PROJECTS) {
-      const arr = map.get(p.alias) ?? []
-      arr.push(p)
-      map.set(p.alias, arr)
-    }
-    return Array.from(map.entries()).map(([alias, items]) => ({
-      alias,
-      items: items.sort((a, b) => b.year - a.year),
-    }))
-  }, [])
-
-  const [activeAlias, setActiveAlias] = useState<string | null>(null)
-  const filteredOthers = activeAlias
-    ? others.filter((p) => p.alias === activeAlias)
-    : others
+function AliasPanel({ alias, projects, tone, accent }: AliasPanelProps) {
+  const sorted = [...projects].sort(byYearDesc)
+  const featured = sorted[0]
+  const rest = sorted.slice(1)
+  const blurb = ALIAS_BLURB[alias]
+  const links = ALIAS_LINKS[alias]
+  // Pick a press release from any project under this alias (the most
+  // recent that has a pressQuote wins).
+  const press = sorted.find((p) => p.pressQuote && p.pressUrl && p.pressSource)
 
   return (
-    <PageShell themeClass={styles.theme}>
-      {/* ── Editorial hero ────────────────────────────────────── */}
-      {featured && (
-        <section className={styles.hero}>
-          <div className={styles.heroSleeve}>
-            <Sleeve project={featured} big />
-          </div>
-          <div className={styles.heroBody}>
-            <p className={styles.heroEyebrow}>§ 02 — music</p>
-            <h1 className={styles.heroTitle}>
-              Music<span className={styles.heroAlt}> in long form.</span>
-            </h1>
-            <p className={styles.heroLede}>
-              Three aliases, several records, the occasional mix. This page is
-              a kitchen-sink listening room — slowest at the top.
-            </p>
-            <dl className={styles.featuredCredits}>
-              <div>
-                <dt>Featured</dt>
-                <dd>
-                  {featured.title} · {featured.alias}
-                </dd>
-              </div>
-              <div>
-                <dt>Format</dt>
-                <dd>
-                  {featured.format}
-                  {featured.trackCount ? ` · ${featured.trackCount} tracks` : ''}
-                  {featured.duration ? ` · ${featured.duration}` : ''}
-                </dd>
-              </div>
-              <div>
-                <dt>Year</dt>
-                <dd>{featured.year}</dd>
-              </div>
-            </dl>
-            {featured.description && (
-              <p className={styles.featuredDescription}>{featured.description}</p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ── Aliases ────────────────────────────────────────────── */}
-      <section className={styles.aliases} aria-labelledby="aliases-heading">
-        <header className={styles.sectionHeader}>
-          <p className={styles.sectionEyebrow}>The names</p>
-          <h2 id="aliases-heading" className={styles.sectionTitle}>
-            Three aliases.
-          </h2>
-        </header>
-        <div className={styles.aliasGrid}>
-          {aliases.map(({ alias, items }) => (
-            <article
-              key={alias}
-              className={styles.aliasCard}
-              data-active={activeAlias === alias}
-            >
-              <header className={styles.aliasHeader}>
-                <h3 className={styles.aliasName}>{alias}</h3>
-                <span className={styles.aliasCount}>
-                  {items.length} {items.length === 1 ? 'release' : 'releases'}
-                </span>
-              </header>
-              <p className={styles.aliasBlurb}>
-                {ALIAS_BLURBS[alias] ?? 'A side-project I keep coming back to.'}
-              </p>
-              <ul className={styles.aliasReleases}>
-                {items.slice(0, 3).map((p) => (
-                  <li key={p.id}>
-                    <span className={styles.aliasReleaseYear}>{p.year}</span>
-                    <span className={styles.aliasReleaseTitle}>{p.title}</span>
-                    <span className={styles.aliasReleaseFormat}>{p.format}</span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                className={styles.aliasFilter}
-                onClick={() =>
-                  setActiveAlias((a) => (a === alias ? null : alias))
-                }
-                aria-pressed={activeAlias === alias}
-              >
-                {activeAlias === alias ? 'Show all' : `Filter ${alias}`}
-              </button>
-            </article>
-          ))}
+    <section
+      className={styles.alias}
+      data-tone={tone}
+      style={{ '--accent': accent } as React.CSSProperties}
+    >
+      <header className={styles.aliasHead}>
+        <div className={styles.plateRow}>
+          <p className={styles.plate}>{ALIAS_EYEBROW[alias]}</p>
+          <span className={styles.accentDot} aria-hidden="true" />
         </div>
-      </section>
+        <h2 className={styles.aliasName}>{alias}</h2>
+        <p className={styles.aliasBlurb}>{blurb}</p>
+        {links && <PlatformLinks links={links} />}
+        {press && (
+          <blockquote className={styles.press}>
+            <p className={styles.pressQuote}>&ldquo;{press.pressQuote}&rdquo;</p>
+            <a
+              className={styles.pressSource}
+              href={press.pressUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {press.pressSource} <span aria-hidden="true">&nearr;</span>
+            </a>
+          </blockquote>
+        )}
+      </header>
 
-      {/* ── Releases list ─────────────────────────────────────── */}
-      <section className={styles.releases} aria-labelledby="releases-heading">
-        <header className={styles.sectionHeader}>
-          <p className={styles.sectionEyebrow}>
-            {activeAlias ? `Filtered · ${activeAlias}` : 'Everything else'}
-          </p>
-          <h2 id="releases-heading" className={styles.sectionTitle}>
-            Other releases &amp; mixes.
-          </h2>
-        </header>
-        <ul className={styles.releaseList}>
-          {filteredOthers.map((p) => (
-            <li key={p.id} className={styles.releaseItem}>
-              <Sleeve project={p} className={styles.releaseSleeve} />
-              <div className={styles.releaseBody}>
-                <p className={styles.releaseAlias}>{p.alias}</p>
-                <h3 className={styles.releaseTitle}>{p.title}</h3>
-                <p className={styles.releaseSummary}>{p.summary}</p>
-                <ul className={styles.releaseMeta}>
-                  <li>{p.year}</li>
-                  <li>{p.format}</li>
-                  {p.duration && <li>{p.duration}</li>}
-                  {p.trackCount && <li>{p.trackCount} tracks</li>}
-                </ul>
-              </div>
-              {(p.bandcampUrl || p.soundcloudUrl || p.spotifyUrl) ? (
-                <div className={styles.releaseLinks}>
+      <div className={styles.aliasMain}>
+        {featured ? (
+          <>
+            <p className={styles.featuredTag}>
+              <span>LATEST</span>
+              <span className={styles.featuredYear}>{featured.year}</span>
+            </p>
+            <h3 className={styles.featuredTitle}>{featured.title}</h3>
+            <p className={styles.featuredMedium}>
+              {featured.format}
+              {featured.trackCount ? ` · ${featured.trackCount} tracks` : ''}
+              {featured.duration ? ` · ${featured.duration}` : ''}
+            </p>
+            <p className={styles.featuredSummary}>{featured.summary}</p>
+            <MusicEmbed
+              alias={alias}
+              title={featured.title}
+              bandcampUrl={featured.bandcampUrl}
+              bandcampEmbedId={featured.bandcampEmbedId}
+              bandcampEmbedType={featured.bandcampEmbedType}
+              soundcloudUrl={featured.soundcloudUrl}
+              spotifyUrl={featured.spotifyUrl}
+              bandcampBgHex={tone === 'dark' ? '0f0d09' : 'ecebe6'}
+              bandcampLinkHex={accent.replace(/^#/, '')}
+              big
+            />
+          </>
+        ) : (
+          <p className={styles.empty}>Nothing released yet — check back.</p>
+        )}
+
+        {rest.length > 0 && (
+          <ul className={styles.catalogue} aria-label={`${alias} catalogue`}>
+            {rest.map((p) => (
+              <li key={p.id} className={styles.catalogueItem}>
+                <span className={styles.catalogueYear}>{p.year}</span>
+                <span className={styles.catalogueTitle}>{p.title}</span>
+                <span className={styles.catalogueFormat}>{p.format}</span>
+                <span className={styles.catalogueLinks}>
                   {p.bandcampUrl && (
-                    <a href={p.bandcampUrl} className={styles.releaseLink}>
+                    <a
+                      href={p.bandcampUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={styles.catalogueLink}
+                    >
                       Bandcamp
                     </a>
                   )}
                   {p.soundcloudUrl && (
-                    <a href={p.soundcloudUrl} className={styles.releaseLink}>
-                      SoundCloud
+                    <a
+                      href={p.soundcloudUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={styles.catalogueLink}
+                    >
+                      SC
                     </a>
                   )}
-                  {p.spotifyUrl && (
-                    <a href={p.spotifyUrl} className={styles.releaseLink}>
-                      Spotify
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <div className={styles.releaseLinks}>
-                  <span className={styles.releaseSoon}>not yet · soon</span>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
 
-      <CrossLinks current="music" />
-    </PageShell>
+export default function MusicPage() {
+  const byAlias = new Map<AliasName, MusicProject[]>()
+  ALIAS_ORDER.forEach((a) => byAlias.set(a, []))
+  for (const p of MUSIC_PROJECTS) {
+    const list = byAlias.get(p.alias as AliasName)
+    if (list) list.push(p)
+  }
+
+  const aliasTones: Record<AliasName, { tone: AliasPanelProps['tone']; accent: string }> = {
+    '9cups': { tone: 'dark', accent: '#FFC34A' },
+    Mazroy: { tone: 'stone', accent: '#5FD3C9' },
+    'Roy G and the BIVinators': { tone: 'paper', accent: '#E07D2A' },
+    'Felix Fielding': { tone: 'bone', accent: '#6A4FAE' },
+    'Western Dip': { tone: 'stone', accent: '#C25A1A' },
+  }
+
+  return (
+    <div className={styles.shell}>
+      <SiteNav />
+
+      <main className={styles.main}>
+        {/* ── Hero ───────────────────────────────────── */}
+        <section
+          className={styles.hero}
+          style={{ '--accent': '#FFC34A' } as React.CSSProperties}
+        >
+          <div className={styles.heroInner}>
+            <p className={styles.plate}>§ 02 — music</p>
+            <h1 className={styles.heroTitle}>
+              Five aliases,
+              <br />
+              <span className={styles.heroTitleEm}>several records.</span>
+            </h1>
+            <p className={styles.heroLede}>
+              A long-form listening room for the music I keep coming back to.
+              Each alias has its own panel; the newest release sits at the
+              top of each, with the back catalogue underneath.
+            </p>
+            <dl className={styles.heroMeta}>
+              <div>
+                <dt>NOW</dt>
+                <dd>9cups · UKG single</dd>
+              </div>
+              <div>
+                <dt>RECENT</dt>
+                <dd>Mazroy shed beats</dd>
+              </div>
+              <div>
+                <dt>CATALOGUE</dt>
+                <dd>Roy G &amp; the BIVinators</dd>
+              </div>
+              <div>
+                <dt>SOON</dt>
+                <dd>Felix Fielding · Western Dip</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+
+        {/* ── Alias panels ────────────────────────────── */}
+        {ALIAS_ORDER.map((alias) => (
+          <AliasPanel
+            key={alias}
+            alias={alias}
+            projects={byAlias.get(alias) ?? []}
+            tone={aliasTones[alias].tone}
+            accent={aliasTones[alias].accent}
+          />
+        ))}
+
+        {/* ── Back link ───────────────────────────────── */}
+        <section className={styles.back}>
+          <Link href="/" className={styles.backLink}>
+            <span aria-hidden="true">&larr;</span> Back to the folio
+          </Link>
+        </section>
+      </main>
+
+      <footer className={styles.foot}>
+        <p>MAZ HERMON</p>
+        <p>AUCKLAND · 2026</p>
+        <p className={styles.footFin}>· FIN ·</p>
+      </footer>
+    </div>
   )
 }

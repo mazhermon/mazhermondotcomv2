@@ -9,7 +9,10 @@ import {
 } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
+import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './LifeFigure.module.css'
+
+silenceThreeClockDeprecation()
 
 /* ── Shape data ───────────────────────────────────────────────── */
 
@@ -248,10 +251,19 @@ class LifeAudio {
     return true
   }
 
-  merge(freqA: number, freqB: number) {
+  /** Map dot generation (0 = smallest, MAX_GEN = biggest) to an octave
+   *  multiplier — smaller dots speak higher, bigger dots speak lower. */
+  private octaveForGen(gen: number): number {
+    // gen 0 → 2x, gen 1 → 1x, gen 2 → 0.5x, gen 3 → 0.25x
+    return 2 ** (1 - Math.max(0, Math.min(MAX_GEN, gen)))
+  }
+
+  merge(freqA: number, freqB: number, genA = 1, genB = 1) {
     const ctx = this.ensure()
     if (!ctx || !this.master || !this.throttle()) return
     const t0 = ctx.currentTime
+    const fA = freqA * this.octaveForGen(genA)
+    const fB = freqB * this.octaveForGen(genB)
     const playPartial = (
       f: number,
       gain: number,
@@ -270,23 +282,24 @@ class LifeAudio {
       osc.stop(t0 + attack + decay + 0.05)
     }
     // Two notes + sum tone — chord-of-light feel.
-    playPartial(freqA, 0.5, 0.005, 0.35)
-    playPartial(freqB, 0.4, 0.005, 0.45)
-    playPartial((freqA + freqB) * 0.5, 0.25, 0.04, 0.6)
+    playPartial(fA, 0.5, 0.005, 0.35)
+    playPartial(fB, 0.4, 0.005, 0.45)
+    playPartial((fA + fB) * 0.5, 0.25, 0.04, 0.6)
   }
 
-  shatter(freq: number) {
+  shatter(freq: number, gen = 1) {
     const ctx = this.ensure()
     if (!ctx || !this.master || !this.throttle(60)) return
     const t0 = ctx.currentTime
     // Three notes only — keeps the arpeggio readable without flooding the
     // audio graph during cascade events.
+    const base = freq * this.octaveForGen(gen)
     const ratios = [2, 1.5, 1]
     for (let i = 0; i < ratios.length; i++) {
       const osc = ctx.createOscillator()
       const g = ctx.createGain()
       osc.type = 'triangle'
-      osc.frequency.value = freq * ratios[i]
+      osc.frequency.value = base * ratios[i]
       const start = t0 + i * 0.022
       g.gain.setValueAtTime(0, start)
       g.gain.linearRampToValueAtTime(0.2, start + 0.004)
@@ -297,7 +310,7 @@ class LifeAudio {
     }
   }
 
-  clickBreak() {
+  clickBreak(gen = 1) {
     const ctx = this.ensure()
     if (!ctx || !this.master || !this.throttle(20)) return
     const t0 = ctx.currentTime
@@ -305,10 +318,11 @@ class LifeAudio {
     const g = ctx.createGain()
     const filter = ctx.createBiquadFilter()
     osc.type = 'square'
-    osc.frequency.setValueAtTime(180, t0)
-    osc.frequency.exponentialRampToValueAtTime(60, t0 + 0.18)
+    const oct = this.octaveForGen(gen)
+    osc.frequency.setValueAtTime(180 * oct, t0)
+    osc.frequency.exponentialRampToValueAtTime(60 * oct, t0 + 0.18)
     filter.type = 'lowpass'
-    filter.frequency.value = 900
+    filter.frequency.value = 900 * Math.max(1, oct)
     g.gain.setValueAtTime(0, t0)
     g.gain.linearRampToValueAtTime(0.32, t0 + 0.005)
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22)
@@ -366,6 +380,8 @@ interface SimProps {
   onPopulationChange: (n: number) => void
   dragRef: React.RefObject<DragRotation>
   themeFreqs: number[]
+  lineColor: string
+  lineOpacity: number
 }
 
 function Sim({
@@ -375,6 +391,8 @@ function Sim({
   onPopulationChange,
   dragRef,
   themeFreqs,
+  lineColor,
+  lineOpacity,
 }: SimProps) {
   const groupRef = useRef<THREE.Group>(null)
   const meshRef = useRef<THREE.InstancedMesh>(null)
@@ -527,7 +545,7 @@ function Sim({
               next: a.next,
               t: a.t,
             })
-            audio.shatter(seedFreq)
+            audio.shatter(seedFreq, a.gen)
             topologyChanged = true
             break
           }
@@ -557,7 +575,7 @@ function Sim({
           merged.t = (a.t + b.t) / 2
           merged.shake = MERGE_SHAKE_DURATION
           dots.push(merged)
-          audio.merge(freqA, freqB)
+          audio.merge(freqA, freqB, a.gen, b.gen)
           topologyChanged = true
           break
         }
@@ -714,7 +732,7 @@ function Sim({
       const verts = shape.vertices
       const adjacency = shape.adjacency
       dot.alive = false
-      audio.clickBreak()
+      audio.clickBreak(dot.gen)
       const neighbors = adjacency[dot.current]
       for (let k = 0; k < pieces; k++) {
         const baseIdx =
@@ -748,9 +766,9 @@ function Sim({
     <group ref={groupRef}>
       <lineSegments geometry={wireGeometry}>
         <lineBasicMaterial
-          color="#7390b6"
+          color={lineColor}
           transparent
-          opacity={0.85}
+          opacity={lineOpacity}
           toneMapped={false}
         />
       </lineSegments>
@@ -803,6 +821,11 @@ export interface LifeFigureProps {
   fill?: boolean
   /** Disable audio entirely (e.g. lite home-page version). */
   muted?: boolean
+  /** Wireframe edge colour — boost for dark backdrops where the default
+   *  pewter blue loses too much contrast. */
+  lineColor?: string
+  /** Wireframe opacity. */
+  lineOpacity?: number
 }
 
 export default function LifeFigure({
@@ -813,6 +836,8 @@ export default function LifeFigure({
   themeId = DEFAULT_THEME_ID,
   fill = false,
   muted = false,
+  lineColor = '#7390b6',
+  lineOpacity = 0.85,
 }: LifeFigureProps) {
   const shape = useMemo(() => buildTorusKnotShape(), [])
   const audio = useMemo(() => (muted ? new SilentAudio() : new LifeAudio()), [muted])
@@ -916,6 +941,8 @@ export default function LifeFigure({
           onPopulationChange={handlePop}
           dragRef={dragRef}
           themeFreqs={themeFreqs}
+          lineColor={lineColor}
+          lineOpacity={lineOpacity}
         />
       </Canvas>
     </div>

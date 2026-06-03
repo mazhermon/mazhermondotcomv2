@@ -1,0 +1,297 @@
+/* ── Music grid module ──────────────────────────────────────
+   Chessboard plus a horizontal control strip below.            */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.6rem;
+  width: 100%;
+}
+
+@media (min-width: 980px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+}
+
+/* ── Chessboard ─────────────────────────────────────────── */
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  border: 2px solid var(--brut-ink, #0a0a0a);
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 560px;
+  background: #ecebe6;
+  isolation: isolate;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.cell {
+  position: relative;
+  appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: transparent;
+  transition: transform 0.12s ease, color 0.12s ease;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.cellLight {
+  background: #ecebe6;
+  border-right: 1px solid rgba(10, 10, 10, 0.08);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.08);
+}
+
+.cellDark {
+  background: #0a0a0a;
+  color: transparent;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cell:hover,
+.cell:focus-visible {
+  color: rgba(255, 255, 255, 0.85);
+  outline: none;
+  z-index: 2;
+}
+
+.cellLight:hover,
+.cellLight:focus-visible {
+  color: rgba(10, 10, 10, 0.7);
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--brut-ink, #0a0a0a);
+  outline-offset: -2px;
+}
+
+.cellLabel {
+  padding: 4px 6px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Latched cells stay highlighted */
+.cell[data-latched] {
+  color: #ecebe6;
+}
+.cellLight[data-latched] {
+  color: rgba(10, 10, 10, 0.85);
+}
+
+/* ── Flash splash layer ───────────────────────────────────
+   Sits on top of the board; each splash is positioned absolutely
+   inside the cell it belongs to via inline top/left/width/height.
+   The fade-and-grow animation runs once and then the parent
+   removes the element from state.                              */
+
+.flashLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.flash {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0.4);
+  opacity: 0;
+  animation: flashIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  filter: blur(2px);
+}
+
+/* Flash colours are CSS variables so a parent surface can re-theme
+   the grid (e.g. the atelier home overrides all three to ink). */
+
+.flash-blue {
+  background: radial-gradient(
+    circle,
+    var(--mg-flash-1, #2bb7ff) 0%,
+    var(--mg-flash-1-fade, rgba(43, 183, 255, 0)) 70%
+  );
+}
+
+.flash-pink {
+  background: radial-gradient(
+    circle,
+    var(--mg-flash-2, #ff3a8b) 0%,
+    var(--mg-flash-2-fade, rgba(255, 58, 139, 0)) 70%
+  );
+}
+
+.flash-yellow {
+  background: radial-gradient(
+    circle,
+    var(--mg-flash-3, #ffe200) 0%,
+    var(--mg-flash-3-fade, rgba(255, 226, 0, 0)) 70%
+  );
+}
+
+@keyframes flashIn {
+  0%   { transform: scale(0.4); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; opacity: 0.5; transform: scale(1); }
+  .cell { transition: none; }
+}
+
+/* ── Controls strip ──────────────────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-top: 2px solid var(--brut-ink, #0a0a0a);
+  padding-top: 1rem;
+}
+
+@media (min-width: 980px) {
+  .controls {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+.controlsLabel {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0;
+  color: rgba(10, 10, 10, 0.55);
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+}
+
+@media (min-width: 520px) {
+  .controlsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.controlsHint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(10, 10, 10, 0.65);
+  margin: 0;
+  max-width: 40ch;
+}
+
+/* ── Single slider ───────────────────────────────────────── */
+
+.slider {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  border-top: 1px solid rgba(10, 10, 10, 0.18);
+  padding-top: 0.45rem;
+}
+
+.sliderLabel {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.slider input[type='range'] {
+  /* Visible 4px track with a square ink-thumb. Works on dark surfaces
+     because the track and thumb both consume --brut-ink, which the
+     surrounding theme inverts on dark sections. */
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 24px;
+  margin: 0;
+}
+
+/* WebKit track + thumb */
+.slider input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--brut-rule, rgba(10, 10, 10, 0.18));
+  border-radius: 2px;
+}
+
+.slider input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -8px;
+  width: 14px;
+  height: 20px;
+  background: var(--brut-ink, #0a0a0a);
+  border: 1px solid var(--brut-ink, #0a0a0a);
+  border-radius: 0;
+  cursor: grab;
+  transition: transform 0.12s ease;
+}
+
+.slider input[type='range']::-webkit-slider-thumb:hover {
+  transform: scaleY(1.08);
+}
+
+.slider input[type='range']:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+/* Firefox track + thumb */
+.slider input[type='range']::-moz-range-track {
+  height: 4px;
+  background: var(--brut-rule, rgba(10, 10, 10, 0.18));
+  border-radius: 2px;
+}
+
+.slider input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 20px;
+  background: var(--brut-ink, #0a0a0a);
+  border: 1px solid var(--brut-ink, #0a0a0a);
+  border-radius: 0;
+  cursor: grab;
+}
+
+.slider input[type='range']:focus-visible {
+  outline: none;
+}
+
+.slider input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--brut-ink, #0a0a0a);
+  outline-offset: 2px;
+}
+
+.sliderValue {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

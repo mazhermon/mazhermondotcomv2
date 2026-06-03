@@ -1,0 +1,130 @@
+.panel {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 60;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.toggle {
+  appearance: none;
+  background: #1f1d1a;
+  color: #f3efe6;
+  border: 0;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  transition: background 0.2s ease;
+}
+
+.toggle:hover {
+  background: #2a2825;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #f3efe6;
+  outline-offset: 3px;
+}
+
+.body {
+  margin-top: 0.6rem;
+  background: rgba(31, 29, 26, 0.95);
+  color: #f3efe6;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr 52px;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.label {
+  text-transform: uppercase;
+  opacity: 0.75;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.row input[type='range'] {
+  width: 100%;
+  accent-color: #f3efe6;
+}
+
+.out {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+.select {
+  grid-column: 2 / 4;
+  appearance: none;
+  background: #2a2825;
+  color: #f3efe6;
+  border: 1px solid rgba(243, 239, 230, 0.15);
+  padding: 0.25rem 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.btn,
+.btnGhost {
+  flex: 1;
+  appearance: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn {
+  background: #f3efe6;
+  color: #1f1d1a;
+  border: 0;
+}
+
+.btn:hover { background: #ffffff; }
+
+.btnGhost {
+  background: transparent;
+  color: #f3efe6;
+  border: 1px solid rgba(243, 239, 230, 0.3);
+}
+
+.btnGhost:hover {
+  background: rgba(243, 239, 230, 0.08);
+}
+
+.note {
+  margin: 0.2rem 0 0;
+  font-size: 0.66rem;
+  opacity: 0.6;
+  font-style: italic;
+  line-height: 1.4;
+}
