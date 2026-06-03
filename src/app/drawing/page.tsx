@@ -25,6 +25,19 @@ type Drawing = { src: string; size: Size; caption: string }
 
 const IMG_EXT = /\.(png|jpe?g|webp|svg)$/i
 
+/* Most files are camera/export UUIDs (e.g. 10AAAD75-F196-4763-…); a
+ * filename is only a real caption if it isn't just a machine name. We
+ * treat UUIDs and bare camera-roll codes as untitled so they don't leak
+ * into alt text or the visible figcaption as gibberish. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const CAMERA_RE = /^(img|dsc|photo|screenshot|image)[-_ ]?\d+$/i
+
+function deriveCaption(file: string): string {
+  const base = file.replace(IMG_EXT, '')
+  if (UUID_RE.test(base) || CAMERA_RE.test(base)) return ''
+  return base.replace(/[-_]+/g, ' ').trim()
+}
+
 function readBucket(folder: string, size: Size): Drawing[] {
   const dir = path.join(process.cwd(), 'public', 'img', 'drawing-table', folder)
   if (!fs.existsSync(dir)) return []
@@ -35,10 +48,7 @@ function readBucket(folder: string, size: Size): Drawing[] {
     .map((file) => ({
       src: `/img/drawing-table/${folder}/${file}`,
       size,
-      caption: file
-        .replace(IMG_EXT, '')
-        .replace(/[-_]+/g, ' ')
-        .trim(),
+      caption: deriveCaption(file),
     }))
 }
 
@@ -278,7 +288,7 @@ function Paper({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={drawing.src}
-          alt={drawing.caption}
+          alt={drawing.caption || 'Untitled drawing by Maz Hermon'}
           className={styles.paperImg}
           loading="lazy"
           decoding="async"
@@ -397,7 +407,10 @@ export default function DrawingPage() {
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
 
-      <AnimationControls />
+      {/* Developer-only motion tuning panel — never shipped to the live
+          site. CSS carries the chosen defaults as var() fallbacks, so the
+          production gallery animates identically without it. */}
+      {process.env.NODE_ENV !== 'production' && <AnimationControls />}
     </div>
   )
 }

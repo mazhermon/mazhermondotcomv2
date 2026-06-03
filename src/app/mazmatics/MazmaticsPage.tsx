@@ -36,7 +36,7 @@ export default function MazmaticsPage() {
               className={styles.primaryLink}
               href="https://mazmatics.com"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               Visit mazmatics.com
               <span className={styles.linkArrow} aria-hidden="true">
@@ -47,7 +47,7 @@ export default function MazmaticsPage() {
               className={styles.secondaryLink}
               href="https://nzstats.mazmatics.com"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               nzstats.mazmatics.com
               <span className={styles.linkArrow} aria-hidden="true">

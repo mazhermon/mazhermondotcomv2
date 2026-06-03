@@ -8,7 +8,7 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.55);
+  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -64,7 +64,7 @@
 /* ── Hero ────────────────────────────────────────────────── */
 
 .hero {
-  min-height: calc(100dvh - 56px);
+  min-height: calc(100dvh - var(--nav-h, 56px));
   display: flex;
   align-items: center;
   padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
@@ -131,61 +131,6 @@
   font-size: 0.9rem;
   margin: 0;
   color: var(--ink);
-}
-
-/* ── Synth band ──────────────────────────────────────────── */
-
-.synth {
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
-  padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
-  background: var(--ink-deep);
-  color: #ecebe6;
-
-  /* Invert tokens so children render bone-on-ink. */
-  --ink: #ecebe6;
-  --ink-soft: rgba(236, 235, 230, 0.62);
-  --rule: rgba(236, 235, 230, 0.16);
-  --brut-ink: #ecebe6;
-  --brut-ink-soft: rgba(236, 235, 230, 0.62);
-  --brut-rule: rgba(236, 235, 230, 0.16);
-}
-
-@media (max-width: 880px) {
-  .synth {
-    grid-template-columns: 1fr;
-  }
-}
-
-.synthLabel {
-  max-width: 38ch;
-}
-
-.synthTitle {
-  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.4rem, 4.5vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  margin: 0 0 1rem;
-  color: #ecebe6;
-}
-
-.synthNote {
-  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: rgba(236, 235, 230, 0.78);
-  margin: 0;
-  max-width: 36ch;
-}
-
-.synthFrame {
-  display: grid;
-  place-items: center;
 }
 
 /* ── Alias panels ────────────────────────────────────────── */

@@ -608,11 +608,14 @@ export default function Home({ drawings = [] }: HomeProps) {
           <span className={styles.galleryNum}>02</span>
           <article className={styles.releasePlate}>
             <p className={styles.releaseAlias}>9CUPS · UKG · NOW</p>
-            <h3 className={styles.releaseTitle}>
+            {/* Styled as a display title but not a heading: the section's
+                semantic h2 is "Five aliases…" in the aside, so this stays a
+                <p> to keep the heading outline valid (h1 → h2 → h2 → h2). */}
+            <p className={styles.releaseTitle}>
               Catching
               <br />
               a Feeling.
-            </h3>
+            </p>
             <p className={styles.releaseMedium}>
               Single · 138&nbsp;bpm · 2026 · from <em>Tee Time 9pm</em>
             </p>

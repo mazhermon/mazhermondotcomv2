@@ -27,6 +27,10 @@
   --primary: #8c7ebf;
   --primary-dark: #464a8c;
 
+  /* Sticky SiteNav height — pinned so the atelier pages can size their
+     opening fold as calc(100dvh - var(--nav-h)) without guessing. */
+  --nav-h: 56px;
+
   /* Fonts */
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-heading: var(--font-quicksand), sans-serif;

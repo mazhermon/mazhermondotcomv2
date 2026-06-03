@@ -240,7 +240,7 @@ export default function CodePage() {
           <div className={styles.indexInner}>
             <div className={styles.plateRow}>
               <p className={styles.plate}>
-                § 01.2 — {others.length} more projects
+                § 01.3 — {others.length} more projects
               </p>
               <span className={styles.accentDot} aria-hidden="true" />
             </div>
@@ -249,13 +249,12 @@ export default function CodePage() {
             </h2>
             <div
               className={styles.filterRow}
-              role="tablist"
+              role="group"
               aria-label="Filter by tag"
             >
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTag === null}
+                aria-pressed={activeTag === null}
                 className={styles.filterChip}
                 onClick={() => setActiveTag(null)}
                 data-active={activeTag === null || undefined}
@@ -266,8 +265,7 @@ export default function CodePage() {
                 <button
                   key={t}
                   type="button"
-                  role="tab"
-                  aria-selected={activeTag === t}
+                  aria-pressed={activeTag === t}
                   className={styles.filterChip}
                   onClick={() => setActiveTag(t)}
                   data-active={activeTag === t || undefined}

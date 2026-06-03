@@ -6,9 +6,7 @@ import styles from './MusicPage.module.css'
 
 /* ── /music — atelier longform ─────────────────────────────
    Five aliases, several records. Each alias gets its own panel
-   with a featured embed and a tight catalogue line. The same
-   pentatonic synth lives at the top so the page makes noise
-   on its own terms. */
+   with a featured embed and a tight catalogue line. */
 
 const ALIAS_ORDER = [
   '9cups',

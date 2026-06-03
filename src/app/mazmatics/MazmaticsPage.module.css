@@ -8,7 +8,7 @@
   --bone-warm: #f3f0ea;
   --paper: #fafaf6;
   --ink: #1a1814;
-  --ink-soft: rgba(26, 24, 20, 0.55);
+  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -35,7 +35,7 @@
 /* ── Intro fold ───────────────────────────────────────────── */
 
 .intro {
-  min-height: calc(100dvh - 56px);
+  min-height: calc(100dvh - var(--nav-h, 56px));
   display: flex;
   flex-direction: column;
   justify-content: center;

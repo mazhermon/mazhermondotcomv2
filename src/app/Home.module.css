@@ -13,7 +13,7 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.55);
+  --ink-soft: rgba(26, 24, 20, 0.62); /* a11y: ~4.8:1 on bone, was 0.55/3.8:1 */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -95,7 +95,7 @@
 /* ── Hero — bone surface, gently tints with mood ────────── */
 
 .hero {
-  min-height: calc(100dvh - 56px);
+  min-height: calc(100dvh - var(--nav-h, 56px));
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: clamp(2rem, 6vw, 6rem);
@@ -251,11 +251,18 @@
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.moodButton:hover,
+.moodButton:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Visible keyboard focus ring — the hover-only border shift was too
+   subtle to satisfy WCAG 2.4.7. */
 .moodButton:focus-visible {
   border-color: var(--ink);
   color: var(--ink);
-  outline: none;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .moodButton[data-active] {
@@ -478,12 +485,18 @@
   transition: gap 0.18s ease;
 }
 
-.galleryLink:hover,
-.galleryLink:focus-visible {
+.galleryLink:hover {
   gap: 1.1rem;
-  outline: none;
   color: var(--accent, var(--ink));
   border-bottom-color: var(--accent, var(--ink));
+}
+
+.galleryLink:focus-visible {
+  gap: 1.1rem;
+  color: var(--accent, var(--ink));
+  border-bottom-color: var(--accent, var(--ink));
+  outline: 2px solid var(--accent, var(--ink));
+  outline-offset: 4px;
 }
 
 .galleryLink:hover .linkArrow,
