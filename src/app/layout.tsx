@@ -62,21 +62,55 @@ const dmSerif = DM_Serif_Display({
   display: 'swap',
 })
 
+const SITE_URL = 'https://mazhermon.com'
+
 export const metadata: Metadata = {
-  title: 'Maz Hermon — Front-End Developer & Digital Creative',
+  metadataBase: new URL(SITE_URL),
+  // `%s` is filled by each route's short title; the home route sets an
+  // absolute title to opt out of the suffix. OG/Twitter titles derive from
+  // the resolved title automatically, so they no longer need restating.
+  title: {
+    default: 'Maz Hermon — Front-End Developer & Digital Creative',
+    template: '%s — Maz Hermon',
+  },
   description:
     'Portfolio site for Maz Hermon. Front-end developer, digital creative, people & practice leader, conference speaker.',
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'Maz Hermon — Front-End Developer & Digital Creative',
-    description:
-      'Portfolio site for Maz Hermon. Front-end developer, digital creative, people & practice leader.',
     type: 'website',
-    url: 'https://mazhermon.com',
+    siteName: 'Maz Hermon',
+    locale: 'en_NZ',
+    // og:url intentionally omitted so it isn't pinned to the homepage on
+    // sub-routes; the per-page canonical governs the page's identity.
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Maz Hermon — Front-End Developer & Digital Creative',
   },
+}
+
+/** Person + WebSite structured data for rich results. */
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: 'Maz Hermon',
+      url: SITE_URL,
+      jobTitle: 'Front-End Developer & Digital Creative',
+      // TODO(maz): add your real profile URLs (GitHub, Bluesky, LinkedIn,
+      // Bandcamp/SoundCloud) here — `sameAs` is how search engines link this
+      // Person entity to your other profiles. Left empty to avoid guessing.
+      sameAs: [],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: 'Maz Hermon',
+      publisher: { '@id': `${SITE_URL}/#person` },
+    },
+  ],
 }
 
 export default function RootLayout({
@@ -90,9 +124,15 @@ export default function RootLayout({
       className={`${quicksand.variable} ${bricolage.variable} ${pacifico.variable} ${cormorant.variable} ${frijole.variable} ${playfair.variable} ${dmSerif.variable}`}
     >
       <body>
-        <AudioGateProvider>
-          <main>{children}</main>
-        </AudioGateProvider>
+        {/* eslint-disable-next-line react/no-danger */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
+        {/* No <main> wrapper here: each page owns its own landmarks
+            (SiteNav <header> + a single page <main>), so wrapping would
+            create a duplicate/nested main landmark. */}
+        <AudioGateProvider>{children}</AudioGateProvider>
       </body>
     </html>
   )

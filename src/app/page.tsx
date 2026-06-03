@@ -3,9 +3,12 @@ import path from 'node:path'
 import Home from './Home'
 
 export const metadata = {
-  title: 'Maz Hermon — Front-End Developer & Digital Creative',
+  // `absolute` opts the home title out of the layout's `%s — Maz Hermon`
+  // template so it isn't doubled.
+  title: { absolute: 'Maz Hermon — Front-End Developer & Digital Creative' },
   description:
     'Maz Hermon — front-end developer, conference speaker, and creator of Mazmatics. Code, music, drawing, and tools to help kids feel braver about maths.',
+  alternates: { canonical: '/' },
 }
 
 const IMG_EXT = /\.(png|jpe?g|webp|svg)$/i

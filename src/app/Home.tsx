@@ -461,6 +461,7 @@ export default function Home({ drawings = [] }: HomeProps) {
     <div className={styles.shell}>
       <SiteNav />
 
+      <main>
       {/* ── HERO — face left, name + mood right, mood-tinted bone ── */}
       <section
         ref={heroRef}
@@ -763,6 +764,7 @@ export default function Home({ drawings = [] }: HomeProps) {
           </Link>
         </aside>
       </section>
+      </main>
 
       {/* ── Foot ─────────────────────────────────────────────── */}
       <footer className={styles.foot}>

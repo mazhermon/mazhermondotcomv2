@@ -7,9 +7,10 @@ import AnimationControls from './AnimationControls'
 import styles from './DrawingPage.module.css'
 
 export const metadata = {
-  title: 'Drawing — Maz Hermon',
+  title: 'Drawing',
   description:
     'A slow, ongoing sketchbook. Loose sheets on a table — drop new drawings in and they appear.',
+  alternates: { canonical: '/drawing' },
 }
 
 /* ── Folder-driven gallery ───────────────────────────────────────
