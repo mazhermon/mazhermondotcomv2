@@ -45,13 +45,16 @@ export default function AnimationControls() {
   const [rotation, setRotation] = useState(DEFAULTS.rotation)
   const [easing, setEasing] = useState<string>(DEFAULTS.easing)
 
-  // Restore persisted values on mount.
+  // Restore persisted values on mount — read from localStorage after mount
+  // (not in a lazy initializer) so SSR and first paint match before syncing.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     setDuration(readNum('dt-anim-duration', DEFAULTS.duration))
     setDistance(readNum('dt-anim-distance', DEFAULTS.distance))
     setRotation(readNum('dt-anim-rotation', DEFAULTS.rotation))
     setEasing(readStr('dt-anim-easing', DEFAULTS.easing))
   }, [])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Push values into CSS variables and persist them.
   useEffect(() => {

@@ -403,6 +403,11 @@ function Sim({
     (() => {
       const dots: Dot[] = []
       for (let i = 0; i < initialDotCount; i++) {
+        // Intentional one-time random seed for the starting palette. This
+        // runs once in a client-only (`'use client'`) canvas ref initializer
+        // with no SSR/DOM hydration surface, so the purity rule is a false
+        // positive here.
+        // eslint-disable-next-line react-hooks/purity
         const baseIdx = Math.floor(Math.random() * PALETTE_LEN)
         dots.push(
           makeDot(

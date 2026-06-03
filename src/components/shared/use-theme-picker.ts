@@ -43,11 +43,18 @@ export function useThemePicker() {
   const [state, setState] = useState<ThemeState>(DEFAULT_THEME_STATE)
   const [hydrated, setHydrated] = useState(false)
 
+  // Hydrate from storage *after* mount on purpose: starting from defaults
+  // keeps SSR and first client paint identical, then we sync to the stored
+  // value. A lazy useState initializer would read storage during render and
+  // cause a hydration mismatch — so the set-state-in-effect rule is a false
+  // positive here.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const stored = readStored()
     if (stored) setState(stored)
     setHydrated(true)
   }, [])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const select = useCallback((section: SectionId, paletteId: string) => {
     setState((prev) => {

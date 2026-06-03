@@ -55,7 +55,7 @@ interface AudioGateProviderProps {
 
 export function AudioGateProvider({
   children,
-  initialEnabled = true,
+  initialEnabled = false,
 }: AudioGateProviderProps) {
   const [enabled, setEnabled] = useState(initialEnabled)
   const [sections, setSections] = useState<Map<string, SectionState>>(
