@@ -49,6 +49,8 @@ next-env.d.ts
 
 # local screenshots used while iterating on design
 /*.png
+/*.jpeg
+/*.jpg
 !/public/**/*.png
 
 # brainstorming companion
