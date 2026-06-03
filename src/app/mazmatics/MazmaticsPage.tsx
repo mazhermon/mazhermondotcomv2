@@ -40,7 +40,7 @@ export default function MazmaticsPage() {
             >
               Visit mazmatics.com
               <span className={styles.linkArrow} aria-hidden="true">
-                &nearr;
+                ↗
               </span>
             </a>
             <a
@@ -51,7 +51,7 @@ export default function MazmaticsPage() {
             >
               nzstats.mazmatics.com
               <span className={styles.linkArrow} aria-hidden="true">
-                &nearr;
+                ↗
               </span>
             </a>
           </div>

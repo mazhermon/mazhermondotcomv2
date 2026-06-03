@@ -223,7 +223,7 @@ export default function CodePage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  See it live <span aria-hidden="true">&nearr;</span>
+                  See it live <span aria-hidden="true">↗</span>
                 </a>
               )}
             </div>
@@ -332,7 +332,7 @@ function CodeProjectRow({ project }: { project: CodeProject }) {
           <span className="visually-hidden">
             Open {project.title}
           </span>
-          <span aria-hidden="true">&nearr;</span>
+          <span aria-hidden="true">↗</span>
         </a>
       ) : (
         <span className={styles.projectLinkPlaceholder} aria-hidden="true">

@@ -187,7 +187,7 @@ function AliasPanel({ alias, projects, tone, accent }: AliasPanelProps) {
               target="_blank"
               rel="noreferrer"
             >
-              {press.pressSource} <span aria-hidden="true">&nearr;</span>
+              {press.pressSource} <span aria-hidden="true">↗</span>
             </a>
           </blockquote>
         )}
