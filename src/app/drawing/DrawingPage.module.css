@@ -297,10 +297,11 @@
 }
 
 .paperImg {
-  width: 86%;
-  height: 86%;
+  /* next/image fill: the image box covers .paperInner (position:absolute
+     inset:0); padding reproduces the previous 86% inset and object-fit keeps
+     the drawing contained + centred on the white sheet. */
   object-fit: contain;
-  display: block;
+  padding: 7%;
 }
 
 .caption {

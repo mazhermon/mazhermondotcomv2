@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import Image from 'next/image'
 import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
 import ScrollGallery from './ScrollGallery'
@@ -23,6 +24,15 @@ export const metadata = {
 
 type Size = 'lg' | 'md' | 'sm'
 type Drawing = { src: string; size: Size; caption: string }
+
+/* next/image `sizes` per slot so the optimizer serves a right-sized variant
+ * instead of the full 2400px source (the slots top out at ~464/275/155px on
+ * desktop, 74vw on mobile). */
+const IMG_SIZES: Record<Size, string> = {
+  lg: '(max-width: 720px) 74vw, 464px',
+  md: '(max-width: 720px) 74vw, 275px',
+  sm: '(max-width: 720px) 74vw, 155px',
+}
 
 const IMG_EXT = /\.(png|jpe?g|webp|svg)$/i
 
@@ -286,13 +296,12 @@ function Paper({
         ))}
 
       <div className={styles.paperInner}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={drawing.src}
           alt={drawing.caption || 'Untitled drawing by Maz Hermon'}
           className={styles.paperImg}
-          loading="lazy"
-          decoding="async"
+          fill
+          sizes={IMG_SIZES[slot.size]}
         />
       </div>
       {drawing.caption && (
