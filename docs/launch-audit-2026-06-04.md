@@ -102,16 +102,21 @@ canonical + derived OG titles, `sitemap.ts`, `robots.ts`, generated
 `opengraph-image.tsx`, Person + WebSite JSON-LD, landmark fix. Verified against
 a prod server. **Owed by Maz:** real `sameAs` profile URLs (left as TODO).
 
-**Performance — PARTIAL (commit `3ba5cc6`).** Done: `next/dynamic` for all
-Three.js scenes, dropped 4 unused fonts, reduced-motion auto-spin freeze,
-`priority`→`preload`. Home Lighthouse ~45 (intentionally JS-heavy interactive
-site). **Remaining (recommended, not yet done):**
-- `next/image` for the drawing gallery (~3MB → >50% cut) — needs careful
-  visual verification of the 86%-inset composition.
-- IntersectionObserver gating so WebGL scenes pause off-screen.
-- Click-to-load facade for the 5 music embeds.
-- Consider defaulting the home face to `sketch` and loading dust only on user
-  toggle (would keep Three.js off ~70% of first loads) — a design call.
+**Performance — DONE (commits `3ba5cc6`, `7433569`, `acb6913`, `384b6a9`).**
+- `next/dynamic` (ssr:false) for all Three.js scenes; dropped 4 unused fonts;
+  reduced-motion auto-spin freeze; `priority`→`preload`.
+- `next/image` for the drawing gallery — 204KB source → ~24KB at the desktop
+  slot (~88% smaller), WebP/AVIF for capable browsers; ~3MB → a few hundred KB.
+- IntersectionObserver gating: R3F `frameloop` (LifeFigure, FaceParticles3D)
+  and the 2D draw (FaceParticles2D) pause off-screen.
+- Click-to-load facade for the 5 music embeds — /music loads 0 third-party
+  iframes on arrival (was 5).
+
+**Final Lighthouse:** /music perf **91**, /drawing perf **88** (both a11y 100 /
+seo 100 / best-practices 100). Home perf **48**, a11y 96 (the decorative
+watermark) — moderate by design: it's the interactive face/particles/GSAP
+showcase. **Only optional remainder:** default the home face to `sketch` so
+Three.js stays off ~70% of first loads — a deliberate design/UX call, left to Maz.
 
 ## Still owed (manual / human)
 - Keyboard-only walkthrough + screen-reader spot check (axe ≠ full AA).
