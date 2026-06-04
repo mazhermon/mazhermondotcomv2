@@ -875,6 +875,22 @@ export default function LifeFigure({
     [onPopulationChange],
   )
 
+  // Pause the render loop (and the physics sim) whenever the figure is off
+  // screen, so a mid-page canvas doesn't burn GPU/CPU while you read the rest
+  // of the page. Starts active so it paints immediately on mount.
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(true)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      ([entry]) => setActive(entry.isIntersecting),
+      { rootMargin: '200px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const dragRef = useRef<DragRotation>({
     rotX: 0,
     rotY: 0,
@@ -943,13 +959,18 @@ export default function LifeFigure({
 
   return (
     <div
+      ref={wrapRef}
       className={`${styles.root}${fill ? ` ${styles.fill}` : ''}${className ? ` ${className}` : ''}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
     >
-      <Canvas camera={{ position: [0, 0, 3.4], fov: 38 }} dpr={[1, 1.5]}>
+      <Canvas
+        frameloop={active ? 'always' : 'never'}
+        camera={{ position: [0, 0, 3.4], fov: 38 }}
+        dpr={[1, 1.5]}
+      >
         <ambientLight intensity={0.55} />
         <directionalLight position={[2, 3, 4]} intensity={0.7} />
         <directionalLight position={[-3, -2, -1]} intensity={0.25} color="#88aaff" />

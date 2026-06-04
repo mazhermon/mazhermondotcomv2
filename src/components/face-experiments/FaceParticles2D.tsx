@@ -49,6 +49,9 @@ export default function FaceParticles2D({
   const [ready, setReady] = useState(false)
   const startedAtRef = useRef(0)
   const clickRef = useRef<{ at: number; cx: number; cy: number } | null>(null)
+  // Skip the per-particle draw while the canvas is off screen (the rAF keeps
+  // ticking cheaply so it resumes instantly).
+  const visibleRef = useRef(true)
 
   useEffect(() => {
     let cancelled = false
@@ -103,6 +106,17 @@ export default function FaceParticles2D({
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
 
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              visibleRef.current = entry.isIntersecting
+            },
+            { rootMargin: '200px' },
+          )
+        : null
+    io?.observe(canvas)
+
     const onClick = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect()
       const sx = e.clientX - rect.left
@@ -123,6 +137,7 @@ export default function FaceParticles2D({
 
     const tick = () => {
       raf = requestAnimationFrame(tick)
+      if (!visibleRef.current) return
       const particles = particlesRef.current
       const elapsed = (performance.now() - startedAtRef.current) / 1000
       const click = clickRef.current
@@ -181,6 +196,7 @@ export default function FaceParticles2D({
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      io?.disconnect()
       canvas.removeEventListener('click', onClick)
     }
   }, [ready, radius, filter, yOffset])

@@ -223,6 +223,20 @@ export default function FaceParticles3D({
   const particlesRef = useRef<ParticleState[]>([])
   const [particleCount, setParticleCount] = useState(0)
   const [startedAt, setStartedAt] = useState(0)
+
+  // Pause the WebGL render loop when the canvas scrolls off screen.
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(true)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      ([entry]) => setActive(entry.isIntersecting),
+      { rootMargin: '200px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const clickRef = useRef<{ at: number; x: number; y: number; z: number } | null>(
     null,
   )
@@ -321,6 +335,7 @@ export default function FaceParticles3D({
 
   return (
     <div
+      ref={wrapRef}
       className={className}
       style={{
         width: '100%',
@@ -335,6 +350,7 @@ export default function FaceParticles3D({
       onPointerCancel={handlePointerEnd}
     >
       <Canvas
+        frameloop={active ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 36 }}
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
