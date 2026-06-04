@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import styles from './MusicEmbed.module.css'
 
 /* ── MusicEmbed ────────────────────────────────────────────
@@ -88,33 +89,41 @@ export default function MusicEmbed({
       : null
   const hasPlayer = Boolean(bandcampEmbed || soundcloudUrl)
 
-  // SoundCloud is the preferred player when available — its visual mode
-  // shows the artwork and integrates with the artist's stream. Bandcamp
-  // is the fallback for releases that don't have a SoundCloud equivalent.
-  if (soundcloudUrl) {
+  // SoundCloud is the preferred player when available — its visual mode shows
+  // the artwork and integrates with the artist's stream. Bandcamp is the
+  // fallback. Either way we render a lightweight facade first and only mount
+  // the third-party iframe (its own JS, fonts, artwork) when the visitor
+  // clicks — no third-party weight on /music until someone wants to listen.
+  const [loaded, setLoaded] = useState(false)
+  if (hasPlayer) {
+    const src = soundcloudUrl ? soundcloudSrc(soundcloudUrl, big) : bandcampEmbed!
+    const allow = soundcloudUrl
+      ? 'autoplay; encrypted-media'
+      : 'encrypted-media; fullscreen'
     return (
       <div className={`${styles.embed} ${big ? styles.big : ''}`}>
-        <iframe
-          title={`${alias} — ${title}`}
-          src={soundcloudSrc(soundcloudUrl, big)}
-          className={styles.iframe}
-          loading="lazy"
-          allow="autoplay; encrypted-media"
-        />
-      </div>
-    )
-  }
-
-  if (bandcampEmbed) {
-    return (
-      <div className={`${styles.embed} ${big ? styles.big : ''}`}>
-        <iframe
-          title={`${alias} — ${title}`}
-          src={bandcampEmbed}
-          className={styles.iframe}
-          loading="lazy"
-          allow="encrypted-media; fullscreen"
-        />
+        {loaded ? (
+          <iframe
+            title={`${alias} — ${title}`}
+            src={src}
+            className={styles.iframe}
+            loading="lazy"
+            allow={allow}
+          />
+        ) : (
+          <button
+            type="button"
+            className={styles.facade}
+            onClick={() => setLoaded(true)}
+            aria-label={`Load the player for ${title} by ${alias}`}
+          >
+            <span className={styles.facadeLabel}>{alias.toUpperCase()}</span>
+            <span className={styles.facadeTitle}>{title}</span>
+            <span className={styles.facadePlay} aria-hidden="true">
+              ▶ Play
+            </span>
+          </button>
+        )}
       </div>
     )
   }

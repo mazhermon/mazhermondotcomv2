@@ -16,6 +16,71 @@
   height: 360px;
 }
 
+/* ── Click-to-load facade ─────────────────────────────────────
+   Same footprint as the iframe (no layout shift on swap); clicking
+   mounts the real third-party player. */
+.facade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 166px;
+  padding: 1.4rem;
+  background: rgba(10, 10, 10, 0.03);
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--brut-ink, #0a0a0a);
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.embed.big .facade {
+  height: 360px;
+  padding: 2rem;
+}
+
+.facade:hover {
+  background: rgba(10, 10, 10, 0.06);
+}
+
+.facade:focus-visible {
+  background: rgba(10, 10, 10, 0.06);
+  outline: 2px solid var(--brut-ink, #0a0a0a);
+  outline-offset: -2px;
+}
+
+.facadeLabel {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--brut-ink-soft, rgba(10, 10, 10, 0.68));
+}
+
+.facadeTitle {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  color: var(--brut-ink, #0a0a0a);
+}
+
+.facadePlay {
+  margin-top: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brut-ink, #0a0a0a);
+  border-bottom: 1px solid var(--accent, currentColor);
+  padding-bottom: 0.15rem;
+}
+
 /* ── Placeholder card for releases without an embeddable URL ── */
 
 .placeholder {
