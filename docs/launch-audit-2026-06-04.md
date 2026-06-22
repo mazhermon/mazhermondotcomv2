@@ -1,5 +1,9 @@
 # Launch Audit — Accessibility · SEO · Performance
 
+> **Superseded for current work by `docs/ship-plan-2026-06-23.md`.** This audit (a11y/SEO/perf,
+> all closed) remains the record of those workstreams. The 2026-06-23 ship plan is the active
+> driver toward merge + launch (impeccable design overhaul, Mazmatics→home chapter, /drawing fill).
+
 **Date:** 2026-06-04
 **Scope:** the 5 launch routes — `/`, `/code`, `/music`, `/mazmatics`, `/drawing`
 **Tooling:** axe-core 4 (Deque — WCAG 2.1 A/AA), Lighthouse 12.8 (Google), manual code review.

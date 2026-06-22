@@ -385,6 +385,10 @@
   background: var(--paper);
 }
 
+.gallery[data-tone='bone'] {
+  background: var(--bone);
+}
+
 /* Hairline between tone changes for crispness; suppress between
    paired dark sections so they read as one block. */
 .hero + .gallery,
@@ -651,7 +655,66 @@
   color: var(--ink);
 }
 
-/* ── § III Drawing stage ─────────────────────────────────── */
+/* ── § III Mazmatics stage ───────────────────────────────── */
+
+.bookPlate {
+  position: relative;
+  z-index: 1;
+  width: min(58vmin, 580px);
+  padding: clamp(2.4rem, 5.5vw, 4rem);
+  background: rgba(26, 24, 20, 0.03);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.bookLabel {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.bookTitle {
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.bookMedium {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bookBlurb {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0;
+}
+
+.bookLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin-top: 0.2rem;
+}
+
+/* ── § IV Drawing stage ──────────────────────────────────── */
 
 .paperFrame {
   position: relative;

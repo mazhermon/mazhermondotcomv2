@@ -77,11 +77,6 @@ const MOOD_WEIGHTS: Array<[Mood, number]> = [
   ['grumpy', 15],
 ]
 
-const VIEW_WEIGHTS: Array<[FaceView, number]> = [
-  ['particles2d', 50],
-  ['sketch', 30],
-  ['particles3d', 20],
-]
 
 function weightedPick<T>(weights: Array<[T, number]>): T {
   const total = weights.reduce((sum, [, w]) => sum + w, 0)
@@ -361,6 +356,7 @@ const STAMP_HERO = [3,2,1,2,3, 2,1,0,1,2, 1,0,1,0,1, 2,1,0,1,2, 3,2,1,2,3] as co
 const STAMP_CODE = [0,0,1,0,0, 0,1,1,1,0, 1,1,1,1,1, 0,1,1,1,0, 0,0,1,0,0] as const
 const STAMP_MUSIC = [1,0,1,0,1, 0,2,1,2,0, 1,1,1,1,1, 0,2,1,2,0, 1,0,1,0,1] as const
 const STAMP_DRAWING = [3,3,2,1,1, 3,2,1,1,2, 2,1,1,2,3, 1,1,2,3,3, 1,2,3,3,0] as const
+const STAMP_MAZMATICS = [1,0,1,0,1, 0,0,0,0,0, 1,0,1,0,1, 0,0,0,0,0, 1,0,1,0,1] as const
 
 /* ── Page ─────────────────────────────────────────────────────── */
 
@@ -459,15 +455,15 @@ export default function Home({ drawings = [] }: HomeProps) {
   /* Weighted-random initial mood + view, run once on mount after
    * hydration so SSR markup matches. Sets mood AND faceMood together so
    * we don't fire the expression-change ping just for the load pick. */
+  /* View stays 'sketch' by default — Three.js only loads when the user
+   * explicitly switches to dotty/spacey, keeping the initial bundle lighter. */
   const randomisedRef = useRef(false)
   useEffect(() => {
     if (randomisedRef.current) return
     randomisedRef.current = true
     const m = weightedPick(MOOD_WEIGHTS)
-    const v = weightedPick(VIEW_WEIGHTS)
     setMood(m)
     setFaceMood(m)
-    setView(v)
   }, [])
 
   const featuredDrawing = drawings[0]
@@ -729,7 +725,74 @@ export default function Home({ drawings = [] }: HomeProps) {
         </aside>
       </section>
 
-      {/* ── § III — Drawing (paper) ──────────────────────────── */}
+      {/* ── § III — Mazmatics (bone surface) ────────────────── */}
+      <section
+        className={styles.gallery}
+        data-tone="bone"
+        style={{ '--accent': '#6B4FBB' } as React.CSSProperties}
+      >
+        <div className={styles.galleryStage}>
+          <span className={styles.galleryNum} aria-hidden="true">
+            03
+          </span>
+          <article className={styles.bookPlate}>
+            <p className={styles.bookLabel}>MAZMATICS · VOL. 01</p>
+            <p className={styles.bookTitle}>
+              Fun Maths
+              <br />
+              <em>4 Kids.</em>
+            </p>
+            <p className={styles.bookMedium}>
+              96 PAGES · FULL COLOUR · AGES 7&ndash;10
+            </p>
+            <p className={styles.bookBlurb}>
+              Story-led, drawing-first activities, codes, and quiet humour
+              for kids who&apos;d rather doodle than drill.
+            </p>
+            <div className={styles.bookLinks}>
+              <a
+                href="https://mazmatics.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.releaseInlineLink}
+              >
+                mazmatics.com {'↗'}
+              </a>
+              <a
+                href="https://nzstats.mazmatics.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.releaseInlineLink}
+              >
+                nzstats.mazmatics.com {'↗'}
+              </a>
+            </div>
+          </article>
+        </div>
+        <aside className={styles.galleryLabel}>
+          <div className={styles.plateRow}>
+            <p className={styles.plate}>III</p>
+            <PixelStamp pattern={STAMP_MAZMATICS} />
+            <span className={styles.accentDot} aria-hidden="true" />
+          </div>
+          <p className={styles.galleryEyebrow}>§ 03 · MAZMATICS</p>
+          <h2 className={styles.galleryTitle}>Past the wobble.</h2>
+          <p className={styles.galleryMedium}>
+            Book · mazmatics.com · out now
+          </p>
+          <p className={styles.galleryNote}>
+            A story-led, drawing-first maths project for kids aged
+            7&ndash;10 who&apos;d rather doodle than drill. Volume 01 is
+            96 pages of activities, codes, and quiet humour.
+          </p>
+          <Link href="/mazmatics" className={styles.galleryLink}>
+            Open the project
+            <span className={styles.linkArrow}>&rarr;</span>
+          </Link>
+        </aside>
+      </section>
+
+      {/* ── § IV — Drawing (paper) ───────────────────────────── */}
       <section
         className={`${styles.gallery} ${styles.galleryFlip}`}
         data-tone="paper"
@@ -737,7 +800,7 @@ export default function Home({ drawings = [] }: HomeProps) {
       >
         <div className={styles.galleryStage}>
           <span className={styles.galleryNum} aria-hidden="true">
-            03
+            04
           </span>
           {featuredDrawing ? (
             <figure className={styles.paperFrame}>
@@ -762,11 +825,11 @@ export default function Home({ drawings = [] }: HomeProps) {
         </div>
         <aside className={styles.galleryLabel}>
           <div className={styles.plateRow}>
-            <p className={styles.plate}>III</p>
+            <p className={styles.plate}>IV</p>
             <PixelStamp pattern={STAMP_DRAWING} />
             <span className={styles.accentDot} aria-hidden="true" />
           </div>
-          <p className={styles.galleryEyebrow}>§ 03 · DRAWING</p>
+          <p className={styles.galleryEyebrow}>§ 04 · DRAWING</p>
           <h2 className={styles.galleryTitle}>Loose Sheets.</h2>
           <p className={styles.galleryMedium}>Pen · paper · ongoing</p>
           <p className={styles.galleryNote}>
