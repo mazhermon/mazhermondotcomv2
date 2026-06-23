@@ -903,9 +903,11 @@ export default function LifeFigure({
   })
 
   const handlePointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
+    () => {
       audio.resume()
-      e.currentTarget.setPointerCapture(e.pointerId)
+      // Do NOT call setPointerCapture here — capturing on the wrapper div
+      // redirects pointerup away from the canvas, so R3F's raycaster never
+      // fires onClick on the instancedMesh and dot-break stops working.
       const drag = dragRef.current
       drag.active = true
       drag.bonusVelX = 0
@@ -931,10 +933,7 @@ export default function LifeFigure({
   )
 
   const handlePointerEnd = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId)
-      }
+    () => {
       const drag = dragRef.current
       const elapsed = performance.now() - drag.lastMoveTime
       if (elapsed < 80) {

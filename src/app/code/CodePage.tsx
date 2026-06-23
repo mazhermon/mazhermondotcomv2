@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
+import { useAudioGate } from '@/components/audio/AudioGate'
 
 // Code-split the WebGL figure and the Web-Audio synth grid out of the entry
 // bundle (three/R3F is heavy); they're client-only, so ssr:false.
@@ -38,6 +39,7 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
 const ACCENT = '#C25A1A'
 
 export default function CodePage() {
+  const gate = useAudioGate()
   const featured = featuredProject('code')
   const others = CODE_PROJECTS.filter((p) => p.id !== featured?.id)
 
@@ -84,13 +86,39 @@ export default function CodePage() {
               conference talk. Built because something would not let go.
             </p>
           </div>
-          <figure className={styles.heroFigure} aria-hidden="true">
-            <div className={styles.heroFigureCanvas}>
-              <LifeFigure initialDotCount={80} themeId="pentatonic" fill />
+          <figure className={styles.heroFigure}>
+            <div className={styles.heroFigureCanvas} aria-hidden="true">
+              <LifeFigure
+                initialDotCount={80}
+                themeId="pentatonic"
+                fill
+                muted={!gate.enabled}
+              />
             </div>
-            <figcaption className={styles.heroFigureCap}>
+            <figcaption className={styles.heroFigureCap} aria-hidden="true">
               FIG. 01 — drag to spin, click any dot to break it
             </figcaption>
+            <div className={styles.soundRow}>
+              <button
+                type="button"
+                onClick={gate.toggle}
+                aria-pressed={gate.enabled}
+                aria-label={gate.enabled ? 'Sound on — click to mute' : 'Enable sound for the figure'}
+                className={styles.soundToggle}
+                data-active={gate.enabled || undefined}
+              >
+                <svg viewBox="0 0 22 14" className={styles.soundIcon} aria-hidden="true">
+                  <rect x="0" y="6" width="2" height="2" />
+                  <rect x="3" y="5" width="2" height="4" />
+                  <rect x="6" y="3" width="2" height="8" />
+                  <rect x="9" y="1" width="2" height="12" />
+                  <rect x="12" y="3" width="2" height="8" />
+                  <rect x="15" y="5" width="2" height="4" />
+                  <rect x="18" y="6" width="2" height="2" />
+                </svg>
+                <span>{gate.enabled ? 'SOUND ON' : 'BETTER WITH SOUND'}</span>
+              </button>
+            </div>
           </figure>
         </section>
 
