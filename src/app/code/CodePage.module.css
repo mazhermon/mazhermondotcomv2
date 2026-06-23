@@ -147,6 +147,7 @@
 }
 
 .heroFigureCanvas {
+  position: relative; /* contains the fill-mode LifeFigure (position:absolute) */
   width: min(78vmin, 720px);
   aspect-ratio: 1;
   margin: 0 auto;
