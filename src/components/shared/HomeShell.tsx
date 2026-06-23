@@ -28,7 +28,6 @@ export default function HomeShell({ drawings = [] }: HomeShellProps = {}) {
   const [mood, setMood] = useState<Mood>('happy')
   const [colourIndex, setColourIndex] = useState(0)
   const [soundIndex, setSoundIndex] = useState(0)
-  const [flipKey, setFlipKey] = useState(0)
   const [view, setView] = useState<'sketch' | 'particles2d' | 'particles3d'>(
     'sketch',
   )
@@ -51,7 +50,6 @@ export default function HomeShell({ drawings = [] }: HomeShellProps = {}) {
       setMood(nextMood)
       setColourIndex(preset.colourIndex)
       setSoundIndex(preset.soundIndex)
-      setFlipKey((k) => k + 1)
       // Mood pills always pop us back to the sketch face. Particle
       // moods (dotty, spacey) are the only way into dust mode.
       setView('sketch')
@@ -68,13 +66,6 @@ export default function HomeShell({ drawings = [] }: HomeShellProps = {}) {
       announce(`Face switched to ${label}`)
     },
     [announce],
-  )
-
-  const handleSchemeChange = useCallback(
-    (i: number) => {
-      if (i !== colourIndex) setColourIndex(i)
-    },
-    [colourIndex],
   )
 
   const tokens = schemeTokens(COLOUR_SCHEMES[colourIndex]) as CSSProperties
@@ -97,12 +88,10 @@ export default function HomeShell({ drawings = [] }: HomeShellProps = {}) {
       <Hero
         mood={mood}
         colourIndex={colourIndex}
-        flipKey={flipKey}
         view={view}
         dust2D={dust2D}
         dust3D={dust3D}
         onMoodChange={setMood}
-        onSchemeChange={handleSchemeChange}
         onMoodPresetSelect={handleMoodPresetSelect}
         onViewChange={handleViewChange}
         onDust2DChange={setDust2D}

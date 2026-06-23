@@ -12,11 +12,11 @@ vi.mock('gsap', () => ({
 vi.mock('@/components/face/use-face-animation', () => ({
   useFaceAnimation: () => ({
     triggerFlip: vi.fn(),
-    getSchemeIndex: vi.fn(() => 0),
+    getColourIndex: vi.fn(() => 0),
   }),
 }))
 vi.mock('@/components/face/use-mouse-tracking', () => ({
-  useMouseTracking: () => ({ leftPupilRef: { current: null }, rightPupilRef: { current: null } }),
+  useMouseTracking: () => ({ leftPupilRef: { current: null }, rightPupilRef: { current: null }, lockPupils: vi.fn() }),
 }))
 vi.mock('@/components/face/use-mood-animation', () => ({
   useMoodAnimation: vi.fn(),
@@ -25,9 +25,7 @@ vi.mock('@/components/face/use-mood-animation', () => ({
 const defaultProps = {
   mood: 'happy' as const,
   colourIndex: 0,
-  flipKey: 0,
   onMoodChange: vi.fn(),
-  onSchemeChange: vi.fn(),
   playNote: vi.fn(),
 }
 

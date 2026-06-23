@@ -14,12 +14,10 @@ import styles from './Hero.module.css'
 interface HeroProps {
   mood: Mood
   colourIndex: number
-  flipKey: number
   view: FaceView
   dust2D: DustSettings
   dust3D: DustSettings
   onMoodChange: (m: Mood) => void
-  onSchemeChange: (i: number) => void
   onMoodPresetSelect: (m: Mood) => void
   onViewChange: (v: FaceView) => void
   onDust2DChange: (next: DustSettings) => void
@@ -30,12 +28,10 @@ interface HeroProps {
 export default function Hero({
   mood,
   colourIndex,
-  flipKey,
   view,
   dust2D,
   dust3D,
   onMoodChange,
-  onSchemeChange,
   onMoodPresetSelect,
   onViewChange,
   onDust2DChange,
@@ -60,9 +56,7 @@ export default function Hero({
               heroRef={heroRef}
               mood={mood}
               colourIndex={colourIndex}
-              flipKey={flipKey}
               onMoodChange={onMoodChange}
-              onSchemeChange={onSchemeChange}
               playNote={playNote}
             />
           )}

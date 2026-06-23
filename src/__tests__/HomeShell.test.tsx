@@ -30,7 +30,6 @@ vi.mock('@/components/face/use-face-animation', () => ({
   useFaceAnimation: () => ({
     triggerFlip: vi.fn(),
     getColourIndex: vi.fn(() => 0),
-    getIsFlipped: vi.fn(() => false),
   }),
 }))
 

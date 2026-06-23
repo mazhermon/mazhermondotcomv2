@@ -103,7 +103,7 @@ describe('useMouseTracking — lockPupils', () => {
     document.body.removeChild(svgEl)
   })
 
-  it('lockPupils negates the X transform when the face is flipped', () => {
+  it('lockPupils applies the same transform to both pupils', () => {
     const svgEl = makeSvg()
     const svgRef = { current: svgEl }
 
@@ -114,8 +114,6 @@ describe('useMouseTracking — lockPupils', () => {
         rightEyeCentre: { x: 248.25, y: 168.19 },
         maxRadius: 4,
         enabled: true,
-        isFlipped: () => true,
-        flipCentreX: 222.625,
       }),
     )
 
@@ -128,10 +126,8 @@ describe('useMouseTracking — lockPupils', () => {
       result.current.lockPupils(2, -3, 5000)
     })
 
-    // Local transform must negate X so the parent's scaleX(-1) renders the
-    // intended world-space direction.
-    expect(leftCircle.getAttribute('transform')).toBe('translate(-2, -3)')
-    expect(rightCircle.getAttribute('transform')).toBe('translate(-2, -3)')
+    expect(leftCircle.getAttribute('transform')).toBe('translate(2, -3)')
+    expect(rightCircle.getAttribute('transform')).toBe('translate(2, -3)')
 
     document.body.removeChild(svgEl)
   })

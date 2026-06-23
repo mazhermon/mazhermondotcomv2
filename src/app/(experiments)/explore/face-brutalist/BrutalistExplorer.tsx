@@ -31,19 +31,13 @@ function VariantState({
   layout: Layout
 }) {
   const [mood, setMood] = useState<Mood>('happy')
-  const [colourIndex, setColourIndex] = useState(0)
-  const [flipKey, setFlipKey] = useState(0)
+  const colourIndex = 0
   const [view, setView] = useState<FaceView>('sketch')
   const heroRef = useRef<HTMLElement>(null)
 
   const handleMoodChange = useCallback((next: Mood) => setMood(next), [])
-  const handleSchemeChange = useCallback((i: number) => {
-    setColourIndex(i)
-    setFlipKey((k) => k + 1)
-  }, [])
   const handleMoodPreset = useCallback((next: Mood) => {
     setMood(next)
-    setFlipKey((k) => k + 1)
   }, [])
   const playNote = useCallback(() => {}, [])
 
@@ -54,9 +48,7 @@ function VariantState({
           heroRef={heroRef}
           mood={mood}
           colourIndex={colourIndex}
-          flipKey={flipKey}
           onMoodChange={handleMoodChange}
-          onSchemeChange={handleSchemeChange}
           playNote={playNote}
         />
       )}

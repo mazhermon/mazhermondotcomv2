@@ -8,37 +8,6 @@ import type { ColourScheme } from '@/lib/types'
 
 gsap.registerPlugin(useGSAP)
 
-const FLIP_GROUP_ORDER = [
-  'hair',
-  'head_base',
-  'rest_mouth',
-  'rest_brows',
-  'smile_brows',
-  'rest_face',
-  'smile_face',
-  'smile_eyes_bg',
-  'smile_eye-pupils',
-  'smile_eyes',
-  'glasses',
-]
-
-/**
- * Per-flip voicing — successive cheek clicks rotate through these so the
- * sound + timing feel doesn't repeat. `noteOffset` shifts the starting
- * scale degree. `staggerScale` multiplies the base 0.1s stagger per group.
- */
-interface FlipVoicing {
-  noteOffset: number
-  staggerScale: number
-}
-
-const FLIP_VOICINGS: FlipVoicing[] = [
-  { noteOffset: 0, staggerScale: 1.0 },
-  { noteOffset: 2, staggerScale: 0.85 },
-  { noteOffset: 4, staggerScale: 1.18 },
-  { noteOffset: 1, staggerScale: 0.92 },
-  { noteOffset: 3, staggerScale: 1.08 },
-]
 
 /* Palette stagger groups — each step pops one face group and tweens a
  * slice of the palette CSS variables. Mood-preset path uses this sequence
@@ -76,28 +45,21 @@ const STAGGER_GROUPS: {
 interface UseFaceAnimationOptions {
   containerRef: React.RefObject<HTMLDivElement | null>
   heroRef?: React.RefObject<HTMLElement | null>
-  onStaggerStep?: (index: number) => void
   reducedMotion: boolean
 }
 
-interface TriggerFlipOptions {
-  /** Skip the visual mirror flip — just swap the colour scheme. */
-  instant?: boolean
-  /** Hard-set the palette without any pop animation. Used on mount so the
-   *  first paint already shows the mood-correct colours. */
+interface TriggerSchemeOptions {
+  /** Hard-set the palette without any pop animation. Used on mount. */
   snap?: boolean
 }
 
 export function useFaceAnimation({
   containerRef,
   heroRef,
-  onStaggerStep,
   reducedMotion,
 }: UseFaceAnimationOptions) {
   const isAnimatingRef = useRef(false)
-  const isFlippedRef = useRef(false)
   const colourIndexRef = useRef(0)
-  const voicingRef = useRef(0)
 
   const { contextSafe } = useGSAP({ scope: containerRef })
 
@@ -206,97 +168,31 @@ export function useFaceAnimation({
 
   // contextSafe wraps an event handler, not render-time code — refs are only read on invocation
   // eslint-disable-next-line react-hooks/refs
-  const triggerFlip = contextSafe((targetIndex?: number, options?: TriggerFlipOptions) => {
+  const triggerFlip = contextSafe((targetIndex?: number, options?: TriggerSchemeOptions) => {
     if (isAnimatingRef.current) return
     isAnimatingRef.current = true
 
-    const container = containerRef.current
-    if (!container) return
-
     const nextIndex = targetIndex ?? getNextSchemeIndex(colourIndexRef.current)
     const nextScheme = COLOUR_SCHEMES[nextIndex]
-    const targetScaleX = isFlippedRef.current ? 1 : -1
-    const instant = options?.instant ?? false
+    const snap = options?.snap ?? false
 
-    // SVG viewBox centre — all groups must flip around this shared origin
-    const svgOrigin = '222.625 217.095'
-
-    if (instant) {
-      // Mood-preset path: staggered palette swap with brief per-group pop.
-      // No mirror animation, no notes. Reduced-motion and `snap` both
-      // skip the pop and just hard-apply the palette.
-      const snap = options?.snap ?? false
-      if (reducedMotion || snap) {
-        applyColourScheme(nextScheme)
-        colourIndexRef.current = nextIndex
-        isAnimatingRef.current = false
-        return 0
-      }
-      const totalDur = applyColourSchemeAnimated(nextScheme)
-      colourIndexRef.current = nextIndex
-      gsap.delayedCall(totalDur, () => {
-        isAnimatingRef.current = false
-      })
-      return totalDur
-    }
-
-    if (reducedMotion) {
-      FLIP_GROUP_ORDER.forEach((groupClass) => {
-        const group = container.querySelector(`.${CSS.escape(groupClass)}`)
-        if (group) {
-          gsap.set(group, { scaleX: targetScaleX, svgOrigin })
-        }
-      })
-      isFlippedRef.current = !isFlippedRef.current
+    if (reducedMotion || snap) {
       applyColourScheme(nextScheme)
       colourIndexRef.current = nextIndex
       isAnimatingRef.current = false
-      return
+      return 0
     }
 
-    // Pick this flip's voicing and rotate the index forward — successive
-    // cheek clicks step through the voicing list so timing and notes vary.
-    const voicing = FLIP_VOICINGS[voicingRef.current % FLIP_VOICINGS.length]
-    voicingRef.current += 1
-    const stride = 0.1 * voicing.staggerScale
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        isFlippedRef.current = !isFlippedRef.current
-        colourIndexRef.current = nextIndex
-        isAnimatingRef.current = false
-      },
+    const totalDur = applyColourSchemeAnimated(nextScheme)
+    colourIndexRef.current = nextIndex
+    gsap.delayedCall(totalDur, () => {
+      isAnimatingRef.current = false
     })
-
-    FLIP_GROUP_ORDER.forEach((groupClass, i) => {
-      const group = container.querySelector(`.${CSS.escape(groupClass)}`)
-      if (!group) return
-
-      tl.to(
-        group,
-        {
-          scaleX: targetScaleX,
-          svgOrigin,
-          duration: 0.2,
-          ease: 'power2.inOut',
-          onStart: () => {
-            onStaggerStep?.(i + voicing.noteOffset)
-          },
-        },
-        i * stride,
-      )
-    })
-
-    tl.call(
-      () => applyColourScheme(nextScheme),
-      [],
-      (FLIP_GROUP_ORDER.length * stride) / 2,
-    )
+    return totalDur
   })
 
   return {
     triggerFlip,
     getColourIndex: () => colourIndexRef.current,
-    getIsFlipped: () => isFlippedRef.current,
   }
 }

@@ -369,7 +369,6 @@ export default function Home({ drawings = [] }: HomeProps) {
   // underneath it.
   const [faceMood, setFaceMood] = useState<Mood>('happy')
   const [view, setView] = useState<FaceView>('sketch')
-  const [flipKey, setFlipKey] = useState(0)
   const moodTimerRef = useRef<number | null>(null)
   const [dust2D, setDust2D] = useState<DustSettings>({
     count: 10500,
@@ -427,7 +426,6 @@ export default function Home({ drawings = [] }: HomeProps) {
 
   const handleMood = useCallback((next: Mood) => {
     setMood(next) // updates word + colourIndex immediately
-    setFlipKey((k) => k + 1)
     if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current)
     moodTimerRef.current = window.setTimeout(() => {
       setFaceMood(next)
@@ -487,11 +485,7 @@ export default function Home({ drawings = [] }: HomeProps) {
                 heroRef={heroRef}
                 mood={faceMood}
                 colourIndex={colourIndex}
-                flipKey={flipKey}
                 onMoodChange={handleMood}
-                onSchemeChange={() => {
-                  /* schemes are mood-driven on this page */
-                }}
                 playNote={gatedPlayNote}
               />
             )}

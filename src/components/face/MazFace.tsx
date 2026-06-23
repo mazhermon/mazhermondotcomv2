@@ -14,9 +14,7 @@ interface MazFaceProps {
   heroRef?: React.RefObject<HTMLElement | null>
   mood: Mood
   colourIndex: number
-  flipKey: number
   onMoodChange: (nextMood: Mood) => void
-  onSchemeChange: (nextIndex: number) => void
   playNote: (index: number) => void
 }
 
@@ -38,9 +36,7 @@ export default function MazFace({
   heroRef,
   mood,
   colourIndex,
-  flipKey,
   onMoodChange,
-  onSchemeChange,
   playNote,
 }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -60,45 +56,26 @@ export default function MazFace({
     () => false,
   )
 
-  // onStaggerStep fires once per FLIP_GROUP_ORDER step during the mirror
-  // flip animation — gives the cheek-click flip its own staggered note pattern.
-  // Mood-preset selection is handled via the `instant` option on triggerFlip
-  // and never invokes this callback.
-  const { triggerFlip, getColourIndex, getIsFlipped } = useFaceAnimation({
+  const { triggerFlip, getColourIndex } = useFaceAnimation({
     containerRef,
     heroRef,
-    onStaggerStep: (i) => playNote(i),
     reducedMotion,
   })
 
-  // Trigger flip-or-instant-recolour whenever colourIndex or flipKey changes.
-  // flipKey is bumped by mood-preset selection — when it changes we apply the
-  // palette without the mirror animation. Cheek clicks change colourIndex
-  // alone, which we treat as a request for the full flip animation.
-  //
-  // We use `applied` instead of a mount flag so strict-mode double-effects
-  // don't accidentally trigger a real flip on the second setup pass: if the
-  // (colourIndex, flipKey) pair we just applied is unchanged, no-op.
-  const appliedRef = useRef<{ colourIndex: number; flipKey: number } | null>(null)
+  // Snap into the mood-correct palette on mount; animate on subsequent changes.
+  // appliedRef guards against strict-mode double-fire on the mount effect.
+  const appliedRef = useRef<number | null>(null)
   useEffect(() => {
-    const applied = appliedRef.current
-    if (applied === null) {
-      // First real apply — snap into the mood-correct palette without any pop.
-      appliedRef.current = { colourIndex, flipKey }
-      triggerFlip(colourIndex, { instant: true, snap: true })
+    if (appliedRef.current === null) {
+      appliedRef.current = colourIndex
+      triggerFlip(colourIndex, { snap: true })
       return
     }
-    if (applied.colourIndex === colourIndex && applied.flipKey === flipKey) {
-      return // strict-mode re-run; nothing genuinely changed
-    }
-    const isMoodPresetChange = flipKey !== applied.flipKey
-    appliedRef.current = { colourIndex, flipKey }
-    triggerFlip(colourIndex, { instant: isMoodPresetChange })
-    // Any external mood-preset selection counts as interaction — dismiss the
-    // "Click my face to play" hint so it doesn't linger after the user has
-    // already started engaging from the controls.
-    if (isMoodPresetChange) setHasInteracted(true)
-  }, [colourIndex, flipKey]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (appliedRef.current === colourIndex) return
+    appliedRef.current = colourIndex
+    triggerFlip(colourIndex)
+    setHasInteracted(true)
+  }, [colourIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { leftPupilRef, rightPupilRef, lockPupils } = useMouseTracking({
     svgRef,
@@ -106,8 +83,6 @@ export default function MazFace({
     rightEyeCentre: { x: 248.25, y: 168.19 },
     maxRadius: 4,
     enabled: !reducedMotion,
-    isFlipped: getIsFlipped,
-    flipCentreX: 222.625,
   })
 
   useMoodAnimation({ containerRef, mood, reducedMotion })
@@ -171,11 +146,8 @@ export default function MazFace({
       if (!hasInteracted) setHasInteracted(true)
 
       if (region === 'cheek') {
-        // Cheek-click triggers the mirror-flip animation against the current
-        // scheme. This used to cycle palettes but on the mood-driven home
-        // the scheme is owned by the parent, so we just flip-and-play.
         triggerFlip(getColourIndex())
-        announce('Face flipped')
+        announce('Colour scheme changed')
       } else if (region === 'eye' || region === 'mouth') {
         const nextMood = getNextMood(mood)
         onMoodChange(nextMood)
@@ -230,7 +202,7 @@ export default function MazFace({
             <ellipse cx="248.25" cy="169" rx="17" ry="9" />
           </clipPath>
         </defs>
-        <g className="head_base" data-region="cheek" tabIndex={0} role="button" aria-label="Change colour scheme and flip face">
+        <g className="head_base" data-region="cheek" tabIndex={0} role="button" aria-label="Change colour scheme">
             <path className="cls-1" d="M135.5,36.6a1,1,0,0,0,.41.67C135.66,36.59,135.5,36.2,135.5,36.6Z" transform="translate(0 -5.27)" />
             <path className="cls-2" d="M408.79,354.86s-26.2-22.92-33.84-27.29-22.93-10.92-27.29-13.1-15.28-2.18-17.47-4.36-1.09-9.83-5.45-7.65-14.19-4.36-14.19-4.36l-14.19-5.46-7.77-3.28L171.92,285s-25.11,13.1-28.38,17.46-14.19,5.46-17.47,7.65-20.74,15.28-26.19,17.46S80.23,334.12,77,337.39s-13.09,2.19-26.19,14.19-37.12,19.65-38.21,27.29S0,439.45,0,439.45H445.25S418.61,362.5,408.79,354.86Z" transform="translate(0 -5.27)" />
             <path className="cls-3" d="M155.5,283.6v28s-4,11-3,16,8,49,42,73,71-3,81-18,36-58,13-81l-11-4-1-27Z" transform="translate(0 -5.27)" />
