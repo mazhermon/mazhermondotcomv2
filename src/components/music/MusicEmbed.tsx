@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useInView } from '@/lib/use-in-view'
 import styles from './MusicEmbed.module.css'
 
 /* ── MusicEmbed ────────────────────────────────────────────
@@ -89,19 +90,20 @@ export default function MusicEmbed({
       : null
   const hasPlayer = Boolean(bandcampEmbed || soundcloudUrl)
 
-  // SoundCloud is the preferred player when available — its visual mode shows
-  // the artwork and integrates with the artist's stream. Bandcamp is the
-  // fallback. Either way we render a lightweight facade first and only mount
-  // the third-party iframe (its own JS, fonts, artwork) when the visitor
-  // clicks — no third-party weight on /music until someone wants to listen.
-  const [loaded, setLoaded] = useState(false)
+  // Load the third-party iframe when the embed scrolls near the viewport —
+  // players are ready to play without a click. The facade is the pre-load
+  // placeholder; clicking it forces an immediate load (fallback / impatient
+  // users). No third-party weight until the embed is within 300px of view.
+  const [wrapRef, inView] = useInView<HTMLDivElement>({ rootMargin: '300px' })
+  const [forced, setForced] = useState(false)
+  const loaded = inView || forced
   if (hasPlayer) {
     const src = soundcloudUrl ? soundcloudSrc(soundcloudUrl, big) : bandcampEmbed!
     const allow = soundcloudUrl
       ? 'autoplay; encrypted-media'
       : 'encrypted-media; fullscreen'
     return (
-      <div className={`${styles.embed} ${big ? styles.big : ''}`}>
+      <div ref={wrapRef} className={`${styles.embed} ${big ? styles.big : ''}`}>
         {loaded ? (
           <iframe
             title={`${alias} — ${title}`}
@@ -114,7 +116,7 @@ export default function MusicEmbed({
           <button
             type="button"
             className={styles.facade}
-            onClick={() => setLoaded(true)}
+            onClick={() => setForced(true)}
             aria-label={`Load the player for ${title} by ${alias}`}
           >
             <span className={styles.facadeLabel}>{alias.toUpperCase()}</span>
