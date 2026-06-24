@@ -1,0 +1,129 @@
+.nudge {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 1000;
+  width: min(320px, calc(100vw - 2rem));
+  background: var(--bone, #ecebe6);
+  color: var(--ink, #1a1814);
+  border: 2px solid var(--ink, #1a1814);
+  box-shadow: 6px 6px 0 rgba(26, 24, 20, 0.16);
+  padding: 1rem 1.1rem 1.1rem;
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
+  animation: nudgeIn 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes nudgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--ink-soft, rgba(26, 24, 20, 0.68));
+  cursor: pointer;
+  border-radius: 4px;
+}
+.close:hover,
+.close:focus-visible {
+  color: var(--ink, #1a1814);
+}
+.close:focus-visible {
+  outline: 2px solid var(--ink, #1a1814);
+  outline-offset: 2px;
+}
+.closeIcon {
+  width: 12px;
+  height: 12px;
+}
+
+.eyebrow {
+  margin: 0 0 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft, rgba(26, 24, 20, 0.68));
+}
+
+.body {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  max-width: 30ch;
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--ink, #1a1814);
+  color: var(--bone, #ecebe6);
+  border: 2px solid var(--ink, #1a1814);
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+.primary:hover,
+.primary:focus-visible {
+  background: var(--accent, #c25a1a);
+  border-color: var(--accent, #c25a1a);
+}
+.primary:focus-visible {
+  outline: 2px solid var(--ink, #1a1814);
+  outline-offset: 2px;
+}
+.wave {
+  width: 18px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.secondary {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 0;
+  color: var(--ink-soft, rgba(26, 24, 20, 0.68));
+  cursor: pointer;
+  padding: 0.5rem 0.2rem;
+}
+.secondary:hover,
+.secondary:focus-visible {
+  color: var(--ink, #1a1814);
+}
+.secondary:focus-visible {
+  outline: 2px solid var(--ink, #1a1814);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge {
+    animation: none;
+  }
+}

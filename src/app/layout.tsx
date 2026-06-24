@@ -6,6 +6,7 @@ import {
 } from 'next/font/google'
 import './globals.css'
 import { AudioGateProvider } from '@/components/audio/AudioGate'
+import SoundNudge from '@/components/audio/SoundNudge'
 
 const quicksand = Quicksand({
   subsets: ['latin'],
@@ -102,7 +103,10 @@ export default function RootLayout({
         {/* No <main> wrapper here: each page owns its own landmarks
             (SiteNav <header> + a single page <main>), so wrapping would
             create a duplicate/nested main landmark. */}
-        <AudioGateProvider>{children}</AudioGateProvider>
+        <AudioGateProvider>
+          {children}
+          <SoundNudge />
+        </AudioGateProvider>
       </body>
     </html>
   )
