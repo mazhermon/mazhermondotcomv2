@@ -26,6 +26,7 @@
     sans-serif;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .main {
@@ -265,6 +266,8 @@
 /* ── Foot ─────────────────────────────────────────────────── */
 
 .foot {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   padding: 1.4rem clamp(1.5rem, 5vw, 4rem);
@@ -278,4 +281,26 @@
 
 .footFin {
   color: var(--ink);
+}
+
+/* ── Lindy — decorative character peeking up into the page ─── */
+
+.lindy {
+  position: fixed;
+  right: clamp(-44px, -2vw, -12px);
+  bottom: -8px;
+  width: clamp(150px, 20vw, 300px);
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  /* Sits behind content; the page background is bone so the b/w line art
+     reads as a soft companion looking up at the text. */
+}
+
+/* On narrow screens the character crowds the single-column text — hide it. */
+@media (max-width: 640px) {
+  .lindy {
+    display: none;
+  }
 }

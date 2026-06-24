@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import SiteNav from '@/components/layout/SiteNav'
 import styles from './MazmaticsPage.module.css'
 
@@ -107,6 +108,16 @@ export default function MazmaticsPage() {
         <p>AUCKLAND · 2026</p>
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
+
+      <Image
+        src="/img/mazmatics/lindy.png"
+        alt=""
+        aria-hidden="true"
+        width={340}
+        height={405}
+        className={styles.lindy}
+        priority={false}
+      />
     </div>
   )
 }
