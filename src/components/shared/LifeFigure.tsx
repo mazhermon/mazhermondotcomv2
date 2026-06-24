@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './LifeFigure.module.css'
@@ -802,6 +802,14 @@ function Sim({
   )
 }
 
+function CameraRig({ targetRef }: { targetRef: { current: number } }) {
+  const { camera } = useThree()
+  useFrame((_, delta) => {
+    camera.position.z += (targetRef.current - camera.position.z) * Math.min(1, delta * 6)
+  })
+  return null
+}
+
 function spawnShatter(
   dots: Dot[],
   shape: ShapeData,
@@ -846,6 +854,10 @@ export interface LifeFigureProps {
   lineColor?: string
   /** Wireframe opacity. */
   lineOpacity?: number
+  /** Initial camera Z distance. Smaller = more zoomed in. Default: 2.6. */
+  cameraDistance?: number
+  /** Show a zoom slider overlay on the right edge of the canvas. */
+  showZoom?: boolean
 }
 
 export default function LifeFigure({
@@ -858,6 +870,8 @@ export default function LifeFigure({
   muted = false,
   lineColor = '#7390b6',
   lineOpacity = 0.85,
+  cameraDistance = 2.6,
+  showZoom = false,
 }: LifeFigureProps) {
   const shape = useMemo(() => buildTorusKnotShape(), [])
   const audio = useMemo(() => (muted ? new SilentAudio() : new LifeAudio()), [muted])
@@ -874,6 +888,16 @@ export default function LifeFigure({
     },
     [onPopulationChange],
   )
+
+  // Camera zoom state — shared between the slider (outside Canvas) and
+  // CameraRig (inside Canvas) via a mutable ref to avoid per-frame re-renders.
+  const [camZ, setCamZ] = useState(cameraDistance)
+  const camZRef = useRef(cameraDistance)
+  const handleZoom = useCallback((e: { target: HTMLInputElement }) => {
+    const v = parseFloat(e.target.value)
+    setCamZ(v)
+    camZRef.current = v
+  }, [])
 
   // Pause the render loop (and the physics sim) whenever the figure is off
   // screen, so a mid-page canvas doesn't burn GPU/CPU while you read the rest
@@ -967,9 +991,10 @@ export default function LifeFigure({
     >
       <Canvas
         frameloop={active ? 'always' : 'never'}
-        camera={{ position: [0, 0, 3.4], fov: 38 }}
+        camera={{ position: [0, 0, cameraDistance], fov: 38 }}
         dpr={[1, 1.5]}
       >
+        <CameraRig targetRef={camZRef} />
         <ambientLight intensity={0.55} />
         <directionalLight position={[2, 3, 4]} intensity={0.7} />
         <directionalLight position={[-3, -2, -1]} intensity={0.25} color="#88aaff" />
@@ -985,6 +1010,23 @@ export default function LifeFigure({
           lineOpacity={lineOpacity}
         />
       </Canvas>
+
+      {showZoom && (
+        <div className={styles.zoomRail} aria-label="Zoom level">
+          <span className={styles.zoomLabel} aria-hidden="true">+</span>
+          <input
+            type="range"
+            className={styles.zoomSlider}
+            min={1.6}
+            max={4.5}
+            step={0.05}
+            value={camZ}
+            onChange={handleZoom}
+            aria-label="Camera zoom"
+          />
+          <span className={styles.zoomLabel} aria-hidden="true">−</span>
+        </div>
+      )}
     </div>
   )
 }

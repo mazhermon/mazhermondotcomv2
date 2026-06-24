@@ -586,7 +586,7 @@ export default function Home({ drawings = [] }: HomeProps) {
             01
           </span>
           <div className={styles.codeFigure}>
-            <LifeFigure />
+            <LifeFigure showZoom />
           </div>
         </div>
         <aside className={styles.galleryLabel}>

@@ -25,3 +25,51 @@
 .root:active {
   cursor: grabbing;
 }
+
+/* ── Zoom slider overlay ─────────────────────────────────── */
+
+.zoomRail {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  pointer-events: auto;
+  /* Don't inherit grab cursor from the root */
+  cursor: default;
+}
+
+.zoomLabel {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.65rem;
+  color: rgba(115, 144, 182, 0.7);
+  line-height: 1;
+  user-select: none;
+}
+
+.zoomSlider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  height: 120px;
+  width: 18px;
+  cursor: ns-resize;
+  accent-color: #7390b6;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+.zoomSlider:hover,
+.zoomSlider:focus-visible {
+  opacity: 0.9;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoomSlider {
+    transition: none;
+  }
+}
