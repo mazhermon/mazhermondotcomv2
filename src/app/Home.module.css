@@ -550,6 +550,15 @@
   gap: 1.2rem;
 }
 
+.releaseEmbed {
+  margin: 0.4rem 0 0.2rem;
+  /* The dark §II surface inverts tokens; give the embed a faint frame so the
+     player chrome reads against the near-black background. */
+  border: 1px solid rgba(236, 235, 230, 0.16);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
 .releaseAlias {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;

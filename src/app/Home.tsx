@@ -28,6 +28,7 @@ const FaceParticles3D = dynamic(
 const LifeFigure = dynamic(() => import('@/components/shared/LifeFigure'), {
   ssr: false,
 })
+import MusicEmbed from '@/components/music/MusicEmbed'
 import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
 import { useFaceAudio } from '@/components/face/use-face-audio'
@@ -634,6 +635,14 @@ export default function Home({ drawings = [] }: HomeProps) {
             <p className={styles.releaseMedium}>
               Single · 138&nbsp;bpm · 2026 · from <em>Tee Time 9pm</em>
             </p>
+            <div className={styles.releaseEmbed}>
+              <MusicEmbed
+                alias="9cups"
+                title="Catching a Feeling"
+                soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
+                big
+              />
+            </div>
             <p className={styles.releaseBlurb}>
               Wellington-based house project. Soulful house with its heart on
               its sleeve &mdash; emotionally resonant, subtly nostalgic, built
