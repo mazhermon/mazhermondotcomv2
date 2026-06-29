@@ -30,14 +30,10 @@ function makeContainer() {
   }
   container.appendChild(browGroup)
 
-  // mouth elements — needed for Task 2 mouth animation tests
+  // resting mouth — sad flips it upside down in place
   const defaultMouth = document.createElement('path')
   defaultMouth.className = 'rest_mouth_default'
   container.appendChild(defaultMouth)
-
-  const frownMouth = document.createElement('path')
-  frownMouth.className = 'rest_mouth_frown'
-  container.appendChild(frownMouth)
 
   return container
 }
@@ -116,57 +112,50 @@ describe('useMoodAnimation', () => {
     expect(mockTo).not.toHaveBeenCalled()
   })
 
-  it('fades in frown mouth and fades out default mouth for sad mood', () => {
+  it('flips the resting mouth upside down for sad mood', () => {
     const container = makeContainer()
     const containerRef = { current: container }
     renderHook(() => useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: false }))
 
-    const defaultMouth = container.querySelector('.rest_mouth_default')!
-    const frownMouth = container.querySelector('.rest_mouth_frown')!
+    const mouth = container.querySelector('.rest_mouth_default')!
 
     expect(mockTo).toHaveBeenCalledWith(
-      defaultMouth,
-      expect.objectContaining({ opacity: 0, duration: 0.15 }),
-    )
-    expect(mockTo).toHaveBeenCalledWith(
-      frownMouth,
-      expect.objectContaining({ opacity: 1, duration: 0.15 }),
+      mouth,
+      expect.objectContaining({
+        scaleY: -1,
+        transformOrigin: '50% 50%',
+        duration: 0.15,
+      }),
     )
   })
 
-  it('shows default mouth and hides frown for non-sad mood', () => {
+  it('keeps the resting mouth upright for non-sad mood', () => {
     const container = makeContainer()
     const containerRef = { current: container }
     renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }))
 
-    const defaultMouth = container.querySelector('.rest_mouth_default')!
-    const frownMouth = container.querySelector('.rest_mouth_frown')!
+    const mouth = container.querySelector('.rest_mouth_default')!
 
     expect(mockTo).toHaveBeenCalledWith(
-      defaultMouth,
-      expect.objectContaining({ opacity: 1, duration: 0.15 }),
-    )
-    expect(mockTo).toHaveBeenCalledWith(
-      frownMouth,
-      expect.objectContaining({ opacity: 0, duration: 0.15 }),
+      mouth,
+      expect.objectContaining({
+        scaleY: 1,
+        transformOrigin: '50% 50%',
+        duration: 0.15,
+      }),
     )
   })
 
-  it('uses gsap.set for mouth elements when reducedMotion is true', () => {
+  it('uses gsap.set to flip the mouth when reducedMotion is true', () => {
     const container = makeContainer()
     const containerRef = { current: container }
     renderHook(() => useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: true }))
 
-    const defaultMouth = container.querySelector('.rest_mouth_default')!
-    const frownMouth = container.querySelector('.rest_mouth_frown')!
+    const mouth = container.querySelector('.rest_mouth_default')!
 
     expect(mockSet).toHaveBeenCalledWith(
-      defaultMouth,
-      expect.objectContaining({ opacity: 0 }),
-    )
-    expect(mockSet).toHaveBeenCalledWith(
-      frownMouth,
-      expect.objectContaining({ opacity: 1 }),
+      mouth,
+      expect.objectContaining({ scaleY: -1, transformOrigin: '50% 50%' }),
     )
     expect(mockTo).not.toHaveBeenCalled()
   })

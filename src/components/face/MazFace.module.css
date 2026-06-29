@@ -92,7 +92,3 @@
   margin-bottom: 0.5rem;
 }
 
-/* Frown mouth is hidden by default; use-mood-animation shows it only for sad */
-.faceContainer :global(.rest_mouth_frown) {
-  opacity: 0;
-}

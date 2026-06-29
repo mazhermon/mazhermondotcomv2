@@ -33,13 +33,15 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
         '.rest_brows path:nth-child(2), .rest_brows path:nth-child(4)',
       )
 
-      const defaultMouth = container.querySelector('.rest_mouth_default')
-      const frownMouth = container.querySelector('.rest_mouth_frown')
+      const mouth = container.querySelector('.rest_mouth_default')
       const isSad = mood === 'sad'
+      // Sad flips the resting mouth upside down in place — the part-smile
+      // becomes a frown without moving. scaleY around the path's own
+      // bounding-box centre keeps it visually where it is.
+      const mouthScaleY = isSad ? -1 : 1
 
-      // Reposition tweens (browse shifting position): slower + bounce.
-      // Element-swap tweens (mouth opacity flip — different element fades in
-      // as the other fades out): keep the snappy 0.15s power2.
+      // Reposition tweens (brows shifting position): slower + bounce.
+      // Mouth flip tween: keep the snappy 0.15s power2.
       const REPOSITION_DURATION = 0.3
       const REPOSITION_EASE = 'back.out(1.6)'
       const SWAP_DURATION = 0.15
@@ -53,8 +55,7 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
         rightPaths.forEach((el) =>
           gsap.set(el, { rotation: t.right.rotate, y: t.right.translateY, transformOrigin: '50% 50%' }),
         )
-        if (defaultMouth) gsap.set(defaultMouth, { opacity: isSad ? 0 : 1 })
-        if (frownMouth) gsap.set(frownMouth, { opacity: isSad ? 1 : 0 })
+        if (mouth) gsap.set(mouth, { scaleY: mouthScaleY, transformOrigin: '50% 50%' })
       } else {
         if (browGroup) {
           gsap.to(browGroup, {
@@ -81,16 +82,10 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
             ease: REPOSITION_EASE,
           }),
         )
-        if (defaultMouth) {
-          gsap.to(defaultMouth, {
-            opacity: isSad ? 0 : 1,
-            duration: SWAP_DURATION,
-            ease: SWAP_EASE,
-          })
-        }
-        if (frownMouth) {
-          gsap.to(frownMouth, {
-            opacity: isSad ? 1 : 0,
+        if (mouth) {
+          gsap.to(mouth, {
+            scaleY: mouthScaleY,
+            transformOrigin: '50% 50%',
             duration: SWAP_DURATION,
             ease: SWAP_EASE,
           })

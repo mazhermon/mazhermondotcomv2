@@ -231,7 +231,6 @@ export default function MazFace({
           </g>
           <g className="rest_mouth">
             <path className="cls-7 rest_mouth_default" d="M246.5,260.6h-9s-14-2-16-1-10.56,2.38-11.28,2.19-9.72-1.19-10.72-1.19h-7l-6,1-5-2h6s20,0,24,1,9-4,20-2S246.5,260.6,246.5,260.6Z" transform="translate(0 -5.27)" />
-            <path className="cls-7 rest_mouth_frown" d="M183,256 C193,268 233,268 245,256 L244,260 C233,264 193,264 184,260 Z" transform="translate(0 -5.27)" />
           </g>
           <g className="rest_face" data-region="cheek">
             <path className="cls-13" d="M233.5,170.6s9-10,18-9,11.43,4,14.22,7c0,0-7.22,8-15.22,8S233.5,170.6,233.5,170.6Z" transform="translate(0 -5.27)" />
