@@ -101,7 +101,8 @@
 .hero {
   min-height: calc(100dvh - var(--nav-h, 56px));
   display: grid;
-  grid-template-columns: 1fr 1.3fr;
+  /* Figure gets the lion's share — it's the centrepiece of the page. */
+  grid-template-columns: 0.85fr 1.6fr;
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
@@ -148,7 +149,11 @@
 
 .heroFigureCanvas {
   position: relative; /* contains the fill-mode LifeFigure (position:absolute) */
-  width: min(78vmin, 720px);
+  /* Fill the (now-dominant) figure column, capped so it stays square and
+     never taller than the viewport. Much larger than the old 720px so the
+     animation reads as the immersive centrepiece it is. */
+  width: 100%;
+  max-width: min(92vmin, 900px);
   aspect-ratio: 1;
   margin: 0 auto;
   display: grid;

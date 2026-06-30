@@ -804,9 +804,14 @@ function Sim({
 
 function CameraRig({ targetRef }: { targetRef: { current: number } }) {
   const { camera } = useThree()
+  // Easing the camera toward the slider target each frame is the standard R3F
+  // pattern — mutating the camera in the frame loop is the design, not an
+  // oversight (same as the Sim useFrame mutating group/mesh state below).
+  /* eslint-disable react-hooks/immutability */
   useFrame((_, delta) => {
     camera.position.z += (targetRef.current - camera.position.z) * Math.min(1, delta * 6)
   })
+  /* eslint-enable react-hooks/immutability */
   return null
 }
 
@@ -854,7 +859,9 @@ export interface LifeFigureProps {
   lineColor?: string
   /** Wireframe opacity. */
   lineOpacity?: number
-  /** Initial camera Z distance. Smaller = more zoomed in. Default: 2.6. */
+  /** Initial camera Z distance. Smaller = more zoomed in. Default 3.0 —
+   *  frames the whole torus-knot with margin so spinning lobes don't clip
+   *  the canvas edge (2.6 cropped them). */
   cameraDistance?: number
   /** Show a zoom slider overlay on the right edge of the canvas. */
   showZoom?: boolean
@@ -870,7 +877,7 @@ export default function LifeFigure({
   muted = false,
   lineColor = '#7390b6',
   lineOpacity = 0.85,
-  cameraDistance = 2.6,
+  cameraDistance = 3.0,
   showZoom = false,
 }: LifeFigureProps) {
   const shape = useMemo(() => buildTorusKnotShape(), [])

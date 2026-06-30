@@ -515,7 +515,10 @@
 .codeFigure {
   position: relative;
   z-index: 1;
-  width: min(56vmin, 620px);
+  /* The code animation is a headline act — give it real estate. Fills the
+     stage column up to a generous cap (was 620px). */
+  width: 100%;
+  max-width: min(72vmin, 780px);
   aspect-ratio: 1;
   display: grid;
   place-items: stretch;
