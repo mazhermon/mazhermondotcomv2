@@ -1,26 +1,53 @@
 import { test, expect } from '@playwright/test'
 
-test('home page loads with correct title', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveTitle(/Maz Hermon/)
+/* Launch smoke: every live route renders its headline, the shared nav and
+ * skip link, and throws no page errors. */
+
+const ROUTES = [
+  { path: '/', title: /Maz Hermon/ },
+  { path: '/code', title: /Code — Maz Hermon/ },
+  { path: '/music', title: /Music — Maz Hermon/ },
+  { path: '/mazmatics', title: /Mazmatics — Maz Hermon/ },
+  { path: '/drawing', title: /Drawing — Maz Hermon/ },
+]
+
+for (const { path, title } of ROUTES) {
+  test(`${path} renders without errors`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+
+    await page.goto(path)
+    await expect(page).toHaveTitle(title)
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('main#main')).toBeAttached()
+
+    const nav = page.getByRole('banner', { name: 'Main navigation' })
+    await expect(nav).toBeVisible()
+    await expect(nav).toContainText('Maz Hermon')
+
+    expect(errors).toEqual([])
+  })
+}
+
+test('skip link is the first tab stop and targets main', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/mazmatics')
+  // Safari only tabs to links with Option held (default macOS setting).
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toHaveAttribute('href', '#main')
 })
 
-test('SVG face is visible in hero', async ({ page }) => {
+test('home face SVG is visible in the hero', async ({ page }) => {
   await page.goto('/')
-  const svg = page.locator('[data-mood] svg')
-  await expect(svg).toBeVisible()
+  const face = page.getByLabel('Interactive face illustration of Maz Hermon')
+  await expect(face.locator('svg').first()).toBeVisible()
 })
 
-test('nav is present', async ({ page }) => {
-  await page.goto('/')
-  const nav = page.locator('nav')
-  await expect(nav).toBeVisible()
-  await expect(nav).toContainText('Maz Hermon')
-})
-
-test('about section exists below fold', async ({ page }) => {
-  await page.goto('/')
-  const about = page.locator('#about')
-  await expect(about).toBeAttached()
-  await expect(about).toContainText('Consistently Curious')
+test('experiment routes are not public', async ({ page }) => {
+  const res = await page.goto('/explore')
+  expect(res?.status()).toBe(404)
 })

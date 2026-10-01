@@ -8,7 +8,8 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    // 3000 is taken by the Mazmatics app locally — use a dedicated port.
+    baseURL: 'http://localhost:3010',
     trace: 'on-first-retry',
   },
   projects: [
@@ -17,8 +18,8 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
+    command: 'npm run dev -- -p 3010',
+    url: 'http://localhost:3010',
     reuseExistingServer: !process.env.CI,
   },
 })
