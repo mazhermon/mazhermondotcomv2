@@ -79,7 +79,7 @@ export default function CodePage() {
               <br />
               <span className={styles.heroTitleEm}>asks itself</span>
               <br />
-              a question.
+              <span className={styles.heroTitleLine}>a question.</span>
             </h1>
             <p className={styles.heroLede}>
               Front-end experiments, shipped tools, and the occasional

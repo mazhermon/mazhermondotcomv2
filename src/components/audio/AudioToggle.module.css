@@ -12,6 +12,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  position: relative;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   margin-right: 0.6rem;
 }
@@ -60,4 +61,16 @@
   .button {
     padding: 0.5rem;
   }
+}
+
+/* Invisible 44×44 touch area — the visible chip stays compact (it's ~34×28
+   in the mobile nav) but fingers get a full-size target. */
+.button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }

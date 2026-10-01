@@ -789,3 +789,18 @@
 .footFin {
   color: var(--ink);
 }
+
+/* Plates are sized in vmin for the two-column desktop stage; on a phone
+   that collapses to ~226px and the copy wraps a few words per line.
+   Single column → let them take the full width. */
+@media (max-width: 880px) {
+  .releasePlate,
+  .bookPlate {
+    width: 100%;
+    padding: clamp(1.6rem, 6vw, 2.4rem);
+  }
+  /* Room for the ghost numeral above the (now full-width) plate. */
+  .galleryStage {
+    padding-top: clamp(4.5rem, 24vw, 7rem);
+  }
+}

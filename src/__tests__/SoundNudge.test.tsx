@@ -11,16 +11,13 @@ function Harness() {
     </AudioGateProvider>
   )
 }
-let lastEnabled = false
 function GateProbe() {
-  lastEnabled = useAudioGate().enabled
-  return null
+  return <span data-testid="gate-enabled">{String(useAudioGate().enabled)}</span>
 }
 
 describe('SoundNudge', () => {
   beforeEach(() => {
     sessionStorage.clear()
-    lastEnabled = false
     vi.useFakeTimers()
   })
   afterEach(() => {
@@ -39,7 +36,7 @@ describe('SoundNudge', () => {
     render(<Harness />)
     act(() => vi.advanceTimersByTime(2000))
     fireEvent.click(screen.getByRole('button', { name: /turn on sound/i }))
-    expect(lastEnabled).toBe(true)
+    expect(screen.getByTestId('gate-enabled').textContent).toBe('true')
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(sessionStorage.getItem('mh:sound-nudge')).toBe('dismissed')
   })

@@ -24,7 +24,8 @@ export function useInView<T extends Element>(
     const el = ref.current
     if (!el) return
     if (typeof IntersectionObserver === 'undefined') {
-      setInView(true)
+      // Deferred so we never setState synchronously inside the effect.
+      queueMicrotask(() => setInView(true))
       return
     }
     const io = new IntersectionObserver(

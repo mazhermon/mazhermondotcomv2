@@ -41,7 +41,7 @@ const IMG_EXT = /\.(png|jpe?g|webp|svg)$/i
  * treat UUIDs and bare camera-roll codes as untitled so they don't leak
  * into alt text or the visible figcaption as gibberish. */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const CAMERA_RE = /^(img|dsc|photo|screenshot|image)[-_ ]?\d+$/i
+const CAMERA_RE = /^(img|dsc|photo|screenshot|image)[-_ ]?\d+( \d+)?$/i  // incl. macOS dupes: 'IMG_0010 2'
 
 function deriveCaption(file: string): string {
   const base = file.replace(IMG_EXT, '')
