@@ -282,7 +282,7 @@ export default function MusicPage() {
     <div className={styles.shell}>
       <SiteNav />
 
-      <main className={styles.main}>
+      <main id="main" className={styles.main}>
         {/* ── Hero ───────────────────────────────────── */}
         <section
           className={styles.hero}

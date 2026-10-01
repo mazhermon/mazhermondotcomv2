@@ -293,7 +293,6 @@
 .pressSource:hover,
 .pressSource:focus-visible {
   opacity: 0.8;
-  outline: none;
 }
 
 /* ── Featured release block ──────────────────────────────── */
@@ -424,7 +423,6 @@
 .catalogueLink:hover,
 .catalogueLink:focus-visible {
   opacity: 0.75;
-  outline: none;
 }
 
 /* ── Back link strip ─────────────────────────────────────── */
@@ -451,7 +449,6 @@
 .backLink:focus-visible {
   color: var(--ink);
   gap: 1rem;
-  outline: none;
 }
 
 /* ── Foot ────────────────────────────────────────────────── */

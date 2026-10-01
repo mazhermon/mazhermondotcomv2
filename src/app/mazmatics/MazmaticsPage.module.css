@@ -125,7 +125,6 @@
   gap: 1.05rem;
   color: var(--accent);
   border-bottom-color: var(--accent);
-  outline: none;
 }
 
 .secondaryLink {
@@ -148,7 +147,6 @@
   gap: 0.95rem;
   color: var(--accent);
   border-bottom-color: currentColor;
-  outline: none;
 }
 
 .linkArrow {
@@ -260,7 +258,6 @@
 .backLink:focus-visible {
   color: var(--ink);
   gap: 1rem;
-  outline: none;
 }
 
 /* ── Foot ─────────────────────────────────────────────────── */

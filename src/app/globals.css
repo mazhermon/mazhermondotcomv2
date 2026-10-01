@@ -78,6 +78,37 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
+/* One on-brand keyboard focus ring for everything. Zero-specificity (:where)
+   so components with a deliberate focus treatment can still override it. */
+:where(a, button, summary, input, select, textarea, iframe, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.7rem 1rem;
+  background: #1a1814;
+  color: #ecebe6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

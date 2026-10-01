@@ -80,7 +80,6 @@
 .backLink:focus-visible {
   color: var(--ink);
   gap: 1rem;
-  outline: none;
 }
 
 .foot {

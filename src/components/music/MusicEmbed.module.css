@@ -139,7 +139,6 @@
 
 .placeholderLink:hover,
 .placeholderLink:focus-visible {
-  outline: none;
   opacity: 0.7;
 }
 

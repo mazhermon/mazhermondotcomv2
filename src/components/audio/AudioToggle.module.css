@@ -21,7 +21,6 @@
 .button:focus-visible {
   border-color: var(--brut-ink, #0a0a0a);
   color: var(--brut-ink, #0a0a0a);
-  outline: none;
 }
 
 .button[data-active] {

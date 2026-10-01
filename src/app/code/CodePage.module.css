@@ -431,7 +431,6 @@
 .cta:hover,
 .cta:focus-visible {
   gap: 1.05rem;
-  outline: none;
 }
 
 /* ── Index ───────────────────────────────────────────────── */
@@ -474,7 +473,6 @@
 .filterChip:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
-  outline: none;
 }
 
 .filterChip[data-active] {
@@ -599,7 +597,6 @@
   color: var(--accent);
   border-color: var(--accent);
   transform: translate(2px, -2px);
-  outline: none;
 }
 
 .projectLinkPlaceholder {
@@ -641,7 +638,6 @@
 .backLink:focus-visible {
   color: var(--ink);
   gap: 1rem;
-  outline: none;
 }
 
 .foot {

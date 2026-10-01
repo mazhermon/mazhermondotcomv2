@@ -65,7 +65,6 @@
 .zoomSlider:hover,
 .zoomSlider:focus-visible {
   opacity: 0.9;
-  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

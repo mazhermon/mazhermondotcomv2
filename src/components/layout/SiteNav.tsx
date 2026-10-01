@@ -49,6 +49,9 @@ export default function SiteNav({ sectionLabel }: SiteNavProps) {
 
   return (
     <header className={styles.nav} aria-label="Main navigation">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <Link href="/" className={styles.wordmark} onClick={closeDrawer}>
         Maz Hermon · 2026
       </Link>

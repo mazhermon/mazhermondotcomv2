@@ -342,7 +342,7 @@ export default function DrawingPage() {
   return (
     <div className={styles.shell}>
       <SiteNav />
-      <main className={styles.main}>
+      <main id="main" className={styles.main}>
       <div className={styles.tableSurface}>
         <div className={styles.windowLight} aria-hidden="true" />
         <div className={styles.windowSill} aria-hidden="true" />
@@ -405,11 +405,11 @@ export default function DrawingPage() {
       </div>
       </main>
 
-      <section className={styles.back}>
+      <nav aria-label="Back to the folio" className={styles.back}>
         <Link href="/" className={styles.backLink}>
           <span aria-hidden="true">&larr;</span> Back to the folio
         </Link>
-      </section>
+      </nav>
 
       <footer className={styles.foot}>
         <p>MAZ HERMON</p>

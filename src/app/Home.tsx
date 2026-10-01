@@ -469,7 +469,7 @@ export default function Home({ drawings = [] }: HomeProps) {
     <div className={styles.shell}>
       <SiteNav />
 
-      <main>
+      <main id="main">
       {/* ── HERO — face left, name + mood right, mood-tinted bone ── */}
       <section
         ref={heroRef}
