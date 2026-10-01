@@ -1,13 +1,12 @@
-/* Dust views (dotty = 2D canvas, spacey = 3D/three.js) are code-split and
- * also rasterise the face SVG into particle targets on first mount — both
- * cost a noticeable beat on click. These loaders are shared with the
- * next/dynamic imports in Home (same specifier → same chunk), so calling
- * them ahead of time warms exactly what the click will need. */
+/* The dotty dust view (2D canvas) is code-split, and rasterises the face
+ * SVG into particle targets on first mount — both cost a noticeable beat on
+ * click. The loader is shared with the next/dynamic import in Home (same
+ * specifier → same chunk), so calling it ahead of time warms exactly what
+ * the click will need. (Spacey/3D lives on /explore/face-particles-3d.) */
 
 export const loadParticles2D = () => import('./FaceParticles2D')
-export const loadParticles3D = () => import('./FaceParticles3D')
 
-export type DustView = 'particles2d' | 'particles3d'
+export type DustView = 'particles2d'
 
 /** Raster size both particle components use by default. */
 const RASTER_SIZE = 720
@@ -37,7 +36,6 @@ function once(fn: () => Promise<unknown>): () => Promise<unknown> {
 
 const codeLoaders: Record<DustView, () => Promise<unknown>> = {
   particles2d: once(loadParticles2D),
-  particles3d: once(loadParticles3D),
 }
 
 /* Drawing the SVG face to a canvas + reading it back can cost 0.1–1s of

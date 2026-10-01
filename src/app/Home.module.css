@@ -159,6 +159,10 @@
   opacity: 0;
 }
 
+.moodWordText[data-pending] {
+  opacity: 0;
+}
+
 /* ── Dust loader — sits where the face goes while dotty/spacey load ── */
 
 .faceLoader {
@@ -268,6 +272,9 @@
 }
 
 .moodWordText {
+  /* Compositor-driven fade, so it can't stall while the main thread is
+     busy hydrating. Hidden until the initial mood has been picked. */
+  transition: opacity 0.35s ease-out;
   font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
   font-style: italic;
   font-weight: 400;

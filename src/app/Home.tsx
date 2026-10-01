@@ -27,10 +27,6 @@ const FaceParticles2D = dynamic(
   () => import('@/components/face-experiments/FaceParticles2D'),
   { ssr: false },
 )
-const FaceParticles3D = dynamic(
-  () => import('@/components/face-experiments/FaceParticles3D'),
-  { ssr: false },
-)
 import MusicEmbed from '@/components/music/MusicEmbed'
 import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
@@ -50,7 +46,7 @@ interface HomeProps {
   drawings?: string[]
 }
 
-type FaceView = 'sketch' | 'particles2d' | 'particles3d'
+type FaceView = 'sketch' | 'particles2d'
 
 const MOOD_SCHEME: Record<Mood, number> = {
   happy: 7, // Ink Warm
@@ -200,24 +196,34 @@ const MOOD_ANIMS: Record<Mood, MoodAnim> = {
 
 function MoodWord({
   mood,
+  settled,
   playNote,
 }: {
   mood: Mood
+  /** False until the initial (random) mood has been picked after hydration. */
+  settled: boolean
   playNote: (i: number, total?: number) => void
 }) {
   const wordRef = useRef<HTMLSpanElement>(null)
   const text = MOOD_TEXT[mood]
+  // The first settled mood just appears (CSS fade) — the GSAP entrance runs
+  // on the main thread, which is busiest right after load, so animating the
+  // initial pick froze half-drawn for seconds. Only user changes animate.
+  const shownRef = useRef(false)
 
   useGSAP(
     () => {
+      if (!settled) return
       const letters = wordRef.current?.querySelectorAll<HTMLElement>(
         '[data-letter]',
       )
       if (!letters || letters.length === 0) return
+      const first = !shownRef.current
+      shownRef.current = true
       const reduced =
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduced) {
+      if (reduced || first) {
         gsap.set(letters, {
           x: 0,
           y: 0,
@@ -232,7 +238,7 @@ function MoodWord({
       }
       MOOD_ANIMS[mood](Array.from(letters), playNote)
     },
-    { scope: wordRef, dependencies: [mood] },
+    { scope: wordRef, dependencies: [mood, settled] },
   )
 
   return (
@@ -241,6 +247,7 @@ function MoodWord({
       <span
         ref={wordRef}
         className={styles.moodWordText}
+        data-pending={!settled || undefined}
         role="img"
         aria-label={text}
       >
@@ -323,7 +330,6 @@ function MoodAndViewControls({
       >
         {([
           ['particles2d', 'dotty'],
-          ['particles3d', 'spacey'],
         ] as const).map(([v, label]) => {
           const active = view === v
           return (
@@ -434,17 +440,12 @@ export default function Home({ drawings = [] }: HomeProps) {
     () => markDustReady('particles2d'),
     [markDustReady],
   )
-  const onSpacey3DReady = useCallback(
-    () => markDustReady('particles3d'),
-    [markDustReady],
-  )
 
-  // Warm the dust views ahead of the click:
-  //  · page idle → dotty's small code chunk only;
-  //  · visitor engages with the hero controls → the face raster and
-  //    spacey's code (three.js ~230KB gz). Doing those on every visit
-  //    blocked the main thread on slow phones for no benefit.
-  // Skipped on Data Saver; hover / focus on a view button always preloads.
+  // Warm dotty ahead of the click:
+  //  · page idle → its small code chunk only;
+  //  · visitor engages with the hero controls → the face raster too
+  //    (0.1–1s of main thread on slow devices, so never on every visit).
+  // Skipped on Data Saver; hover / focus on the dotty button always preloads.
   const pageIdle = useAfterIdle()
   const saveData = () =>
     !!(navigator as Navigator & { connection?: { saveData?: boolean } })
@@ -454,9 +455,7 @@ export default function Home({ drawings = [] }: HomeProps) {
   }, [pageIdle])
 
   const handleControlsEngaged = useCallback(() => {
-    if (saveData()) return
-    void preloadDust('particles2d')
-    void preloadDust('particles3d')
+    if (!saveData()) void preloadDust('particles2d')
   }, [])
 
   const handleViewIntent = useCallback((v: FaceView) => {
@@ -466,10 +465,6 @@ export default function Home({ drawings = [] }: HomeProps) {
   const [dust2D, setDust2D] = useState<DustSettings>({
     count: 10500,
     radius: 1.8,
-  })
-  const [dust3D, setDust3D] = useState<DustSettings>({
-    count: 9000,
-    radius: 0.011,
   })
   const colourIndex = MOOD_SCHEME[mood]
   // Sound follows the mood you picked (`mood`), not the delayed face
@@ -492,7 +487,7 @@ export default function Home({ drawings = [] }: HomeProps) {
     [gate, playNote],
   )
 
-  /* Short arpeggio cue when switching between sketch / dotty / spacey.
+  /* Short arpeggio cue when switching between sketch / dotty.
    * Ascending into dust modes, descending back. Uses the mood's current
    * sound theme so the cue feels integrated rather than tacked on. */
   const handleViewChange = useCallback(
@@ -501,12 +496,7 @@ export default function Home({ drawings = [] }: HomeProps) {
       setReadyView(null)
       setView(next)
       if (!gate.canPlay('hero')) return
-      const cue =
-        next === 'particles2d'
-          ? [0, 2, 4]
-          : next === 'particles3d'
-            ? [0, 3, 4, 5]
-            : [4, 2, 0]
+      const cue = next === 'particles2d' ? [0, 2, 4] : [4, 2, 0]
       cue.forEach((n, i) => {
         window.setTimeout(() => playNote(n), i * 70)
       })
@@ -518,11 +508,11 @@ export default function Home({ drawings = [] }: HomeProps) {
     setMood(next) // updates word + colourIndex immediately
     if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current)
     // The mood word plays its phrase from the click; the face changes
-    // expression on the phrase's final, resolving note — sad's frown lands
-    // on the low tonic, happy's brows lift on the top of the fanfare.
+    // expression halfway through it (landing it on the final note felt
+    // too slow) — happy ≈150ms, sad ≈540ms.
     moodTimerRef.current = window.setTimeout(() => {
       setFaceMood(next)
-    }, phraseEndMs(next))
+    }, phraseEndMs(next) / 2)
   }, [])
 
   useEffect(() => {
@@ -535,14 +525,16 @@ export default function Home({ drawings = [] }: HomeProps) {
    * hydration so SSR markup matches. Sets mood AND faceMood together so
    * we don't fire the expression-change ping just for the load pick. */
   /* View stays 'sketch' by default — Three.js only loads when the user
-   * explicitly switches to dotty/spacey, keeping the initial bundle lighter. */
+   * explicitly switches to dotty, keeping the initial bundle lighter. */
   const randomisedRef = useRef(false)
+  const [moodSettled, setMoodSettled] = useState(false)
   useEffect(() => {
     if (randomisedRef.current) return
     randomisedRef.current = true
     const m = weightedPick(MOOD_WEIGHTS)
     setMood(m)
     setFaceMood(m)
+    setMoodSettled(true)
   }, [])
 
   const featuredDrawing = drawings[0]
@@ -582,20 +574,8 @@ export default function Home({ drawings = [] }: HomeProps) {
                 />
               </div>
             )}
-            {view === 'particles3d' && (
-              <div
-                className={styles.dustLift}
-                data-ready={readyView === view || undefined}
-              >
-                <FaceParticles3D
-                  count={dust3D.count}
-                  radius={dust3D.radius}
-                  onReady={onSpacey3DReady}
-                />
-              </div>
-            )}
             {view !== 'sketch' && readyView !== view && (
-              <FaceLoader label={view === 'particles2d' ? 'dotty' : 'spacey'} />
+              <FaceLoader label="dotty" />
             )}
           </div>
         </div>
@@ -612,7 +592,11 @@ export default function Home({ drawings = [] }: HomeProps) {
             <span className={styles.heroTitleSub}>at home.</span>
           </h1>
 
-          <MoodWord mood={mood} playNote={gatedPlayNote} />
+          <MoodWord
+            mood={mood}
+            settled={moodSettled}
+            playNote={gatedPlayNote}
+          />
 
           <MoodAndViewControls
             mood={mood}
@@ -623,25 +607,10 @@ export default function Home({ drawings = [] }: HomeProps) {
             onEngage={handleControlsEngaged}
           />
 
-          {(view === 'particles2d' || view === 'particles3d') && (
+          {view === 'particles2d' && (
             <div className={styles.dustRow}>
-              <p className={styles.dustLabel}>
-                DUST · {view === 'particles3d' ? '3D' : '2D'}
-              </p>
-              {view === 'particles2d' && (
-                <DustControls
-                  threeD={false}
-                  value={dust2D}
-                  onChange={setDust2D}
-                />
-              )}
-              {view === 'particles3d' && (
-                <DustControls
-                  threeD={true}
-                  value={dust3D}
-                  onChange={setDust3D}
-                />
-              )}
+              <p className={styles.dustLabel}>DUST · 2D</p>
+              <DustControls threeD={false} value={dust2D} onChange={setDust2D} />
             </div>
           )}
 
