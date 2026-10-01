@@ -2,15 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
+import LazyLifeFigure from '@/components/shared/LazyLifeFigure'
 import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
 import { useAudioGate } from '@/components/audio/AudioGate'
 
 // Code-split the WebGL figure and the Web-Audio synth grid out of the entry
 // bundle (three/R3F is heavy); they're client-only, so ssr:false.
-const LifeFigure = dynamic(() => import('@/components/shared/LifeFigure'), {
-  ssr: false,
-})
+// LazyLifeFigure also waits for load + idle so WebGL setup doesn't block the
+// headline's first paint.
 const MusicGrid = dynamic(() => import('@/components/home/MusicGrid'), {
   ssr: false,
 })
@@ -88,7 +88,7 @@ export default function CodePage() {
           </div>
           <figure className={styles.heroFigure}>
             <div className={styles.heroFigureCanvas} aria-hidden="true">
-              <LifeFigure
+              <LazyLifeFigure
                 initialDotCount={80}
                 themeId="pentatonic"
                 fill

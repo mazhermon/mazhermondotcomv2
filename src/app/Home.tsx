@@ -11,10 +11,11 @@ import DustControls, {
   type DustSettings,
 } from '@/components/shared/DustControls'
 import SiteNav from '@/components/layout/SiteNav'
+import LazyLifeFigure from '@/components/shared/LazyLifeFigure'
 
 /* Three.js / R3F scenes are code-split out of the entry bundle and loaded
- * only when actually shown (dust views are opt-in; the LifeFigure mounts in
- * the Code section). ssr:false because they're client-only WebGL canvases.
+ * only when actually shown (dust views are opt-in; the §01 LifeFigure waits
+ * until it's scrolled near — see LazyLifeFigure). ssr:false because they're client-only WebGL canvases.
  * MazFace stays statically imported — it's lightweight SVG and the default
  * hero view, so it should render immediately for LCP. */
 const FaceParticles2D = dynamic(
@@ -25,9 +26,6 @@ const FaceParticles3D = dynamic(
   () => import('@/components/face-experiments/FaceParticles3D'),
   { ssr: false },
 )
-const LifeFigure = dynamic(() => import('@/components/shared/LifeFigure'), {
-  ssr: false,
-})
 import MusicEmbed from '@/components/music/MusicEmbed'
 import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
@@ -587,7 +585,7 @@ export default function Home({ drawings = [] }: HomeProps) {
             01
           </span>
           <div className={styles.codeFigure}>
-            <LifeFigure showZoom />
+            <LazyLifeFigure showZoom />
           </div>
         </div>
         <aside className={styles.galleryLabel}>

@@ -12,6 +12,9 @@ const quicksand = Quicksand({
   subsets: ['latin'],
   weight: ['400', '700'],
   variable: '--font-quicksand',
+  // Legacy body fallback — only a few small labels still use it, so don't
+  // let it compete with DM Serif / Bricolage on the critical path.
+  preload: false,
 })
 
 const bricolage = Bricolage_Grotesque({
