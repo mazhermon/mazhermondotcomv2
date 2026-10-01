@@ -30,6 +30,8 @@ export interface FaceParticles2DProps {
    *  CSS pixels. Used by the hero to lift the dotty face higher in the frame
    *  so the head doesn't sit too low. */
   yOffset?: number
+  /** Called once, after the first frame of particles has been drawn. */
+  onReady?: () => void
 }
 
 function rgbToCss(rgb: [number, number, number]): string {
@@ -43,7 +45,13 @@ export default function FaceParticles2D({
   className,
   rasterSize = 720,
   yOffset = 0,
+  onReady,
 }: FaceParticles2DProps) {
+  const onReadyRef = useRef(onReady)
+  useEffect(() => {
+    onReadyRef.current = onReady
+  }, [onReady])
+  const announcedRef = useRef(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])
   const [ready, setReady] = useState(false)
@@ -189,6 +197,11 @@ export default function FaceParticles2D({
         ctx.beginPath()
         ctx.arc(sx, sy, radius, 0, Math.PI * 2)
         ctx.fill()
+      }
+
+      if (!announcedRef.current) {
+        announcedRef.current = true
+        onReadyRef.current?.()
       }
     }
     raf = requestAnimationFrame(tick)

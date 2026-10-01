@@ -12,6 +12,11 @@ import DustControls, {
 } from '@/components/shared/DustControls'
 import SiteNav from '@/components/layout/SiteNav'
 import LazyLifeFigure from '@/components/shared/LazyLifeFigure'
+import {
+  preloadDust,
+  preloadDustCode,
+} from '@/components/face-experiments/preload'
+import { useAfterIdle } from '@/lib/use-after-idle'
 
 /* Three.js / R3F scenes are code-split out of the entry bundle and loaded
  * only when actually shown (dust views are opt-in; the §01 LifeFigure waits
@@ -264,6 +269,10 @@ interface ControlsProps {
   view: FaceView
   onMoodSelect: (m: Mood) => void
   onViewChange: (v: FaceView) => void
+  /** Hover / focus on a view button — start loading it early. */
+  onViewIntent?: (v: FaceView) => void
+  /** Pointer or focus anywhere in the controls — the visitor is engaging. */
+  onEngage?: () => void
 }
 
 function MoodAndViewControls({
@@ -271,9 +280,15 @@ function MoodAndViewControls({
   view,
   onMoodSelect,
   onViewChange,
+  onViewIntent,
+  onEngage,
 }: ControlsProps) {
   return (
-    <div className={styles.controlGroup}>
+    <div
+      className={styles.controlGroup}
+      onPointerEnter={onEngage}
+      onFocus={onEngage}
+    >
       <div
         className={styles.moodControls}
         role="radiogroup"
@@ -321,6 +336,8 @@ function MoodAndViewControls({
               data-active={active || undefined}
               data-variant="view"
               onClick={() => onViewChange(v)}
+              onPointerEnter={() => onViewIntent?.(v)}
+              onFocus={() => onViewIntent?.(v)}
             >
               <span className={styles.moodButtonDot} aria-hidden="true" />
               <span className={styles.moodButtonText}>{label}</span>
@@ -328,6 +345,34 @@ function MoodAndViewControls({
           )
         })}
       </div>
+    </div>
+  )
+}
+
+/* ── FaceLoader — shown in the face frame while a dust view loads ──
+ * A 5×5 pixel grid (same language as PixelStamp) pulsing outward from
+ * the centre, like dust gathering. Fades in after a short beat so an
+ * already-preloaded view never flashes it. */
+
+const LOADER_CELLS = Array.from({ length: 25 }, (_, i) => {
+  const x = (i % 5) - 2
+  const y = Math.floor(i / 5) - 2
+  return Math.max(Math.abs(x), Math.abs(y)) // ring 0 (centre) … 2 (edge)
+})
+
+function FaceLoader({ label }: { label: string }) {
+  return (
+    <div className={styles.faceLoader} role="status">
+      <span className={styles.loaderGrid} aria-hidden="true">
+        {LOADER_CELLS.map((ring, i) => (
+          <span
+            key={i}
+            className={styles.loaderCell}
+            style={{ animationDelay: `${ring * 0.14}s` }}
+          />
+        ))}
+      </span>
+      <span className={styles.loaderLabel}>Loading {label}…</span>
     </div>
   )
 }
@@ -382,6 +427,41 @@ export default function Home({ drawings = [] }: HomeProps) {
   // underneath it.
   const [faceMood, setFaceMood] = useState<Mood>('happy')
   const [view, setView] = useState<FaceView>('sketch')
+  // Which dust view has drawn its first frame — drives the loader overlay.
+  const [readyView, setReadyView] = useState<FaceView | null>(null)
+  const markDustReady = useCallback((v: FaceView) => setReadyView(v), [])
+  const onDotty2DReady = useCallback(
+    () => markDustReady('particles2d'),
+    [markDustReady],
+  )
+  const onSpacey3DReady = useCallback(
+    () => markDustReady('particles3d'),
+    [markDustReady],
+  )
+
+  // Warm the dust views ahead of the click:
+  //  · page idle → dotty's small code chunk only;
+  //  · visitor engages with the hero controls → the face raster and
+  //    spacey's code (three.js ~230KB gz). Doing those on every visit
+  //    blocked the main thread on slow phones for no benefit.
+  // Skipped on Data Saver; hover / focus on a view button always preloads.
+  const pageIdle = useAfterIdle()
+  const saveData = () =>
+    !!(navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection?.saveData
+  useEffect(() => {
+    if (pageIdle && !saveData()) void preloadDustCode('particles2d')
+  }, [pageIdle])
+
+  const handleControlsEngaged = useCallback(() => {
+    if (saveData()) return
+    void preloadDust('particles2d')
+    void preloadDust('particles3d')
+  }, [])
+
+  const handleViewIntent = useCallback((v: FaceView) => {
+    if (v !== 'sketch') void preloadDust(v)
+  }, [])
   const moodTimerRef = useRef<number | null>(null)
   const [dust2D, setDust2D] = useState<DustSettings>({
     count: 10500,
@@ -418,6 +498,7 @@ export default function Home({ drawings = [] }: HomeProps) {
   const handleViewChange = useCallback(
     (next: FaceView) => {
       if (next === view) return
+      setReadyView(null)
       setView(next)
       if (!gate.canPlay('hero')) return
       const cue =
@@ -490,17 +571,31 @@ export default function Home({ drawings = [] }: HomeProps) {
               />
             )}
             {view === 'particles2d' && (
-              <div className={styles.dustLift}>
+              <div
+                className={styles.dustLift}
+                data-ready={readyView === view || undefined}
+              >
                 <FaceParticles2D
                   count={dust2D.count}
                   radius={dust2D.radius}
+                  onReady={onDotty2DReady}
                 />
               </div>
             )}
             {view === 'particles3d' && (
-              <div className={styles.dustLift}>
-                <FaceParticles3D count={dust3D.count} radius={dust3D.radius} />
+              <div
+                className={styles.dustLift}
+                data-ready={readyView === view || undefined}
+              >
+                <FaceParticles3D
+                  count={dust3D.count}
+                  radius={dust3D.radius}
+                  onReady={onSpacey3DReady}
+                />
               </div>
+            )}
+            {view !== 'sketch' && readyView !== view && (
+              <FaceLoader label={view === 'particles2d' ? 'dotty' : 'spacey'} />
             )}
           </div>
         </div>
@@ -524,6 +619,8 @@ export default function Home({ drawings = [] }: HomeProps) {
             view={view}
             onMoodSelect={handleMood}
             onViewChange={handleViewChange}
+            onViewIntent={handleViewIntent}
+            onEngage={handleControlsEngaged}
           />
 
           {(view === 'particles2d' || view === 'particles3d') && (

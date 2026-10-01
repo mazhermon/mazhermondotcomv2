@@ -19,7 +19,19 @@ interface RasteriseOptions {
   count: number
 }
 
-let cache: { key: string; pixels: FacePixelTarget[] } | null = null
+/* Opaque pixels are kept as a shuffled typed array of indices into the
+ * RGBA buffer; FacePixelTarget objects are only built for the points a
+ * caller actually samples (~10k of ~300k). Building an object per pixel
+ * and shuffling them all was a ~250ms main-thread task on mid phones. */
+interface RasterCache {
+  key: string
+  data: Uint8ClampedArray
+  width: number
+  inv: number
+  opaque: Uint32Array
+}
+
+let cache: RasterCache | null = null
 
 /**
  * Rasterise the inline face SVG to a hidden canvas and return up to `count`
@@ -35,7 +47,7 @@ export async function rasteriseFaceTargets({
 }: RasteriseOptions): Promise<FacePixelTarget[]> {
   const cacheKey = String(size)
   if (cache && cache.key === cacheKey) {
-    return resample(cache.pixels, count)
+    return resample(cache, count)
   }
 
   // Aspect-correct render size: fit the viewBox into a `size × size` square.
@@ -55,6 +67,9 @@ export async function rasteriseFaceTargets({
     i.onerror = (e) => reject(e)
     i.src = url
   })
+  // Decode off the main thread first — otherwise drawImage decodes the SVG
+  // synchronously, which occasionally blocked for well over a second.
+  await img.decode().catch(() => {})
 
   const canvas = document.createElement('canvas')
   canvas.width = w
@@ -70,34 +85,27 @@ export async function rasteriseFaceTargets({
 
   const data = ctx.getImageData(0, 0, w, h).data
 
-  // Collect every opaque-ish pixel. We skip near-transparent samples so
-  // the anti-aliased outline halo doesn't dilute the fills.
-  const opaque: FacePixelTarget[] = []
-  // Map the canvas pixel grid back to viewBox space for downstream use.
-  const inv = 1 / renderScale
-  for (let py = 0; py < h; py++) {
-    for (let px = 0; px < w; px++) {
-      const idx = (py * w + px) * 4
-      const a = data[idx + 3]
-      if (a < 96) continue
-      opaque.push({
-        x: px * inv,
-        y: py * inv,
-        rgb: [data[idx] / 255, data[idx + 1] / 255, data[idx + 2] / 255],
-      })
-    }
+  // Collect every opaque-ish pixel (as an index). We skip near-transparent
+  // samples so the anti-aliased outline halo doesn't dilute the fills.
+  const total = w * h
+  const indices = new Uint32Array(total)
+  let n = 0
+  for (let i = 0; i < total; i++) {
+    if (data[i * 4 + 3] >= 96) indices[n++] = i
   }
+  const opaque = indices.slice(0, n)
 
   // Pixels were collected row-by-row, so a stride sample picks every Nth
   // pixel along scanlines and produces visible horizontal stripes. Shuffle
   // the pool once so any later subsample is uniform across the face.
   shuffleInPlace(opaque)
 
-  cache = { key: cacheKey, pixels: opaque }
-  return resample(opaque, count)
+  // Map the canvas pixel grid back to viewBox space for downstream use.
+  cache = { key: cacheKey, data, width: w, inv: 1 / renderScale, opaque }
+  return resample(cache, count)
 }
 
-function shuffleInPlace<T>(arr: T[]): void {
+function shuffleInPlace(arr: Uint32Array): void {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     const tmp = arr[i]
@@ -110,13 +118,20 @@ function shuffleInPlace<T>(arr: T[]): void {
  * Pool was shuffled at construction time, so a stride sample is now a
  * proper uniform random sample across the face.
  */
-function resample(pool: FacePixelTarget[], count: number): FacePixelTarget[] {
-  if (pool.length <= count) return pool.slice()
-  const stride = pool.length / count
-  const offset = Math.random() * stride
-  const out: FacePixelTarget[] = new Array(count)
-  for (let i = 0; i < count; i++) {
-    out[i] = pool[Math.min(pool.length - 1, Math.floor(offset + i * stride))]
+function resample(c: RasterCache, count: number): FacePixelTarget[] {
+  const pool = c.opaque
+  const take = Math.min(count, pool.length)
+  const stride = pool.length / take
+  const offset = pool.length > count ? Math.random() * stride : 0
+  const out: FacePixelTarget[] = new Array(take)
+  for (let i = 0; i < take; i++) {
+    const p = pool[Math.min(pool.length - 1, Math.floor(offset + i * stride))]
+    const d = p * 4
+    out[i] = {
+      x: (p % c.width) * c.inv,
+      y: Math.floor(p / c.width) * c.inv,
+      rgb: [c.data[d] / 255, c.data[d + 1] / 255, c.data[d + 2] / 255],
+    }
   }
   return out
 }

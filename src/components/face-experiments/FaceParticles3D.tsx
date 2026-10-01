@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
-import { rasteriseFaceTargets, FACE_VIEWBOX, type FacePixelTarget } from './rasterize-face'
+import {
+  rasteriseFaceTargets,
+  FACE_VIEWBOX,
+  type FacePixelTarget,
+} from './rasterize-face'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 
 silenceThreeClockDeprecation()
@@ -65,15 +69,62 @@ interface SceneProps {
   particlesRef: React.RefObject<ParticleState[]>
   count: number
   startedAt: number
-  clickRef: React.RefObject<{ at: number; x: number; y: number; z: number } | null>
+  clickRef: React.RefObject<{
+    at: number
+    x: number
+    y: number
+    z: number
+  } | null>
   dragRef: React.RefObject<DragState>
   size: number
   radius: number
+  onFirstFrame?: () => void
 }
 
-function Scene({ particlesRef, count, startedAt, clickRef, dragRef, size, radius }: SceneProps) {
+function Scene({
+  particlesRef,
+  count,
+  startedAt,
+  clickRef,
+  dragRef,
+  size,
+  radius,
+  onFirstFrame,
+}: SceneProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
+  // Frames rendered so far — the 2nd useFrame runs after the first render
+  // (shader compile + first draw) has actually completed.
+  const framesRef = useRef(0)
   const groupRef = useRef<THREE.Group>(null)
+
+  // Created once. Inline `new` objects in `args` made R3F rebuild the mesh
+  // on every render, dropping the per-dot colour attribute (→ all black).
+  const geometry = useMemo(() => new THREE.SphereGeometry(1, 8, 8), [])
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: /* glsl */ `
+                  attribute vec3 aDotColor;
+                  varying vec3 vColor;
+                  void main() {
+                    vColor = aDotColor;
+                    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+                  }
+                `,
+        fragmentShader: /* glsl */ `
+                  varying vec3 vColor;
+                  void main() { gl_FragColor = vec4(vColor, 1.0); }
+                `,
+      }),
+    [],
+  )
+  useEffect(
+    () => () => {
+      geometry.dispose()
+      material.dispose()
+    },
+    [geometry, material],
+  )
 
   useEffect(() => {
     const mesh = meshRef.current
@@ -88,14 +139,17 @@ function Scene({ particlesRef, count, startedAt, clickRef, dragRef, size, radius
     }
     mesh.geometry.setAttribute(
       'aDotColor',
-      new THREE.InstancedBufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage),
+      new THREE.InstancedBufferAttribute(colors, 3).setUsage(
+        THREE.DynamicDrawUsage,
+      ),
     )
-  }, [particlesRef, count])
+  }, [particlesRef, count, geometry])
 
   useFrame(() => {
     const mesh = meshRef.current
     const particles = particlesRef.current
     if (!mesh || !particles) return
+    if (framesRef.current < 2 && ++framesRef.current === 2) onFirstFrame?.()
     const elapsed = (performance.now() - startedAt) / 1000
     const stiffness = Math.min(1, elapsed / 1.6) * 0.1
     const damping = 0.86
@@ -147,7 +201,7 @@ function Scene({ particlesRef, count, startedAt, clickRef, dragRef, size, radius
       if (!drag.active) {
         const autoY = Math.sin(elapsed * 0.18) * 0.18
         drag.rotY += (autoY - drag.rotY) * 0.04
-        drag.rotX += (-drag.rotX) * 0.04
+        drag.rotX += -drag.rotX * 0.04
       }
       drag.rotX = clamp(drag.rotX, -ROT_LIMIT, ROT_LIMIT)
       drag.rotY = clamp(drag.rotY, -ROT_LIMIT, ROT_LIMIT)
@@ -169,24 +223,7 @@ function Scene({ particlesRef, count, startedAt, clickRef, dragRef, size, radius
     <group ref={groupRef}>
       <instancedMesh
         ref={meshRef}
-        args={[
-          new THREE.SphereGeometry(1, 8, 8),
-          new THREE.ShaderMaterial({
-            vertexShader: /* glsl */ `
-              attribute vec3 aDotColor;
-              varying vec3 vColor;
-              void main() {
-                vColor = aDotColor;
-                gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-              }
-            `,
-            fragmentShader: /* glsl */ `
-              varying vec3 vColor;
-              void main() { gl_FragColor = vec4(vColor, 1.0); }
-            `,
-          }),
-          count,
-        ]}
+        args={[geometry, material, count]}
         frustumCulled={false}
         onPointerDown={handlePointerDown}
       />
@@ -205,6 +242,8 @@ export interface FaceParticles3DProps {
   /** Inner rasterise resolution. Higher = more candidate pixels. */
   rasterSize?: number
   className?: string
+  /** Called once, after the first frame of particles has rendered. */
+  onReady?: () => void
 }
 
 export default function FaceParticles3D({
@@ -219,6 +258,7 @@ export default function FaceParticles3D({
   depth = 0.4,
   rasterSize = 720,
   className,
+  onReady,
 }: FaceParticles3DProps) {
   const particlesRef = useRef<ParticleState[]>([])
   const [particleCount, setParticleCount] = useState(0)
@@ -237,9 +277,12 @@ export default function FaceParticles3D({
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  const clickRef = useRef<{ at: number; x: number; y: number; z: number } | null>(
-    null,
-  )
+  const clickRef = useRef<{
+    at: number
+    x: number
+    y: number
+    z: number
+  } | null>(null)
   const dragRef = useRef<DragState>({ rotX: 0, rotY: 0, active: false })
 
   const handlePointerDown = useCallback(
@@ -303,8 +346,7 @@ export default function FaceParticles3D({
         const tx = (t.x - cx) * scale
         const ty = -(t.y - cy) * scale
         const tz =
-          depthForRgb(t.rgb) * depth +
-          (Math.random() - 0.5) * depth * 0.25
+          depthForRgb(t.rgb) * depth + (Math.random() - 0.5) * depth * 0.25
         const a = Math.random() * Math.PI * 2
         const b = Math.acos(2 * Math.random() - 1)
         const r = size * 0.9 + Math.random() * size * 0.4
@@ -353,7 +395,11 @@ export default function FaceParticles3D({
         frameloop={active ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 36 }}
         dpr={[1, 1.5]}
-        gl={{ alpha: true, antialias: true }}
+        gl={{
+          alpha: true,
+          antialias: false,
+          powerPreference: 'high-performance',
+        }}
         style={{ background: 'transparent' }}
       >
         {particleCount > 0 && (
@@ -365,6 +411,7 @@ export default function FaceParticles3D({
             dragRef={dragRef}
             size={size}
             radius={radius}
+            onFirstFrame={onReady}
           />
         )}
       </Canvas>

@@ -132,6 +132,7 @@
 }
 
 .faceFrame {
+  position: relative; /* anchors the dust loader overlay */
   width: min(78vmin, 840px);
   aspect-ratio: 1;
   display: grid;
@@ -150,6 +151,80 @@
   transform: translateY(-50px);
   width: 100%;
   height: 100%;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hidden until the first particles are drawn, then fades in. */
+.dustLift:not([data-ready]) {
+  opacity: 0;
+}
+
+/* ── Dust loader — sits where the face goes while dotty/spacey load ── */
+
+.faceLoader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.1rem;
+  pointer-events: none;
+  color: var(--ink);
+  opacity: 0;
+  /* Only appear if loading takes longer than a beat — a preloaded view
+     is ready before this fades in, so it never flashes. */
+  animation: loaderIn 0.3s ease-out 0.15s forwards;
+}
+
+.loaderGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 10px);
+  grid-template-rows: repeat(5, 10px);
+  gap: 3px;
+}
+
+.loaderCell {
+  background: currentColor;
+  opacity: 0.12;
+  animation: loaderPulse 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.loaderLabel {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+@keyframes loaderIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loaderPulse {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  40% {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faceLoader {
+    animation: none;
+    opacity: 1;
+  }
+  .loaderCell {
+    animation: none;
+    opacity: 0.45;
+  }
+  .dustLift {
+    transition: none;
+  }
 }
 
 .heroLabel {
