@@ -1,4 +1,4 @@
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import MusicEmbed from '@/components/music/MusicEmbed'
 
@@ -24,7 +24,7 @@ describe('MusicEmbed', () => {
     )
     expect(screen.queryByTitle(/9cups — Catching a Feeling/)).toBeNull()
     expect(
-      screen.getByRole('button', { name: /Load the player/ }),
+      screen.getByRole('button', { name: /Play Catching a Feeling by 9cups/ }),
     ).toBeInTheDocument()
   })
 
@@ -42,5 +42,28 @@ describe('MusicEmbed', () => {
     expect(
       screen.getByTitle(/9cups — Catching a Feeling/),
     ).toBeInTheDocument()
+  })
+
+  it("loadOn='click' ignores scroll and loads + autoplays only when pressed", () => {
+    const { container } = render(
+      <MusicEmbed
+        alias="9cups"
+        title="Catching a Feeling"
+        soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
+        big
+        loadOn="click"
+        facade="player"
+      />,
+    )
+    const wrapper = container.firstElementChild as Element
+    const view = within(container)
+    act(() => globalThis.__triggerIntersect(wrapper, true))
+    expect(view.queryByTitle(/9cups — Catching a Feeling/)).toBeNull()
+
+    fireEvent.click(
+      view.getByRole('button', { name: /Play Catching a Feeling by 9cups/ }),
+    )
+    const iframe = view.getByTitle(/9cups — Catching a Feeling/)
+    expect(iframe.getAttribute('src')).toContain('auto_play=true')
   })
 })

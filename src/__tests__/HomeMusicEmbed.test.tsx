@@ -12,7 +12,7 @@ describe('Home hero music section', () => {
     )
     expect(
       screen.getByRole('button', {
-        name: /Load the player for Catching a Feeling by 9cups/,
+        name: /Play Catching a Feeling by 9cups/,
       }),
     ).toBeInTheDocument()
   })

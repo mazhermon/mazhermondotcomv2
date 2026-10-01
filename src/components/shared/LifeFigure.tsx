@@ -922,6 +922,31 @@ export default function LifeFigure({
     return () => io.disconnect()
   }, [])
 
+  // Pause rendering while the page is actively scrolling, resuming ~150ms
+  // after it stops — a WebGL frame every vsync competes with the compositor
+  // and was the second-biggest source of scroll jank on the home page.
+  const [scrolling, setScrolling] = useState(false)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let isScrolling = false
+    const onScroll = () => {
+      if (!isScrolling) {
+        isScrolling = true
+        setScrolling(true)
+      }
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        isScrolling = false
+        setScrolling(false)
+      }, 150)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(timer)
+    }
+  }, [])
+
   const dragRef = useRef<DragRotation>({
     rotX: 0,
     rotY: 0,
@@ -997,7 +1022,7 @@ export default function LifeFigure({
       onPointerCancel={handlePointerEnd}
     >
       <Canvas
-        frameloop={active ? 'always' : 'never'}
+        frameloop={active && !scrolling ? 'always' : 'never'}
         camera={{ position: [0, 0, cameraDistance], fov: 38 }}
         dpr={[1, 1.5]}
       >

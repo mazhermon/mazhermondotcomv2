@@ -648,9 +648,11 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#C25A1A' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum} aria-hidden="true">
-            01
-          </span>
+          <span
+            className={styles.galleryNum}
+            data-num="01"
+            aria-hidden="true"
+          />
           <div className={styles.codeFigure}>
             <LazyLifeFigure showZoom />
           </div>
@@ -684,9 +686,11 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#FFC34A' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum} aria-hidden="true">
-            02
-          </span>
+          <span
+            className={styles.galleryNum}
+            data-num="02"
+            aria-hidden="true"
+          />
           <article className={styles.releasePlate}>
             <p className={styles.releaseAlias}>9CUPS · UKG · NOW</p>
             {/* Styled as a display title but not a heading: the section's
@@ -706,63 +710,10 @@ export default function Home({ drawings = [] }: HomeProps) {
                 title="Catching a Feeling"
                 soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
                 big
+                loadOn="click"
+                facade="player"
               />
             </div>
-            <p className={styles.releaseBlurb}>
-              Wellington-based house project. Soulful house with its heart on
-              its sleeve &mdash; emotionally resonant, subtly nostalgic, built
-              for modern dancefloors.
-            </p>
-            <ul className={styles.releaseMeta}>
-              <li>
-                <span>FORMAT</span>
-                <span>Single</span>
-              </li>
-              <li>
-                <span>TAGS</span>
-                <span>UKG, House</span>
-              </li>
-              <li>
-                <span>LISTEN</span>
-                <span className={styles.releaseInlineLinks}>
-                  <a
-                    href="https://9cups.bandcamp.com/track/catching-a-feeling"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.releaseInlineLink}
-                  >
-                    Bandcamp {'↗'}
-                  </a>
-                  <a
-                    href="https://soundcloud.com/dj9cups/catching-a-feeling"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.releaseInlineLink}
-                  >
-                    SoundCloud {'↗'}
-                  </a>
-                  <a
-                    href="https://open.spotify.com/artist/1VExMsPShzwuXk7zMDHbDJ"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.releaseInlineLink}
-                  >
-                    Spotify {'↗'}
-                  </a>
-                </span>
-              </li>
-            </ul>
-            <blockquote className={styles.releaseQuote}>
-              <p>&ldquo;House music with its heart on its sleeve.&rdquo;</p>
-              <a
-                href="https://www.emptyspaces.co.nz/9cups-tee-time-9pm/"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.releaseInlineLink}
-              >
-                Empty Spaces {'↗'}
-              </a>
-            </blockquote>
           </article>
         </div>
         <aside className={styles.galleryLabel}>
@@ -800,9 +751,11 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#6B4FBB' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum} aria-hidden="true">
-            03
-          </span>
+          <span
+            className={styles.galleryNum}
+            data-num="03"
+            aria-hidden="true"
+          />
           <article className={styles.bookPlate}>
             <p className={styles.bookLabel}>MAZMATICS · VOL. 01</p>
             <p className={styles.bookTitle}>
@@ -867,9 +820,11 @@ export default function Home({ drawings = [] }: HomeProps) {
         style={{ '--accent': '#B82A1E' } as React.CSSProperties}
       >
         <div className={styles.galleryStage}>
-          <span className={styles.galleryNum} aria-hidden="true">
-            04
-          </span>
+          <span
+            className={styles.galleryNum}
+            data-num="04"
+            aria-hidden="true"
+          />
           {featuredDrawing ? (
             <figure className={styles.paperFrame}>
               <Image

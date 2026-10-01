@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import {
   Quicksand,
   Bricolage_Grotesque,
@@ -60,6 +60,11 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
   },
+}
+
+export const viewport: Viewport = {
+  // Bone — tints mobile browser chrome to match the page.
+  themeColor: '#ecebe6',
 }
 
 /** Person + WebSite structured data for rich results. */

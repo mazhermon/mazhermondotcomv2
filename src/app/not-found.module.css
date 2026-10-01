@@ -1,0 +1,67 @@
+.shell {
+  --bone-warm: #f3f0ea;
+  --ink: #1a1814;
+  --ink-soft: rgba(26, 24, 20, 0.68);
+  --rule: rgba(26, 24, 20, 0.14);
+  --brut-bone: #ecebe6;
+  --brut-ink: var(--ink);
+  --brut-ink-soft: var(--ink-soft);
+  --brut-rule: var(--rule);
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bone-warm);
+  color: var(--ink);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.6rem;
+  padding: clamp(3rem, 8vw, 7rem) clamp(1.5rem, 6vw, 6rem);
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.plate {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.titleEm {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.backLink {
+  align-self: flex-start;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.3rem;
+}
+
+.backLink:hover {
+  color: var(--ink-soft);
+}

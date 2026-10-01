@@ -34,13 +34,35 @@ interface MusicEmbedProps {
   bandcampBgHex?: string
   /** Link colour for the Bandcamp player (hex without #). */
   bandcampLinkHex?: string
+  /**
+   * 'view' (default): load the player when it scrolls near the viewport.
+   * 'click': keep the light facade until pressed, then load + autoplay —
+   * third-party players are heavy and loading one mid-scroll janks the page.
+   */
+  loadOn?: 'view' | 'click'
+  /**
+   * Facade look before the player loads. 'card' (default) names the
+   * release; 'player' is a waveform + play button, for places where the
+   * title is already shown just above.
+   */
+  facade?: 'card' | 'player'
 }
 
-function soundcloudSrc(url: string, big = false): string {
+/* Static, decorative waveform for the 'player' facade — deterministic so
+   server and client render the same bars. */
+const WAVE_BARS = Array.from({ length: 56 }, (_, i) => {
+  const v =
+    0.55 +
+    0.3 * Math.sin(i * 0.45) * Math.cos(i * 0.13) +
+    0.15 * Math.sin(i * 1.7)
+  return Math.round(Math.min(1, Math.max(0.12, v)) * 100)
+})
+
+function soundcloudSrc(url: string, big = false, autoPlay = false): string {
   const params = new URLSearchParams({
     url,
     color: '%231a1814',
-    auto_play: 'false',
+    auto_play: autoPlay ? 'true' : 'false',
     hide_related: 'true',
     show_comments: 'false',
     show_user: 'true',
@@ -77,6 +99,8 @@ export default function MusicEmbed({
   big = false,
   bandcampBgHex,
   bandcampLinkHex,
+  loadOn = 'view',
+  facade = 'card',
 }: MusicEmbedProps) {
   const bandcampEmbed =
     bandcampEmbedId && bandcampEmbedType
@@ -96,9 +120,11 @@ export default function MusicEmbed({
   // users). No third-party weight until the embed is within 300px of view.
   const [wrapRef, inView] = useInView<HTMLDivElement>({ rootMargin: '300px' })
   const [forced, setForced] = useState(false)
-  const loaded = inView || forced
+  const loaded = (loadOn === 'view' && inView) || forced
   if (hasPlayer) {
-    const src = soundcloudUrl ? soundcloudSrc(soundcloudUrl, big) : bandcampEmbed!
+    const src = soundcloudUrl
+      ? soundcloudSrc(soundcloudUrl, big, forced && loadOn === 'click')
+      : bandcampEmbed!
     const allow = soundcloudUrl
       ? 'autoplay; encrypted-media'
       : 'encrypted-media; fullscreen'
@@ -115,15 +141,35 @@ export default function MusicEmbed({
         ) : (
           <button
             type="button"
-            className={styles.facade}
+            className={`${styles.facade} ${facade === 'player' ? styles.facadePlayer : ''}`}
             onClick={() => setForced(true)}
-            aria-label={`Load the player for ${title} by ${alias}`}
+            aria-label={`Play ${title} by ${alias}`}
           >
-            <span className={styles.facadeLabel}>{alias.toUpperCase()}</span>
-            <span className={styles.facadeTitle}>{title}</span>
-            <span className={styles.facadePlay} aria-hidden="true">
-              ▶ Play
-            </span>
+            {facade === 'player' ? (
+              <>
+                <span className={styles.wave} aria-hidden="true">
+                  {WAVE_BARS.map((h, i) => (
+                    <span key={i} style={{ height: `${h}%` }} />
+                  ))}
+                </span>
+                <span className={styles.playRow} aria-hidden="true">
+                  <span className={styles.playCircle}>▶</span>
+                  <span className={styles.facadePlay}>
+                    Play · {soundcloudUrl ? 'SoundCloud' : 'Bandcamp'}
+                  </span>
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={styles.facadeLabel}>
+                  {alias.toUpperCase()}
+                </span>
+                <span className={styles.facadeTitle}>{title}</span>
+                <span className={styles.facadePlay} aria-hidden="true">
+                  ▶ Play
+                </span>
+              </>
+            )}
           </button>
         )}
       </div>

@@ -81,6 +81,66 @@
   padding-bottom: 0.15rem;
 }
 
+/* ── 'player' facade: waveform + play button ───────────────── */
+
+.facadePlayer {
+  justify-content: flex-end;
+  gap: 1.4rem;
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.wave > span {
+  flex: 1;
+  background: currentColor;
+  opacity: 0.22;
+  transition: opacity 0.25s ease;
+}
+
+.facadePlayer:hover .wave > span,
+.facadePlayer:focus-visible .wave > span {
+  opacity: 0.38;
+}
+
+.playRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  white-space: nowrap;
+}
+
+.playCircle {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--accent, var(--brut-ink, #0a0a0a));
+  color: #1a1814;
+  font-size: 0.95rem;
+  padding-left: 0.15rem; /* optical centring of the triangle */
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.facadePlayer:hover .playCircle,
+.facadePlayer:focus-visible .playCircle {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playCircle,
+  .wave > span {
+    transition: none;
+  }
+}
+
 /* ── Placeholder card for releases without an embeddable URL ── */
 
 .placeholder {
