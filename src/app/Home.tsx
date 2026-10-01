@@ -93,18 +93,32 @@ function weightedPick<T>(weights: Array<[T, number]>): T {
 
 type MoodAnim = (
   letters: HTMLElement[],
-  playNote: (i: number) => void,
+  playNote: (i: number, total?: number) => void,
 ) => void
 
+/* Seconds between letters (and notes) per mood. Shared with handleMood so
+ * the face's expression change can land on the phrase's final note. */
+const MOOD_STRIDE: Record<Mood, number> = {
+  happy: 0.075, // bouncy rising fanfare
+  sad: 0.18, // slow falling lament
+  grumpy: 0.07,
+  thinking: 0.075,
+}
+
+/** ms from the start of a mood's phrase to its last (resolving) note. */
+function phraseEndMs(mood: Mood): number {
+  return (MOOD_TEXT[mood].length - 1) * MOOD_STRIDE[mood] * 1000
+}
+
 const MOOD_ANIMS: Record<Mood, MoodAnim> = {
-  // Total durations tuned so even long words finish under ~1.5s.
+  // Happy/grumpy/thinking finish in ~1.5s; sad is deliberately slower.
   // Strides scale inverse-ish with letter count so "considering" doesn't drag.
   happy: (letters, playNote) => {
     const tl = gsap.timeline()
-    const stride = 0.045
+    const stride = MOOD_STRIDE.happy
     letters.forEach((letter, i) => {
       const t = i * stride
-      tl.call(() => playNote(i), [], t)
+      tl.call(() => playNote(i, letters.length), [], t)
       tl.fromTo(
         letter,
         { y: 22, rotate: -10, scale: 0.86, opacity: 0 },
@@ -122,14 +136,14 @@ const MOOD_ANIMS: Record<Mood, MoodAnim> = {
   },
   sad: (letters, playNote) => {
     const tl = gsap.timeline()
-    const stride = 0.085
+    const stride = MOOD_STRIDE.sad
     letters.forEach((letter, i) => {
       const t = i * stride
-      tl.call(() => playNote(i), [], t)
+      tl.call(() => playNote(i, letters.length), [], t)
       tl.fromTo(
         letter,
         { y: -22, opacity: 0 },
-        { y: 0, opacity: 1, ease: 'power3.out', duration: 0.7 },
+        { y: 0, opacity: 1, ease: 'power3.out', duration: 1 },
         t,
       )
     })
@@ -137,10 +151,10 @@ const MOOD_ANIMS: Record<Mood, MoodAnim> = {
   grumpy: (letters, playNote) => {
     gsap.set(letters, { y: -28, opacity: 0, scaleY: 1.1, scaleX: 0.95 })
     const tl = gsap.timeline()
-    const stride = 0.07
+    const stride = MOOD_STRIDE.grumpy
     letters.forEach((letter, i) => {
       const t = i * stride
-      tl.call(() => playNote(i), [], t)
+      tl.call(() => playNote(i, letters.length), [], t)
       tl.to(letter, { y: 0, opacity: 1, duration: 0.09, ease: 'power4.in' }, t)
       tl.to(
         letter,
@@ -156,10 +170,10 @@ const MOOD_ANIMS: Record<Mood, MoodAnim> = {
   },
   thinking: (letters, playNote) => {
     const tl = gsap.timeline()
-    const stride = 0.075
+    const stride = MOOD_STRIDE.thinking
     letters.forEach((letter, i) => {
       const t = i * stride
-      tl.call(() => playNote(i), [], t)
+      tl.call(() => playNote(i, letters.length), [], t)
       tl.fromTo(
         letter,
         { rotate: -12, x: -8, opacity: 0, filter: 'blur(4px)' },
@@ -184,7 +198,7 @@ function MoodWord({
   playNote,
 }: {
   mood: Mood
-  playNote: (i: number) => void
+  playNote: (i: number, total?: number) => void
 }) {
   const wordRef = useRef<HTMLSpanElement>(null)
   const text = MOOD_TEXT[mood]
@@ -378,10 +392,11 @@ export default function Home({ drawings = [] }: HomeProps) {
     radius: 0.011,
   })
   const colourIndex = MOOD_SCHEME[mood]
-  // Each mood plays through its own sound theme (Warm Keys / Evening Keys
-  // / Industrial Forge / Harbour Bells) so the timbre tracks the expression.
-  const soundIndex = MOOD_PRESETS[faceMood].soundIndex
-  const { playNote } = useFaceAudio(getSoundTheme(soundIndex), faceMood)
+  // Sound follows the mood you picked (`mood`), not the delayed face
+  // expression (`faceMood`) — the mood word plays its phrase immediately,
+  // so keying off faceMood made it sound in the previous mood.
+  const soundIndex = MOOD_PRESETS[mood].soundIndex
+  const { playNote } = useFaceAudio(getSoundTheme(soundIndex), mood)
 
   // Register audio sections + check gate state.
   useSectionAudio('hero', heroRef)
@@ -390,17 +405,12 @@ export default function Home({ drawings = [] }: HomeProps) {
 
   // Gated play — face hover / mood word only sounds in hero + when on.
   const gatedPlayNote = useCallback(
-    (i: number) => {
+    (i: number, total?: number) => {
       if (!gate.canPlay('hero')) return
-      playNote(i)
+      playNote(i, total)
     },
     [gate, playNote],
   )
-
-  /* Palette pop ≈ 5 × 0.06 + 0.32 ≈ 0.62s. We use 520ms here so the
-   * expression starts pulling shapes just as the colour wash is still
-   * resolving — slightly overlapping reads as "alive" instead of stuttery. */
-  const FACE_EXPRESSION_DELAY_MS = 520
 
   /* Short arpeggio cue when switching between sketch / dotty / spacey.
    * Ascending into dust modes, descending back. Uses the mood's current
@@ -426,9 +436,12 @@ export default function Home({ drawings = [] }: HomeProps) {
   const handleMood = useCallback((next: Mood) => {
     setMood(next) // updates word + colourIndex immediately
     if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current)
+    // The mood word plays its phrase from the click; the face changes
+    // expression on the phrase's final, resolving note — sad's frown lands
+    // on the low tonic, happy's brows lift on the top of the fanfare.
     moodTimerRef.current = window.setTimeout(() => {
       setFaceMood(next)
-    }, FACE_EXPRESSION_DELAY_MS)
+    }, phraseEndMs(next))
   }, [])
 
   useEffect(() => {
@@ -436,18 +449,6 @@ export default function Home({ drawings = [] }: HomeProps) {
       if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current)
     }
   }, [])
-
-  // Fire a single note in the new mood's voice when the expression flips —
-  // mirrors the pre-redesign behaviour where mood change made a sound.
-  // Mounted-skip via mountedRef so the initial render stays silent.
-  const audioMountedRef = useRef(false)
-  useEffect(() => {
-    if (!audioMountedRef.current) {
-      audioMountedRef.current = true
-      return
-    }
-    gatedPlayNote(0)
-  }, [faceMood, gatedPlayNote])
 
   /* Weighted-random initial mood + view, run once on mount after
    * hydration so SSR markup matches. Sets mood AND faceMood together so

@@ -1,69 +1,120 @@
 'use client'
 
-import { useRef, useCallback, useEffect } from 'react'
+import { useRef, useCallback } from 'react'
 import type { SoundTheme } from '@/lib/types'
 import type { Mood } from '@/lib/types'
 
 export interface FaceAudio {
-  playNote: (index: number) => void
+  /**
+   * Play the `index`-th note of the mood's phrase. Pass `total` (e.g. the
+   * mood word's letter count) to align the phrase so its final note lands
+   * on the tonic — every word resolves.
+   */
+  playNote: (index: number, total?: number) => void
 }
 
+type Envelope = Pick<
+  SoundTheme,
+  'waveform' | 'attack' | 'decay' | 'sustain' | 'release' | 'gain' | 'filterFreq'
+>
+
 interface MoodEffects {
-  /** Reverse the note ordering — high → low for descending feel. */
-  reverseNotes?: boolean
   /** Wet delay tap mixed in alongside the dry signal. */
   delay?: { time: number; feedback: number; mix: number }
   /**
-   * Optional secondary oscillator blended in to thicken the timbre.
-   * `octave` is a multiplier on the fundamental (0.5 = one octave down).
+   * Optional secondary oscillator blended in to colour the timbre.
+   * `octave` is a multiplier on the fundamental (0.5 = one octave down,
+   * 2 = one octave up).
    */
   blend?: { type: OscillatorType; gainRatio: number; octave: number }
+  /** Pitch droop across each note (ratio of the start pitch) — a sigh. */
+  bend?: number
+  /**
+   * A mood-owned voice that replaces the theme's timbre + envelope. Moods
+   * without one play through their preset sound theme.
+   */
+  voice?: Envelope
 }
 
 const MOOD_EFFECTS: Record<Mood, MoodEffects> = {
-  happy: {},
-  sad: { reverseNotes: true },
+  happy: {
+    // Bright and bouncy: crisp triangle, quick attack, short lift, with a
+    // sine an octave up for sparkle.
+    voice: {
+      waveform: 'triangle',
+      attack: 0.004,
+      decay: 0.16,
+      sustain: 0.25,
+      release: 0.3,
+      gain: 0.3,
+      filterFreq: 7000,
+    },
+    blend: { type: 'sine', gainRatio: 0.22, octave: 2 },
+  },
+  sad: {
+    // Soft and dark: slow-swelling sine through a low filter, a triangle
+    // an octave below for weight, long legato tails, a falling sigh on
+    // every note and a gentle echo.
+    voice: {
+      waveform: 'sine',
+      attack: 0.06,
+      decay: 0.5,
+      sustain: 0.35,
+      release: 0.9,
+      gain: 0.3,
+      filterFreq: 1400,
+    },
+    blend: { type: 'triangle', gainRatio: 0.3, octave: 0.5 },
+    bend: 0.97, // ≈ -50 cents
+    delay: { time: 0.32, feedback: 0.28, mix: 0.3 },
+  },
   grumpy: {
-    // A growling fifth below thickens grumpy into a low-end snarl.
+    // A growling octave below thickens grumpy into a low-end snarl.
     blend: { type: 'sawtooth', gainRatio: 0.45, octave: 0.5 },
   },
   thinking: {
     // Pensive echo — short delay + low feedback so notes hang for a beat.
     delay: { time: 0.22, feedback: 0.32, mix: 0.45 },
-    // A reedy sawtooth an octave below shifts thinking away from happy's
-    // pure sine and adds a contemplative weight.
+    // A reedy sawtooth an octave below adds a contemplative weight.
     blend: { type: 'sawtooth', gainRatio: 0.35, octave: 0.5 },
   },
 }
 
-/* ── Per-mood scales ─────────────────────────────────────────
- * Each mood gets its own key + mode so the four feel musically
- * distinct rather than just being major/minor flavours of the
- * same scale.
+/* ── Per-mood phrases ────────────────────────────────────────
+ * Each mood owns its melodic path, written in playing order. Paths for
+ * happy and sad END on the tonic so an aligned phrase always resolves.
  *
- *   happy    → D major (Ionian)        — bright, confident
- *   sad      → A natural minor         — descending, wistful (reversed)
- *   grumpy   → E phrygian              — dark, semitone-heavy, agitated
- *   thinking → F lydian                — dreamy, hangs in the air
- *
- * Eight-note ascending sequences (root → octave). The reverseNotes
- * effect on `sad` flips this into a falling lament.                    */
+ *   happy    → G major arpeggio, rising   — D4 G4 B4 D5 G5 fanfare
+ *   sad      → A natural minor, falling   — a lament down to A3
+ *   grumpy   → E phrygian, rising         — dark, b2 bite
+ *   thinking → F lydian, rising           — #4 float                  */
 
-const SCALES: Record<Mood, number[]> = {
-  // D4 E4 F#4 G4 A4 B4 C#5 D5
-  happy: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 554.37, 587.33],
-  // A3 B3 C4 D4 E4 F4 G4 A4
-  sad: [220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0],
-  // E3 F3 G3 A3 B3 C4 D4 E4 — phrygian's b2 (F natural) is the bite
+const PATHS: Record<Mood, number[]> = {
+  // B3 D4 G4 B4 D5 G5
+  happy: [246.94, 293.66, 392.0, 493.88, 587.33, 783.99],
+  // C5 B4 A4 G4 F4 E4 D4 C4 B3 A3
+  sad: [523.25, 493.88, 440.0, 392.0, 349.23, 329.63, 293.66, 261.63, 246.94, 220.0],
+  // E3 F3 G3 A3 B3 C4 D4 E4
   grumpy: [164.81, 174.61, 196.0, 220.0, 246.94, 261.63, 293.66, 329.63],
-  // F4 G4 A4 B4 C5 D5 E5 F5 — lydian's #4 (B natural) gives the float
+  // F4 G4 A4 B4 C5 D5 E5 F5
   thinking: [349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46],
 }
 
-function getNotesForMood(_theme: SoundTheme, mood: Mood): number[] {
-  // Theme controls timbre + envelope; mood owns the pitch sequence.
-  const base = SCALES[mood]
-  return MOOD_EFFECTS[mood]?.reverseNotes ? [...base].reverse() : base
+/** Frequency for step `index` of a mood's phrase. */
+export function moodNoteFrequency(mood: Mood, index: number, total?: number): number {
+  const path = PATHS[mood]
+  const n = path.length
+  // Align short phrases to end on the path's last note (the tonic).
+  const offset = total !== undefined && total > 0 && total <= n ? n - total : 0
+  const step = index + offset
+  // Past the end: keep going in the path's direction, an octave on. A path
+  // that already ends on its starting note's octave repeats every n-1 steps
+  // so the octave isn't played twice.
+  const rising = path[n - 1] > path[0]
+  const ratio = rising ? 2 : 0.5
+  const period = Math.abs(path[n - 1] / path[0] - ratio) < 0.01 ? n - 1 : n
+  const octaves = Math.floor(step / period)
+  return path[step % period] * Math.pow(ratio, octaves)
 }
 
 export function createFaceAudio(
@@ -71,13 +122,14 @@ export function createFaceAudio(
   theme: SoundTheme,
   mood: Mood,
 ): FaceAudio {
-  const notes = getNotesForMood(theme, mood)
   const effects = MOOD_EFFECTS[mood]
+  const voice: Envelope = effects.voice ?? theme
+  const noteLength = voice.attack + voice.decay + voice.release
 
   // Build the delay bus once per audio instance — every voice taps this same
   // feedback loop so successive notes layer naturally.
   let delayInput: AudioNode | null = null
-  if (effects?.delay) {
+  if (effects.delay) {
     const delay = ctx.createDelay(1.0)
     delay.delayTime.value = effects.delay.time
     const feedback = ctx.createGain()
@@ -90,34 +142,27 @@ export function createFaceAudio(
   }
 
   return {
-    playNote(index: number) {
-      const noteIndex = index % notes.length
-      const freq = notes[noteIndex]
+    playNote(index: number, total?: number) {
+      const freq = moodNoteFrequency(mood, index, total)
       const now = ctx.currentTime
 
       const lifeOf = (peak: number) => {
         const env = ctx.createGain()
         env.gain.setValueAtTime(0, now)
-        env.gain.linearRampToValueAtTime(peak, now + theme.attack)
+        env.gain.linearRampToValueAtTime(peak, now + voice.attack)
         env.gain.linearRampToValueAtTime(
-          theme.sustain * peak,
-          now + theme.attack + theme.decay,
+          voice.sustain * peak,
+          now + voice.attack + voice.decay,
         )
-        env.gain.linearRampToValueAtTime(
-          0,
-          now + theme.attack + theme.decay + theme.release,
-        )
+        env.gain.linearRampToValueAtTime(0, now + noteLength)
         return env
       }
 
       const sendVoice = (osc: OscillatorNode, env: GainNode) => {
-        // Optional theme filter is in the chain only if defined.
-        let chainHead: AudioNode = osc
-        if (theme.filterFreq) {
+        if (voice.filterFreq) {
           const filter = ctx.createBiquadFilter()
           filter.type = 'lowpass'
-          filter.frequency.value = theme.filterFreq
-          chainHead = filter
+          filter.frequency.value = voice.filterFreq
           osc.connect(filter)
           filter.connect(env)
         } else {
@@ -127,28 +172,27 @@ export function createFaceAudio(
         // bus so feedback echoes carry the same envelope.
         env.connect(ctx.destination)
         if (delayInput) env.connect(delayInput)
-        // referenced only for clarity — the chain head is already wired
-        void chainHead
       }
 
-      // Primary oscillator
-      const osc = ctx.createOscillator()
-      osc.type = theme.waveform
-      osc.frequency.setValueAtTime(freq, now)
-      const env = lifeOf(theme.gain)
-      sendVoice(osc, env)
-      osc.start(now)
-      osc.stop(now + theme.attack + theme.decay + theme.release + 0.1)
+      const startOsc = (type: OscillatorType, f: number, peak: number) => {
+        const osc = ctx.createOscillator()
+        osc.type = type
+        osc.frequency.setValueAtTime(f, now)
+        if (effects.bend) {
+          osc.frequency.exponentialRampToValueAtTime(f * effects.bend, now + noteLength)
+        }
+        sendVoice(osc, lifeOf(peak))
+        osc.start(now)
+        osc.stop(now + noteLength + 0.1)
+      }
 
-      // Optional blended oscillator (e.g. thinking's sawtooth shadow)
-      if (effects?.blend) {
-        const blendOsc = ctx.createOscillator()
-        blendOsc.type = effects.blend.type
-        blendOsc.frequency.setValueAtTime(freq * effects.blend.octave, now)
-        const blendEnv = lifeOf(theme.gain * effects.blend.gainRatio)
-        sendVoice(blendOsc, blendEnv)
-        blendOsc.start(now)
-        blendOsc.stop(now + theme.attack + theme.decay + theme.release + 0.1)
+      startOsc(voice.waveform, freq, voice.gain)
+      if (effects.blend) {
+        startOsc(
+          effects.blend.type,
+          freq * effects.blend.octave,
+          voice.gain * effects.blend.gainRatio,
+        )
       }
     },
   }
@@ -156,21 +200,14 @@ export function createFaceAudio(
 
 export function useFaceAudio(theme: SoundTheme, mood: Mood) {
   const ctxRef = useRef<AudioContext | null>(null)
-  const audioRef = useRef<FaceAudio | null>(null)
-  const moodRef = useRef<Mood>(mood)
-  const themeRef = useRef<SoundTheme>(theme)
+  const audioRef = useRef<{ audio: FaceAudio; theme: SoundTheme; mood: Mood } | null>(
+    null,
+  )
 
-  // Rebuild audio when theme or mood changes. Effect mirrors prop → ref so
-  // we never touch refs during render.
-  useEffect(() => {
-    if (theme !== themeRef.current || mood !== moodRef.current) {
-      audioRef.current = null
-      themeRef.current = theme
-      moodRef.current = mood
-    }
-  }, [theme, mood])
-
-  const ensureContext = useCallback(() => {
+  // Rebuild lazily whenever the theme or mood differs from the instance we
+  // hold — checked at play time, so the very first note after a mood change
+  // can never sound in the previous mood.
+  const ensureAudio = useCallback(() => {
     if (!ctxRef.current) {
       ctxRef.current = new AudioContext()
     }
@@ -180,18 +217,19 @@ export function useFaceAudio(theme: SoundTheme, mood: Mood) {
     if (ctxRef.current.state === 'suspended') {
       void ctxRef.current.resume()
     }
-    if (!audioRef.current) {
-      audioRef.current = createFaceAudio(ctxRef.current, theme, mood)
+    let held = audioRef.current
+    if (!held || held.theme !== theme || held.mood !== mood) {
+      held = { audio: createFaceAudio(ctxRef.current, theme, mood), theme, mood }
+      audioRef.current = held
     }
-    return audioRef.current
+    return held.audio
   }, [theme, mood])
 
   const playNote = useCallback(
-    (index: number) => {
-      const audio = ensureContext()
-      audio.playNote(index)
+    (index: number, total?: number) => {
+      ensureAudio().playNote(index, total)
     },
-    [ensureContext],
+    [ensureAudio],
   )
 
   return { playNote }
