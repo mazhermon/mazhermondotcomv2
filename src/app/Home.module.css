@@ -29,14 +29,6 @@
   --scheme-feature: var(--ink);
   --scheme-rule: var(--rule);
 
-  /* MusicGrid neon flashes desaturated to ink washes */
-  --mg-flash-1: rgba(26, 24, 20, 0.4);
-  --mg-flash-1-fade: rgba(26, 24, 20, 0);
-  --mg-flash-2: rgba(26, 24, 20, 0.3);
-  --mg-flash-2-fade: rgba(26, 24, 20, 0);
-  --mg-flash-3: rgba(26, 24, 20, 0.5);
-  --mg-flash-3-fade: rgba(26, 24, 20, 0);
-
   background: var(--bone);
   color: var(--ink);
   min-height: 100dvh;

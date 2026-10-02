@@ -1,37 +1,36 @@
 'use client'
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAudioGate } from '@/components/audio/AudioGate'
 import {
   buildGrid,
   DEFAULT_SETTINGS,
+  noteGate,
   useSynth,
   type SynthSettings,
 } from './use-synth'
 import styles from './MusicGrid.module.css'
 
 /* ── Music grid ─────────────────────────────────────────────
-   8x8 chessboard of pentatonic-minor notes — rows ascend in
-   fourths, columns walk the scale. Hover plays a quick note;
-   click toggles a sustained latch. A graffiti splash is drawn
-   over each active cell, cycling through three neon hues so
-   the board feels painted-on rather than digital.            */
-
-const SPLASH_COLOURS = ['blue', 'pink', 'yellow'] as const
-type SplashColour = (typeof SPLASH_COLOURS)[number]
-
-interface FlashEntry {
-  id: number
-  row: number
-  col: number
-  colour: SplashColour
-}
+   8x8 board of pentatonic-minor notes — rows ascend in fourths,
+   columns walk the scale. Hover plays a quick note; click selects
+   a square. Play loops the columns left → right as steps, sounding
+   every selected square in the current column.                */
 
 const ROWS = 8
 const COLS = 8
 const ROOT_MIDI = 48 // C3 — lower & calmer than middle C, less chirpy
 const HOVER_THROTTLE_MS = 90
-const FLASH_LIFETIME_MS = 700
+const DEFAULT_BPM = 104
+/* Sequencer look-ahead: a timer wakes every TICK_MS and schedules any
+   steps due in the next LOOKAHEAD_S on the audio clock, so timing stays
+   tight even when the main thread is busy. */
+const TICK_MS = 25
+const LOOKAHEAD_S = 0.12
+
+/* A starter loop so Play makes music straight away — a rising C minor
+   pentatonic phrase from the bottom rows (which share that key). */
+const STARTER_PATTERN = ['7-0', '5-0', '6-2', '6-3', '6-4', '6-5', '7-6', '6-7']
 
 interface MusicGridProps {
   /** Audio gate section id. If provided, the grid only plays sound
@@ -43,54 +42,67 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
   const audioGate = useAudioGate()
   const canPlayAudio = () =>
     !audioSectionId ? audioGate.enabled : audioGate.canPlay(audioSectionId)
+  const canPlayRef = useRef(canPlayAudio)
+  useEffect(() => {
+    canPlayRef.current = canPlayAudio
+  })
   const grid = useMemo(
     () => buildGrid({ rootMidi: ROOT_MIDI, rows: ROWS, cols: COLS }),
     [],
   )
 
-  const { playNote, updateSettings } = useSynth()
+  const { playNote, updateSettings, getContext } = useSynth()
   const [settings, setSettings] = useState<SynthSettings>(DEFAULT_SETTINGS)
-  const [latched, setLatched] = useState<Set<string>>(new Set())
-  const [flashes, setFlashes] = useState<FlashEntry[]>([])
-  const flashIdRef = useRef(0)
+  const settingsRef = useRef(settings)
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(STARTER_PATTERN),
+  )
+  const selectedRef = useRef(selected)
+  useEffect(() => {
+    selectedRef.current = selected
+  }, [selected])
+  // Per-cell hit counter: bumping it remounts the cell's flash so the
+  // full-square colour pulse replays on every note.
+  const [hits, setHits] = useState<Record<string, number>>({})
   const lastHoverRef = useRef<{ key: string; t: number }>({ key: '', t: 0 })
+
+  const [playing, setPlaying] = useState(false)
+  const [bpm, setBpm] = useState(DEFAULT_BPM)
+  const bpmRef = useRef(bpm)
+  useEffect(() => {
+    bpmRef.current = bpm
+  }, [bpm])
+  const [step, setStep] = useState<number | null>(null)
 
   const handleSettingChange = useCallback(
     (patch: Partial<SynthSettings>) => {
-      setSettings((prev) => {
-        const next = { ...prev, ...patch }
-        updateSettings(patch)
-        return next
-      })
+      setSettings((prev) => ({ ...prev, ...patch }))
+      updateSettings(patch)
     },
     [updateSettings],
   )
 
-  /* Push a flash that auto-expires. Multiple flashes can coexist on
-   * the same cell — they paint on top of each other and fade out
-   * independently.                                                  */
-  const spawnFlash = useCallback((row: number, col: number) => {
-    const id = ++flashIdRef.current
-    const colour =
-      SPLASH_COLOURS[(row * COLS + col + flashIdRef.current) % SPLASH_COLOURS.length]
-    setFlashes((prev) => [...prev, { id, row, col, colour }])
-    window.setTimeout(() => {
-      setFlashes((prev) => prev.filter((f) => f.id !== id))
-    }, FLASH_LIFETIME_MS)
+  const flash = useCallback((keys: string[]) => {
+    if (keys.length === 0) return
+    setHits((prev) => {
+      const next = { ...prev }
+      for (const k of keys) next[k] = (next[k] ?? 0) + 1
+      return next
+    })
   }, [])
 
+  /* One-shot note (hover / click / keyboard). The square always flashes
+   * so the grid reads as interactive even with sound off. */
   const trigger = useCallback(
-    (row: number, col: number, duration = 0.6) => {
-      const cell = grid[row][col]
-      // Always paint the flash so the grid still reads as interactive
-      // when sound is gated off. Only the audio is muted.
-      spawnFlash(row, col)
-      if (!canPlayAudio()) return
-      playNote(cell.freq, duration)
+    (row: number, col: number, hold: number) => {
+      flash([`${row}-${col}`])
+      if (!canPlayRef.current()) return
+      playNote(grid[row][col].freq, noteGate(settingsRef.current, hold))
     },
-    // canPlayAudio reads gate context every call; safe to omit from deps.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [grid, playNote, spawnFlash],
+    [grid, playNote, flash],
   )
 
   const handleEnter = useCallback(
@@ -105,33 +117,81 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
         return
       }
       lastHoverRef.current = { key, t: now }
-      trigger(row, col, 0.35)
+      trigger(row, col, 0.05)
     },
     [trigger],
   )
 
-  const handleClick = useCallback(
+  const toggleCell = useCallback(
     (row: number, col: number) => {
       const key = `${row}-${col}`
-      setLatched((prev) => {
+      setSelected((prev) => {
         const next = new Set(prev)
         if (next.has(key)) next.delete(key)
         else next.add(key)
         return next
       })
-      trigger(row, col, 0.9)
+      trigger(row, col, 0.25)
     },
     [trigger],
   )
 
-  /* Allow keyboard navigation: arrow keys move focus through the
-   * grid, space/enter triggers the focused cell. Each button is
-   * tabbable independently so users can land anywhere via Tab.    */
+  /* ── Sequencer ───────────────────────────────────────────── */
+  useEffect(() => {
+    if (!playing) return
+    const ctx = getContext()
+    if (!ctx) return
+    let nextTime = ctx.currentTime + 0.05
+    let nextStep = 0
+    const uiTimers = new Set<number>()
+
+    const schedule = () => {
+      while (nextTime < ctx.currentTime + LOOKAHEAD_S) {
+        const stepLen = 60 / bpmRef.current / 2 // eighth notes
+        const col = nextStep
+        const keys: string[] = []
+        for (let r = 0; r < ROWS; r++) {
+          const key = `${r}-${col}`
+          if (!selectedRef.current.has(key)) continue
+          keys.push(key)
+          if (canPlayRef.current()) {
+            playNote(grid[r][col].freq, stepLen * 0.85, nextTime)
+          }
+        }
+        // Move the playhead + flash squares when the step actually sounds.
+        const id = window.setTimeout(
+          () => {
+            uiTimers.delete(id)
+            setStep(col)
+            flash(keys)
+          },
+          Math.max(0, (nextTime - ctx.currentTime) * 1000),
+        )
+        uiTimers.add(id)
+        nextTime += stepLen
+        nextStep = (nextStep + 1) % COLS
+      }
+    }
+    schedule()
+    const interval = window.setInterval(schedule, TICK_MS)
+    return () => {
+      window.clearInterval(interval)
+      uiTimers.forEach((id) => window.clearTimeout(id))
+      setStep(null)
+    }
+  }, [playing, getContext, grid, playNote, flash])
+
+  const togglePlay = useCallback(() => {
+    // Pressing Play is a clear request for sound — switch it on.
+    if (!playing && !audioGate.enabled) audioGate.setEnabled(true)
+    setPlaying(!playing)
+  }, [playing, audioGate])
+
+  /* Arrow keys move focus through the grid; space / enter selects. */
   const handleKey = useCallback(
     (e: React.KeyboardEvent<HTMLButtonElement>, row: number, col: number) => {
       const move = (r: number, c: number) => {
-        const id = `mg-${r}-${c}`
-        const el = document.getElementById(id)
+        const el = document.getElementById(`mg-${r}-${c}`)
         if (el instanceof HTMLElement) el.focus()
       }
       switch (e.key) {
@@ -154,63 +214,87 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
         case ' ':
         case 'Enter':
           e.preventDefault()
-          handleClick(row, col)
+          toggleCell(row, col)
           break
       }
     },
-    [handleClick],
+    [toggleCell],
   )
 
   return (
     <div className={styles.grid} aria-label="Pentatonic music grid">
-      <div
-        className={styles.board}
-        role="grid"
-        aria-rowcount={ROWS}
-        aria-colcount={COLS}
-      >
-        {grid.map((row, r) => (
-          <div key={r} role="row" className={styles.row}>
-            {row.map((cell, c) => {
-              const key = `${r}-${c}`
-              const isLatched = latched.has(key)
-              const isDark = (r + c) % 2 === 0
-              return (
-                <button
-                  key={c}
-                  id={`mg-${r}-${c}`}
-                  role="gridcell"
-                  type="button"
-                  aria-rowindex={r + 1}
-                  aria-colindex={c + 1}
-                  aria-label={`Cell row ${r + 1}, col ${c + 1} — ${cell.name}`}
-                  aria-selected={isLatched}
-                  className={`${styles.cell} ${isDark ? styles.cellDark : styles.cellLight}`}
-                  data-latched={isLatched || undefined}
-                  onPointerEnter={() => handleEnter(r, c)}
-                  onClick={() => handleClick(r, c)}
-                  onKeyDown={(e) => handleKey(e, r, c)}
-                >
-                  <span className={styles.cellLabel}>{cell.name}</span>
-                </button>
-              )
-            })}
-          </div>
-        ))}
-        {/* Flash splashes — absolutely positioned over the board */}
-        <div className={styles.flashLayer} aria-hidden="true">
-          {flashes.map((f) => (
-            <span
-              key={f.id}
-              className={`${styles.flash} ${styles[`flash-${f.colour}`]}`}
-              style={{
-                top: `${(f.row / ROWS) * 100}%`,
-                left: `${(f.col / COLS) * 100}%`,
-                width: `${100 / COLS}%`,
-                height: `${100 / ROWS}%`,
-              }}
-            />
+      <div className={styles.boardCol}>
+        <div
+          className={styles.board}
+          role="grid"
+          aria-rowcount={ROWS}
+          aria-colcount={COLS}
+        >
+          {grid.map((row, r) => (
+            <div key={r} role="row" className={styles.row}>
+              {row.map((cell, c) => {
+                const key = `${r}-${c}`
+                const isSelected = selected.has(key)
+                const isDark = (r + c) % 2 === 0
+                const hit = hits[key]
+                return (
+                  <button
+                    key={c}
+                    id={`mg-${r}-${c}`}
+                    role="gridcell"
+                    type="button"
+                    aria-rowindex={r + 1}
+                    aria-colindex={c + 1}
+                    aria-label={`Row ${r + 1}, step ${c + 1} — ${cell.name}`}
+                    aria-selected={isSelected}
+                    className={`${styles.cell} ${isDark ? styles.cellDark : styles.cellLight}`}
+                    data-selected={isSelected || undefined}
+                    data-step={step === c || undefined}
+                    onPointerEnter={() => handleEnter(r, c)}
+                    onClick={() => toggleCell(r, c)}
+                    onKeyDown={(e) => handleKey(e, r, c)}
+                  >
+                    {hit ? (
+                      <span key={hit} className={styles.hit} aria-hidden="true" />
+                    ) : null}
+                    <span className={styles.cellLabel}>{cell.name}</span>
+                  </button>
+                )
+              })}
+            </div>
           ))}
+        </div>
+
+        <div className={styles.transport}>
+          <button
+            type="button"
+            className={styles.playButton}
+            data-playing={playing || undefined}
+            onClick={togglePlay}
+            aria-pressed={playing}
+          >
+            <span aria-hidden="true">{playing ? '■' : '▶'}</span>
+            {playing ? 'Stop' : 'Play loop'}
+          </button>
+          <div className={styles.tempo}>
+            <Slider
+              label="TEMPO"
+              value={bpm}
+              min={60}
+              max={160}
+              step={1}
+              display={(v) => `${Math.round(v)} bpm`}
+              onChange={setBpm}
+            />
+          </div>
+          <button
+            type="button"
+            className={styles.clearButton}
+            onClick={() => setSelected(new Set())}
+            disabled={selected.size === 0}
+          >
+            Clear
+          </button>
         </div>
       </div>
 
@@ -311,8 +395,8 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
         </div>
 
         <p className={styles.controlsHint}>
-          Hover or click a cell. Rows ↑ in fourths · columns walk the
-          minor pentatonic. Click latches the cell on.
+          Hover to hear a square, click to add it to the loop, then press
+          Play. Columns are steps, played left to right.
         </p>
       </div>
     </div>

@@ -65,20 +65,85 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.cell:hover,
-.cell:focus-visible {
-  color: rgba(255, 255, 255, 0.85);
-  z-index: 2;
+/* ── Full-square states ──────────────────────────────────────
+   Every state fills the whole square with flat colour (no gradients):
+   hover/focus = accent tint, selected = solid accent, the playing
+   step = a column wash, and each note played = a flash that fades.   */
+
+.cell {
+  --mg-accent: var(--accent, #5fd3c9);
+  isolation: isolate;
 }
 
-.cellLight:hover,
+@media (hover: hover) {
+  .cellLight:hover {
+    background: color-mix(in srgb, var(--mg-accent) 45%, #ecebe6);
+    color: rgba(10, 10, 10, 0.75);
+  }
+  .cellDark:hover {
+    background: color-mix(in srgb, var(--mg-accent) 45%, #0a0a0a);
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
 .cellLight:focus-visible {
-  color: rgba(10, 10, 10, 0.7);
+  background: color-mix(in srgb, var(--mg-accent) 45%, #ecebe6);
+  color: rgba(10, 10, 10, 0.75);
+}
+
+.cellDark:focus-visible {
+  background: color-mix(in srgb, var(--mg-accent) 45%, #0a0a0a);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .cell:focus-visible {
   outline: 2px solid var(--brut-ink, #0a0a0a);
   outline-offset: -2px;
+  z-index: 2;
+}
+
+.cell[data-selected] {
+  background: var(--mg-accent);
+  color: rgba(10, 10, 10, 0.85);
+}
+
+/* Playhead: wash the current column. */
+.cell[data-step]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mg-accent);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cell[data-selected][data-step]::before {
+  background: #fffef8;
+  opacity: 0.35;
+}
+
+/* Note flash — remounted per hit so it replays. */
+.hit {
+  position: absolute;
+  inset: 0;
+  background: var(--mg-accent);
+  pointer-events: none;
+  z-index: -1;
+  animation: hitFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cell[data-selected] .hit {
+  background: #fffef8;
+}
+
+@keyframes hitFade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .cellLabel {
@@ -87,73 +152,97 @@
   pointer-events: none;
 }
 
-/* Latched cells stay highlighted */
-.cell[data-latched] {
+@media (prefers-reduced-motion: reduce) {
+  .hit {
+    animation-duration: 0.01ms;
+  }
+  .cell {
+    transition: none;
+  }
+}
+
+/* ── Transport: play / tempo / clear ─────────────────────────── */
+
+.boardCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 560px;
+}
+
+.transport {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'play clear'
+    'tempo tempo';
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+
+.playButton {
+  grid-area: play;
+  justify-content: center;
+}
+
+.clearButton {
+  grid-area: clear;
+}
+
+.playButton,
+.clearButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 2px solid var(--brut-ink, #0a0a0a);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.playButton {
+  background: var(--brut-ink, #0a0a0a);
   color: #ecebe6;
 }
-.cellLight[data-latched] {
-  color: rgba(10, 10, 10, 0.85);
+
+.playButton[data-playing] {
+  background: var(--accent, #5fd3c9);
+  color: #0a0a0a;
 }
 
-/* ── Flash splash layer ───────────────────────────────────
-   Sits on top of the board; each splash is positioned absolutely
-   inside the cell it belongs to via inline top/left/width/height.
-   The fade-and-grow animation runs once and then the parent
-   removes the element from state.                              */
-
-.flashLayer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  mix-blend-mode: screen;
+.clearButton {
+  background: transparent;
+  color: var(--brut-ink, #0a0a0a);
 }
 
-.flash {
-  position: absolute;
-  border-radius: 50%;
-  transform: scale(0.4);
-  opacity: 0;
-  animation: flashIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-  filter: blur(2px);
+.clearButton:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-/* Flash colours are CSS variables so a parent surface can re-theme
-   the grid (e.g. the atelier home overrides all three to ink). */
-
-.flash-blue {
-  background: radial-gradient(
-    circle,
-    var(--mg-flash-1, #2bb7ff) 0%,
-    var(--mg-flash-1-fade, rgba(43, 183, 255, 0)) 70%
-  );
+@media (hover: hover) {
+  .playButton:not([data-playing]):hover {
+    background: color-mix(in srgb, var(--brut-ink, #0a0a0a) 85%, #ecebe6);
+  }
+  .clearButton:not(:disabled):hover {
+    background: rgba(10, 10, 10, 0.06);
+  }
 }
 
-.flash-pink {
-  background: radial-gradient(
-    circle,
-    var(--mg-flash-2, #ff3a8b) 0%,
-    var(--mg-flash-2-fade, rgba(255, 58, 139, 0)) 70%
-  );
+.tempo {
+  grid-area: tempo;
 }
 
-.flash-yellow {
-  background: radial-gradient(
-    circle,
-    var(--mg-flash-3, #ffe200) 0%,
-    var(--mg-flash-3-fade, rgba(255, 226, 0, 0)) 70%
-  );
-}
-
-@keyframes flashIn {
-  0%   { transform: scale(0.4); opacity: 0; }
-  20%  { opacity: 1; }
-  100% { transform: scale(1.6); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flash { animation: none; opacity: 0.5; transform: scale(1); }
-  .cell { transition: none; }
+.tempo .slider {
+  border-top: 0;
+  padding-top: 0;
 }
 
 /* ── Controls strip ──────────────────────────────────────── */

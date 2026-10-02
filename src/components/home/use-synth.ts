@@ -42,6 +42,53 @@ export const DEFAULT_SETTINGS: SynthSettings = {
   release: 0.55,
 }
 
+type Adsr = Pick<SynthSettings, 'attack' | 'decay' | 'sustain' | 'release'>
+
+/**
+ * Schedule an ADSR on `param`: attack to `peak`, decay to sustain, hold
+ * until the gate closes at `t0 + gate`, then release to silence. If the
+ * gate closes mid-attack or mid-decay, the release starts from the level
+ * actually reached — events stay in time order, so nothing jumps or gets
+ * reordered into silence (the old version scheduled the release before
+ * the attack had peaked whenever attack + decay outran the gate).
+ * Returns the time the note is fully silent.
+ */
+export function scheduleEnvelope(
+  param: AudioParam,
+  t0: number,
+  gate: number,
+  { attack, decay, sustain, release }: Adsr,
+  peak = 1,
+): number {
+  const tPeak = t0 + attack
+  const tSustain = tPeak + decay
+  const tOff = t0 + gate
+  const sustainLevel = sustain * peak
+
+  param.cancelScheduledValues(t0)
+  param.setValueAtTime(0, t0)
+  if (tOff <= tPeak) {
+    param.linearRampToValueAtTime(peak * (gate / attack), tOff)
+  } else {
+    param.linearRampToValueAtTime(peak, tPeak)
+    if (tOff <= tSustain) {
+      const k = (tOff - tPeak) / decay
+      param.linearRampToValueAtTime(peak + (sustainLevel - peak) * k, tOff)
+    } else {
+      param.linearRampToValueAtTime(sustainLevel, tSustain)
+      param.setValueAtTime(sustainLevel, tOff)
+    }
+  }
+  param.linearRampToValueAtTime(0, tOff + release)
+  return tOff + release
+}
+
+/** Gate for a one-shot note (hover / click): the full attack + decay is
+ *  always heard, plus `hold` seconds at the sustain level. */
+export function noteGate(adsr: Adsr, hold: number): number {
+  return adsr.attack + adsr.decay + hold
+}
+
 interface SynthRefs {
   ctx: AudioContext
   master: GainNode
@@ -101,10 +148,20 @@ export function useSynth() {
     const reverbNode = ctx.createConvolver()
     reverbNode.buffer = buildImpulse(ctx)
 
+    // Gentle limiter on the way out — sequencer steps can stack several
+    // voices into a chord, which would otherwise clip.
+    const limiter = ctx.createDynamicsCompressor()
+    limiter.threshold.value = -10
+    limiter.knee.value = 6
+    limiter.ratio.value = 12
+    limiter.attack.value = 0.003
+    limiter.release.value = 0.2
+    limiter.connect(ctx.destination)
+
     // master out
     master.connect(filter)
-    filter.connect(dry).connect(ctx.destination)
-    filter.connect(reverbNode).connect(wet).connect(ctx.destination)
+    filter.connect(dry).connect(limiter)
+    filter.connect(reverbNode).connect(wet).connect(limiter)
 
     refs.current = { ctx, master, filter, reverbNode, dry, wet }
     setReady(true)
@@ -124,65 +181,68 @@ export function useSynth() {
     }
   }, [])
 
-  /* Trigger a note at the given frequency. Returns immediately;
-   * the voice cleans itself up when the release tail finishes. */
-  const playNote = useCallback((frequency: number, duration = 0.6) => {
-    const r = ensureCtx()
-    if (!r) return
-    const { ctx, master } = r
-    if (ctx.state === 'suspended') void ctx.resume()
+  /* Trigger a note. `gate` is how long the note is held (defaults to a
+   * one-shot that plays the full attack + decay); `when` schedules it on
+   * the audio clock (the sequencer looks ahead), defaulting to now. The
+   * voice cleans itself up when the release tail finishes. */
+  const playNote = useCallback(
+    (frequency: number, gate?: number, when?: number) => {
+      const r = ensureCtx()
+      if (!r) return
+      const { ctx, master } = r
+      if (ctx.state === 'suspended') void ctx.resume()
 
-    const { sine, saw, square, attack, decay, sustain, release } =
-      settingsRef.current
-    const now = ctx.currentTime
+      const settings = settingsRef.current
+      const { sine, saw, square } = settings
+      // A few ms of look-ahead so the attack is never clipped at its start.
+      const start = Math.max(when ?? 0, ctx.currentTime + 0.005)
+      const held = gate ?? noteGate(settings, 0.25)
 
-    // Each voice has its own envelope so multiple notes overlap cleanly.
-    const voice = ctx.createGain()
-    voice.gain.value = 0
-    voice.connect(master)
+      // Each voice has its own envelope so multiple notes overlap cleanly.
+      const voice = ctx.createGain()
+      voice.gain.value = 0
+      voice.connect(master)
+      const end = scheduleEnvelope(voice.gain, start, held, settings, 0.6)
 
-    voice.gain.cancelScheduledValues(now)
-    voice.gain.setValueAtTime(0, now)
-    voice.gain.linearRampToValueAtTime(1, now + attack)
-    voice.gain.linearRampToValueAtTime(sustain, now + attack + decay)
-    voice.gain.setValueAtTime(sustain, now + duration)
-    voice.gain.linearRampToValueAtTime(0.0001, now + duration + release)
+      // Let each drawbar be heard, but keep the summed level in check.
+      const totalLevel = sine + saw + square
+      const headroom = totalLevel > 1 ? 1 / totalLevel : 1
+      const oscTypes: Array<['sine' | 'sawtooth' | 'square', number]> = [
+        ['sine', sine],
+        ['sawtooth', saw],
+        ['square', square],
+      ]
+      oscTypes.forEach(([type, level]) => {
+        if (level <= 0) return
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = type
+        osc.frequency.value = frequency
+        // square at higher levels is shouty — tame it relative to others
+        const trim = type === 'square' ? 0.45 : 0.9
+        gain.gain.value = level * trim * headroom
+        osc.connect(gain).connect(voice)
+        osc.start(start)
+        osc.stop(end + 0.05)
+      })
 
-    const oscTypes: Array<['sine' | 'sawtooth' | 'square', number]> = [
-      ['sine', sine],
-      ['sawtooth', saw],
-      ['square', square],
-    ]
-    // No normalisation by sum — let the user genuinely hear each
-    // drawbar contribution. We compensate with a master cap below.
-    const totalLevel = sine + saw + square
-    const headroom = totalLevel > 1 ? 1 / totalLevel : 1
-    const oscs: OscillatorNode[] = []
-    oscTypes.forEach(([type, level]) => {
-      if (level <= 0) return
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = type
-      osc.frequency.value = frequency
-      // square at higher levels is shouty — tame it relative to others
-      const trim = type === 'square' ? 0.45 : 0.9
-      gain.gain.value = level * trim * headroom
-      osc.connect(gain).connect(voice)
-      osc.start(now)
-      osc.stop(now + duration + release + 0.05)
-      oscs.push(osc)
-    })
+      // GC: disconnect the voice once its release tail has finished.
+      window.setTimeout(
+        () => {
+          try {
+            voice.disconnect()
+          } catch {
+            /* already gone */
+          }
+        },
+        Math.max(0, (end - ctx.currentTime + 0.1) * 1000),
+      )
+    },
+    [ensureCtx],
+  )
 
-    // GC: disconnect voice after release tail
-    const stopAt = (now + duration + release + 0.1) * 1000 - performance.now()
-    setTimeout(() => {
-      try {
-        voice.disconnect()
-      } catch {
-        /* already gone */
-      }
-    }, Math.max(0, stopAt))
-  }, [ensureCtx])
+  /** The audio clock (creating the context if needed) — for scheduling. */
+  const getContext = useCallback(() => ensureCtx()?.ctx ?? null, [ensureCtx])
 
   // Tear down on unmount
   useEffect(() => {
@@ -198,7 +258,7 @@ export function useSynth() {
     }
   }, [])
 
-  return { playNote, updateSettings, ready }
+  return { playNote, updateSettings, getContext, ready }
 }
 
 /* ── Note grid utility ──────────────────────────────────────
