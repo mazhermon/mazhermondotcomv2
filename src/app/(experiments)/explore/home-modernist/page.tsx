@@ -159,7 +159,7 @@ export default function Page() {
           <p className={`${styles.footLine} ${styles.col1to6}`}>
             <span className={styles.accent}>·</span> MAZ HERMON
             <br />
-            AUCKLAND, NZ — 2026
+            WELLINGTON, NZ — 2026
           </p>
           <p className={`${styles.footLine} ${styles.col9to12}`}>
             <span className={styles.accent}>·</span> NO LOGO REQUIRED

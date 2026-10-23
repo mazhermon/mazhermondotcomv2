@@ -615,19 +615,18 @@ export default function Home({ drawings = [] }: HomeProps) {
           )}
 
           <p className={styles.heroNote}>
-            A folio in four chapters. Each section is hung on its own wall
-            &mdash; click the face, change the mood, or drift into dust mode.
-            Toggle <strong>SOUND</strong> in the top bar to hear the room.
+            Maz Hermon. Creative dad with many hobbies. Maker of things.
+            Toggle <strong>SOUND</strong> in the top bar as you like, some of this site is better with sound.
           </p>
 
           <dl className={styles.heroMeta}>
             <div>
-              <dt>STUDIO</dt>
-              <dd>Auckland, NZ</dd>
+              <dt>Lives</dt>
+              <dd>Wellington, NZ</dd>
             </div>
             <div>
               <dt>PRACTICE</dt>
-              <dd>Front-end · digital · ink</dd>
+              <dd>Front-end · Music · Kids Maths · Drawing</dd>
             </div>
             <div>
               <dt>WORKING SINCE</dt>
@@ -667,12 +666,10 @@ export default function Home({ drawings = [] }: HomeProps) {
           <h2 className={styles.galleryTitle}>A Generative Grid.</h2>
           <p className={styles.galleryMedium}>WebGL · Three.js · live · 2026</p>
           <p className={styles.galleryNote}>
-            A grid that asks itself a question, then answers in dots. The
-            whole site is built from quiet experiments like this one &mdash;
-            interfaces that earn their pixels.
+            Playing with dots and interactions, nods to Kusama &amp; Conway 
           </p>
           <Link href="/code" className={styles.galleryLink}>
-            Enter the workshop
+            See code based projects
             <span className={styles.linkArrow}>&rarr;</span>
           </Link>
         </aside>

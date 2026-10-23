@@ -98,7 +98,7 @@ export type Project =
   | DrawingProject
 
 // ──────────────────────────────────────────────────────────────────────
-//  Sample content — replace with real projects as they come online.
+//  Content
 // ──────────────────────────────────────────────────────────────────────
 
 export const CODE_PROJECTS: CodeProject[] = [
@@ -107,7 +107,7 @@ export const CODE_PROJECTS: CodeProject[] = [
     category: 'code',
     title: 'mazhermon.com',
     year: 2026,
-    status: 'wip',
+    status: 'live',
     featured: true,
     summary:
       'This site — a hand-built portfolio with an interactive face, four mood animations, and a torus knot you can throw into orbit.',
@@ -127,49 +127,54 @@ export const CODE_PROJECTS: CodeProject[] = [
     },
   },
   {
-    id: 'face-of-the-month',
+    id: 'nzstats',
     category: 'code',
-    title: 'Face of the Month',
-    year: 2025,
+    title: 'Mazmatics Stats Playground',
+    year: 2026,
     status: 'live',
     summary:
-      'Twelve hand-illustrated faces, one per month, swapped in via an SVG morph.',
-    tags: ['SVG', 'GSAP', 'illustration'],
-    stack: ['SVG', 'GSAP', 'Vite'],
+      'Interactive charts of New Zealand school maths results — NCEA achievement, primary data, and literacy & numeracy trends.',
+    tags: ['data viz', 'education'],
+    stack: ['Next.js', 'D3'],
+    liveUrl: 'https://nzstats.mazmatics.com/',
   },
   {
-    id: 'cup-quartet',
+    id: 'mazmatics-site',
     category: 'code',
-    title: 'Cup Quartet',
-    year: 2024,
-    status: 'archive',
-    summary:
-      'Four web-audio cups you tap to play notes. Originally a conference talk demo.',
-    tags: ['WebAudio', 'talk'],
-    stack: ['Vanilla TS', 'WebAudio'],
-  },
-  {
-    id: 'kete',
-    category: 'code',
-    title: 'kete',
-    year: 2024,
+    title: 'Mazmatics',
+    year: 2022,
     status: 'live',
     summary:
-      'A tiny utility for collecting and labelling browser screenshots while reviewing pull requests.',
-    tags: ['DX', 'tool', 'open source'],
-    stack: ['TypeScript', 'Tauri'],
-    repoUrl: 'https://github.com/mazhermon/kete',
+      'The home of the Mazmatics book — fun maths for kids aged 7–10, with activities, stories, codes and drawing prompts.',
+    tags: ['education'],
+    stack: ['Next.js', 'React', 'TypeScript'],
+    liveUrl: 'https://mazmatics.com/',
+    repoUrl: 'https://github.com/mazhermon/mazmatics',
   },
   {
-    id: 'smart-grid-talk',
+    id: '9cups-site',
     category: 'code',
-    title: 'CSS Grid is the smartest part of CSS',
-    year: 2023,
-    status: 'archive',
+    title: '9cups website',
+    year: 2026,
+    status: 'live',
     summary:
-      'Conference talk. 35 minutes of grid examples that still hold up.',
-    tags: ['talk', 'CSS'],
-    stack: ['CSS', 'slides'],
+      'Site for my DJ alias 9cups — play with the stems of Catching a Feeling, then listen on your platform of choice.',
+    tags: ['music', 'WebAudio'],
+    stack: ['Next.js', 'Three.js', 'React Three Fiber', 'Motion'],
+    liveUrl: 'https://9cups.mazhermon.com/',
+    repoUrl: 'https://github.com/mazhermon/9cupsWebsite',
+  },
+  {
+    id: 'hitme',
+    category: 'code',
+    title: 'HitMe chord suggester',
+    year: 2026,
+    status: 'live',
+    summary:
+      'A songwriting tool: build a chord progression and swap chords for theory-correct substitutions.',
+    tags: ['music', 'tool'],
+    stack: ['Next.js'],
+    liveUrl: 'https://hitme.mazhermon.com/',
   },
 ]
 
