@@ -5,7 +5,8 @@ import styles from './MazmaticsPage.module.css'
 
 /* Mazmatics — two distinct projects under the same umbrella:
  * 1. mazmatics.com — the main book, for sale
- * 2. nzstats.mazmatics.com — a separate side project on NZ school fairness */
+ * 2. nzstats.mazmatics.com — a separate playground of NZ school maths data
+ *    TODO(content): refresh the Stats Playground copy once its redesign ships. */
 
 export default function MazmaticsPage() {
   return (
@@ -28,10 +29,14 @@ export default function MazmaticsPage() {
           </h1>
 
           <p className={styles.lede}>
-            Mazmatics is a story-led, drawing-first maths workbook for kids
-            aged 7&ndash;10 who&apos;d rather doodle than drill. Volume 01 is
-            96 pages of activities, codes, and quiet humour. It&apos;s a book
-            you can actually buy.
+            Mazmatics started at our kitchen table, as maths practice for my
+            own kids between lessons. I&apos;m no maths expert. I just like
+            maths, and I want more kids to feel that way.{' '}
+            <em>Fun Math for Kids, Vol.&nbsp;1</em>{' '}
+            is 145 pages of fantasy
+            stories, drawing and maths practice for kids aged around
+            7&ndash;10+: addition, subtraction, multiplication and division,
+            with a few fractions thrown in.
           </p>
 
           <div className={styles.linkRow}>
@@ -51,15 +56,15 @@ export default function MazmaticsPage() {
           <dl className={styles.meta}>
             <div>
               <dt>VOLUME</dt>
-              <dd>01 · Fun Maths 4 Kids</dd>
+              <dd>1 · Good Foundations</dd>
             </div>
             <div>
               <dt>FORMAT</dt>
-              <dd>96 pages · full colour</dd>
+              <dd>145 pages</dd>
             </div>
             <div>
               <dt>AGES</dt>
-              <dd>7&ndash;10</dd>
+              <dd>7&ndash;10+</dd>
             </div>
             <div>
               <dt>STATUS</dt>
@@ -71,14 +76,13 @@ export default function MazmaticsPage() {
         {/* ── Side project: NZ school fairness ─────────────── */}
         <section className={styles.sideProject}>
           <p className={styles.sidePlate}>SIDE PROJECT</p>
-          <h2 className={styles.sideTitle}>NZ Maths Results &amp; Fairness</h2>
+          <h2 className={styles.sideTitle}>NZ School Maths Stats Playground</h2>
           <p className={styles.sideBody}>
-            A smaller, separate project that uses public maths results data to
-            ask whether outcomes are fair across decile bands, regions, and
-            year cohorts in New Zealand schools. It sits at its own subdomain
-            and has nothing to do with the book &mdash; it&apos;s a personal
-            investigation into equity in the education system, told through the
-            lens of statistics.
+            A separate project under the same name. It&apos;s a playground of
+            interactive charts built from public NZ school maths data, from
+            primary through to NCEA, looking at how results differ across
+            regions, ethnicities and equity groups. It&apos;s in early beta,
+            with a bigger redesign on the way.
           </p>
           <a
             className={styles.secondaryLink}
@@ -105,7 +109,7 @@ export default function MazmaticsPage() {
 
       <footer className={styles.foot}>
         <p>MAZ HERMON</p>
-        <p>AUCKLAND · 2026</p>
+        <p>WELLINGTON · 2026</p>
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
 

@@ -44,11 +44,11 @@ export const metadata: Metadata = {
   // absolute title to opt out of the suffix. OG/Twitter titles derive from
   // the resolved title automatically, so they no longer need restating.
   title: {
-    default: 'Maz Hermon — Front-End Developer & Digital Creative',
+    default: 'Maz Hermon — Digital creative, music maker, web developer',
     template: '%s — Maz Hermon',
   },
   description:
-    'Portfolio site for Maz Hermon. Front-end developer, digital creative, people & practice leader, conference speaker.',
+    'Maz Hermon is a Wellington web developer and music maker. Code, house music, a maths book for kids and drawings, all in one place.',
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -76,11 +76,23 @@ const JSON_LD = {
       '@id': `${SITE_URL}/#person`,
       name: 'Maz Hermon',
       url: SITE_URL,
-      jobTitle: 'Front-End Developer & Digital Creative',
-      // TODO(maz): add your real profile URLs (GitHub, Bluesky, LinkedIn,
-      // Bandcamp/SoundCloud) here — `sameAs` is how search engines link this
-      // Person entity to your other profiles. Left empty to avoid guessing.
-      sameAs: [],
+      jobTitle: 'Front-end engineer',
+      worksFor: { '@type': 'Organization', name: 'Atlassian' },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Wellington',
+        addressCountry: 'NZ',
+      },
+      knowsAbout: [
+        'Front-end development',
+        'Web animation',
+        'Web Audio',
+        'Accessibility',
+        'Music production',
+      ],
+      // `sameAs` links this Person entity to Maz's other profiles.
+      // TODO(maz): add LinkedIn (and any other profiles) once confirmed.
+      sameAs: ['https://github.com/mazhermon'],
     },
     {
       '@type': 'WebSite',

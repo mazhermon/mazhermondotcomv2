@@ -32,7 +32,7 @@ export default function BrutalistFrame({
       <footer className={styles.foot}>
         <div className={styles.footInner}>
           <p className={styles.footLine}>
-            MAZ HERMON · AUCKLAND · 2026 · NO LOGO REQUIRED
+            MAZ HERMON · WELLINGTON · 2026 · NO LOGO REQUIRED
           </p>
           <p className={styles.footMeta}>
             <Link href="/">↑ home</Link>

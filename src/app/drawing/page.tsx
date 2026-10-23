@@ -4,13 +4,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
 import ScrollGallery from './ScrollGallery'
+import { drawingText } from '@/lib/drawing-text'
 import AnimationControls from './AnimationControls'
 import styles from './DrawingPage.module.css'
 
 export const metadata = {
-  title: 'Drawing',
+  title: 'Drawing: sketches & imaginary characters',
   description:
-    'A slow, ongoing sketchbook. Loose sheets on a table — drop new drawings in and they appear.',
+    'Sketches by Maz Hermon: fantasy characters and imaginary creatures in pen and ink, drawn for fun. The doodles that started Mazmatics.',
   alternates: { canonical: '/drawing' },
 }
 
@@ -23,7 +24,7 @@ export const metadata = {
    composition cycle below. */
 
 type Size = 'lg' | 'md' | 'sm'
-type Drawing = { src: string; size: Size; caption: string }
+type Drawing = { src: string; size: Size; caption: string; alt: string }
 
 /* next/image `sizes` per slot so the optimizer serves a right-sized variant
  * instead of the full 2400px source (the slots top out at ~464/275/155px on
@@ -36,19 +37,6 @@ const IMG_SIZES: Record<Size, string> = {
 
 const IMG_EXT = /\.(png|jpe?g|webp|svg)$/i
 
-/* Most files are camera/export UUIDs (e.g. 10AAAD75-F196-4763-…); a
- * filename is only a real caption if it isn't just a machine name. We
- * treat UUIDs and bare camera-roll codes as untitled so they don't leak
- * into alt text or the visible figcaption as gibberish. */
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const CAMERA_RE = /^(img|dsc|photo|screenshot|image)[-_ ]?\d+( \d+)?$/i  // incl. macOS dupes: 'IMG_0010 2'
-
-function deriveCaption(file: string): string {
-  const base = file.replace(IMG_EXT, '')
-  if (UUID_RE.test(base) || CAMERA_RE.test(base)) return ''
-  return base.replace(/[-_]+/g, ' ').trim()
-}
-
 function readBucket(folder: string, size: Size): Drawing[] {
   const dir = path.join(process.cwd(), 'public', 'img', 'drawing-table', folder)
   if (!fs.existsSync(dir)) return []
@@ -59,7 +47,7 @@ function readBucket(folder: string, size: Size): Drawing[] {
     .map((file) => ({
       src: `/img/drawing-table/${folder}/${file}`,
       size,
-      caption: deriveCaption(file),
+      ...drawingText(file),
     }))
 }
 
@@ -298,7 +286,7 @@ function Paper({
       <div className={styles.paperInner}>
         <Image
           src={drawing.src}
-          alt={drawing.caption || 'Untitled drawing by Maz Hermon'}
+          alt={drawing.alt}
           className={styles.paperImg}
           fill
           sizes={IMG_SIZES[slot.size]}
@@ -354,8 +342,12 @@ export default function DrawingPage() {
           </div>
           <h1 className={styles.title}>Loose sheets.</h1>
           <p className={styles.lede}>
-            A slow, ongoing sketchbook. Pen and paper, mostly. Filed in
-            chronological order — the early ones are not the good ones.
+            I&apos;ve drawn since I was a kid. Very young me wanted to be a
+            Disney animator. Drawing led to some animation work, which led to
+            an interactive design diploma, which led to the web. These days it
+            comes in phases: fantasy characters, odd creatures, whatever my
+            imagination turns up. My kids are excellent drawers too, so the
+            bar at home is high.
           </p>
         </header>
 
@@ -400,7 +392,7 @@ export default function DrawingPage() {
         </ScrollGallery>
 
         <footer className={styles.outro}>
-          <p>Drag and drop is on the wishlist. Coffee is decaf.</p>
+          <p>More sheets turn up whenever a drawing phase hits.</p>
         </footer>
       </div>
       </main>
@@ -413,7 +405,7 @@ export default function DrawingPage() {
 
       <footer className={styles.foot}>
         <p>MAZ HERMON</p>
-        <p>AUCKLAND · 2026</p>
+        <p>WELLINGTON · 2026</p>
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
 

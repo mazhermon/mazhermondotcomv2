@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 
 // Site-wide default social-share card (Open Graph + Twitter). Next emits the
 // correct og:image / twitter:image tags and dimensions from this file.
-export const alt = 'Maz Hermon — Front-End Developer & Digital Creative'
+export const alt = 'Maz Hermon — Digital creative, music maker, web developer'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -37,7 +37,7 @@ export default function OpengraphImage() {
             Maz Hermon
           </div>
           <div style={{ fontSize: 40, color: '#5b5954', marginTop: 24 }}>
-            Front-end developer & digital creative — code, music, drawing.
+            Web developer &amp; music maker — code, music, kids&apos; maths and drawing.
           </div>
         </div>
         <div

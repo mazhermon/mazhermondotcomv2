@@ -5,9 +5,9 @@ import Home from './Home'
 export const metadata = {
   // `absolute` opts the home title out of the layout's `%s — Maz Hermon`
   // template so it isn't doubled.
-  title: { absolute: 'Maz Hermon — Front-End Developer & Digital Creative' },
+  title: { absolute: 'Maz Hermon — Digital creative, music maker, web developer' },
   description:
-    'Maz Hermon — front-end developer, conference speaker, and creator of Mazmatics. Code, music, drawing, and tools to help kids feel braver about maths.',
+    'Maz Hermon is a Wellington web developer and music maker. Code, house music, a maths book for kids and drawings, all in one place.',
   alternates: { canonical: '/' },
 }
 

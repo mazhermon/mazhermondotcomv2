@@ -1,9 +1,9 @@
 import MusicPage from './MusicPage'
 
 export const metadata = {
-  title: 'Music',
+  title: 'Music: 9cups, Mazroy & more',
   description:
-    'Aliases I record under and the projects behind each name. Mostly slow, often loud — sometimes both at once.',
+    'Music by Maz Hermon under five names: 9cups (house and UKG), Mazroy, Roy G and the BIVinators, Felix Fielding and Western Dip.',
   alternates: { canonical: '/music' },
 }
 

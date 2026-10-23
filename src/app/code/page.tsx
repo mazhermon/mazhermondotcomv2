@@ -1,9 +1,9 @@
 import CodePage from './CodePage'
 
 export const metadata = {
-  title: 'Code',
+  title: 'Front-end engineering & side projects',
   description:
-    'Front-end experiments, shipped tools, and conference talks by Maz Hermon.',
+    'Maz Hermon is a front-end engineer at Atlassian. Side projects include music tools, data visualisation and interactive web experiments.',
   alternates: { canonical: '/code' },
 }
 

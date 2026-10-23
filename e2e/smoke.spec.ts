@@ -5,10 +5,10 @@ import { test, expect } from '@playwright/test'
 
 const ROUTES = [
   { path: '/', title: /Maz Hermon/ },
-  { path: '/code', title: /Code — Maz Hermon/ },
-  { path: '/music', title: /Music — Maz Hermon/ },
-  { path: '/mazmatics', title: /Mazmatics — Maz Hermon/ },
-  { path: '/drawing', title: /Drawing — Maz Hermon/ },
+  { path: '/code', title: /side projects — Maz Hermon/ },
+  { path: '/music', title: /^Music: .* — Maz Hermon$/ },
+  { path: '/mazmatics', title: /^Mazmatics: .* — Maz Hermon$/ },
+  { path: '/drawing', title: /^Drawing: .* — Maz Hermon$/ },
 ]
 
 for (const { path, title } of ROUTES) {

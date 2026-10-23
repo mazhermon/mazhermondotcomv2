@@ -240,13 +240,13 @@
 
 /* a11y AA: ink text (raw accent failed as small text — e.g. orange 2.81:1 on
    paper); accent kept on the border for the colour cue. */
-.platformPill[data-kind='rollup'],
+.platformPill[data-kind='website'],
 .platformPill[data-kind='press'] {
   color: var(--ink);
   border-color: var(--accent);
 }
 
-.platformPill[data-kind='rollup']:hover,
+.platformPill[data-kind='website']:hover,
 .platformPill[data-kind='press']:hover {
   background: rgba(0, 0, 0, 0.04);
 }

@@ -63,8 +63,8 @@ export default function SoundNudge() {
 
       <p className={styles.eyebrow}>PSST —</p>
       <p className={styles.body}>
-        This room is better <strong>with sound on</strong>. Click the face,
-        change the mood, drift through the dust.
+        This site <strong>makes noises</strong>. Good ones, mostly. Click the
+        face, change its mood, have a poke around.
       </p>
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={enable}>

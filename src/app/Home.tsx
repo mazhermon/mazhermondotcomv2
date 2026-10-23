@@ -33,6 +33,7 @@ import { MOOD_PRESETS } from '@/components/face/mood-presets'
 import { useFaceAudio } from '@/components/face/use-face-audio'
 import { useAudioGate, useSectionAudio } from '@/components/audio/AudioGate'
 import type { Mood } from '@/lib/types'
+import { drawingText } from '@/lib/drawing-text'
 import styles from './Home.module.css'
 
 gsap.registerPlugin(useGSAP)
@@ -615,18 +616,19 @@ export default function Home({ drawings = [] }: HomeProps) {
           )}
 
           <p className={styles.heroNote}>
-            Maz Hermon. Creative dad with many hobbies. Maker of things.
-            Toggle <strong>SOUND</strong> in the top bar as you like, some of this site is better with sound.
+            Web developer by day, music maker by night, dad all the time.
+            This is where everything I make lives. Some of it&apos;s better
+            with <strong>SOUND</strong> on.
           </p>
 
           <dl className={styles.heroMeta}>
             <div>
-              <dt>Lives</dt>
+              <dt>LIVES</dt>
               <dd>Wellington, NZ</dd>
             </div>
             <div>
               <dt>PRACTICE</dt>
-              <dd>Front-end · Music · Kids Maths · Drawing</dd>
+              <dd>Code · Music · Kids&apos;&nbsp;maths · Drawing</dd>
             </div>
             <div>
               <dt>WORKING SINCE</dt>
@@ -666,10 +668,11 @@ export default function Home({ drawings = [] }: HomeProps) {
           <h2 className={styles.galleryTitle}>A Generative Grid.</h2>
           <p className={styles.galleryMedium}>WebGL · Three.js · live · 2026</p>
           <p className={styles.galleryNote}>
-            Playing with dots and interactions, nods to Kusama &amp; Conway 
+            Dots that merge, shatter, and play a note every time they
+            collide. A nod to Kusama and Conway.
           </p>
           <Link href="/code" className={styles.galleryLink}>
-            See code based projects
+            See my code projects
             <span className={styles.linkArrow}>&rarr;</span>
           </Link>
         </aside>
@@ -689,7 +692,7 @@ export default function Home({ drawings = [] }: HomeProps) {
             aria-hidden="true"
           />
           <article className={styles.releasePlate}>
-            <p className={styles.releaseAlias}>9CUPS · UKG · NOW</p>
+            <p className={styles.releaseAlias}>9CUPS · UKG · 2026</p>
             {/* Styled as a display title but not a heading: the section's
                 semantic h2 is "Five aliases…" in the aside, so this stays a
                 <p> to keep the heading outline valid (h1 → h2 → h2 → h2). */}
@@ -699,7 +702,7 @@ export default function Home({ drawings = [] }: HomeProps) {
               a Feeling.
             </p>
             <p className={styles.releaseMedium}>
-              Single · 138&nbsp;bpm · 2026 · from <em>Tee Time 9pm</em>
+              Single · 138&nbsp;bpm · 2026
             </p>
             <div className={styles.releaseEmbed}>
               <MusicEmbed
@@ -724,15 +727,15 @@ export default function Home({ drawings = [] }: HomeProps) {
             Five aliases, several records.
           </h2>
           <p className={styles.galleryMedium}>
-            Featured: 9cups &middot; Wellington house
+            Featured: 9cups &middot; Wellington house &amp; UKG
           </p>
           <p className={styles.galleryNote}>
-            <strong>9cups</strong> for soulful house and UKG.{' '}
-            <strong>Mazroy</strong> for shed-made beats.{' '}
-            <strong>Roy&nbsp;G &amp; the BIVinators</strong> for the
-            Wellington-era band run 2007&ndash;2012.{' '}
-            <strong>Felix Fielding</strong> and <strong>Western Dip</strong>{' '}
-            (with Tim Gittos) for the quieter and stranger corners.
+            <strong>9cups</strong> is where my house and UKG lives now. Before
+            that: shed beats as <strong>Mazroy</strong>, a Wellington band
+            (<strong>Roy&nbsp;G &amp; the BIVinators</strong>,
+            2007&ndash;2012), quiet folk songs as{' '}
+            <strong>Felix Fielding</strong>, and live-synth jams with Tim
+            Gittos as <strong>Western Dip</strong>.
           </p>
           <Link href="/music" className={styles.galleryLink}>
             See all music projects
@@ -754,18 +757,18 @@ export default function Home({ drawings = [] }: HomeProps) {
             aria-hidden="true"
           />
           <article className={styles.bookPlate}>
-            <p className={styles.bookLabel}>MAZMATICS · VOL. 01</p>
+            <p className={styles.bookLabel}>MAZMATICS · VOL. 1</p>
             <p className={styles.bookTitle}>
-              Fun Maths
+              Fun Math
               <br />
-              <em>4 Kids.</em>
+              <em>for Kids.</em>
             </p>
             <p className={styles.bookMedium}>
-              96 PAGES · FULL COLOUR · AGES 7&ndash;10
+              145 PAGES · AGES 7&ndash;10+
             </p>
             <p className={styles.bookBlurb}>
-              Story-led, drawing-first activities, codes, and quiet humour
-              for kids who&apos;d rather doodle than drill.
+              Fantasy stories, doodling and lots of maths practice, for kids
+              who&apos;d rather draw than drill.
             </p>
             <div className={styles.bookLinks}>
               <a
@@ -799,9 +802,9 @@ export default function Home({ drawings = [] }: HomeProps) {
             Book · mazmatics.com · out now
           </p>
           <p className={styles.galleryNote}>
-            A story-led, drawing-first maths project for kids aged
-            7&ndash;10 who&apos;d rather doodle than drill. Volume 01 is
-            96 pages of activities, codes, and quiet humour.
+            A story-led, drawing-heavy maths book for kids aged
+            7&ndash;10+. I made it with my own kids, as practice between
+            lessons, to help kids get along better with maths.
           </p>
           <Link href="/mazmatics" className={styles.galleryLink}>
             Open the project
@@ -826,7 +829,7 @@ export default function Home({ drawings = [] }: HomeProps) {
             <figure className={styles.paperFrame}>
               <Image
                 src={featuredDrawing}
-                alt="Featured drawing"
+                alt={drawingText(featuredDrawing).alt}
                 width={1400}
                 height={1400}
                 preload
@@ -853,8 +856,9 @@ export default function Home({ drawings = [] }: HomeProps) {
           <h2 className={styles.galleryTitle}>Loose Sheets.</h2>
           <p className={styles.galleryMedium}>Pen · paper · ongoing</p>
           <p className={styles.galleryNote}>
-            A slow sketchbook with no ambition beyond the next page. The
-            discipline of finishing nothing in particular.
+            Fantasy characters and imaginary creatures, drawn for fun.
+            I&apos;ve drawn since I was a kid, and it&apos;s how Mazmatics
+            started.
           </p>
           <Link href="/drawing" className={styles.galleryLink}>
             Open the sketchbook
@@ -867,7 +871,7 @@ export default function Home({ drawings = [] }: HomeProps) {
       {/* ── Foot ─────────────────────────────────────────────── */}
       <footer className={styles.foot}>
         <p>MAZ HERMON</p>
-        <p>AUCKLAND · 2026</p>
+        <p>WELLINGTON · 2026</p>
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
     </div>

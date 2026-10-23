@@ -129,7 +129,7 @@ export default function SiteNav({ sectionLabel }: SiteNavProps) {
         <p className={styles.drawerFoot}>
           MAZ HERMON
           <br />
-          AUCKLAND · 2026
+          WELLINGTON · 2026
         </p>
       </aside>
     </header>

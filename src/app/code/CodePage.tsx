@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import LazyLifeFigure from '@/components/shared/LazyLifeFigure'
 import Link from 'next/link'
@@ -38,19 +38,19 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
 
 const ACCENT = '#C25A1A'
 
+const FEATURED = featuredProject('code')
+const OTHERS = CODE_PROJECTS.filter((p) => p.id !== FEATURED?.id)
+
+/* Only the listed projects feed the filter — the featured case study sits
+ * above the list, so its stack would just add chips that match nothing. */
+const ALL_TAGS = Array.from(
+  new Set(OTHERS.flatMap((p) => [...p.stack, ...p.tags])),
+).sort()
+
 export default function CodePage() {
   const gate = useAudioGate()
-  const featured = featuredProject('code')
-  const others = CODE_PROJECTS.filter((p) => p.id !== featured?.id)
-
-  const allTags = useMemo(() => {
-    const set = new Set<string>()
-    for (const p of CODE_PROJECTS) {
-      for (const t of p.stack) set.add(t)
-      for (const t of p.tags) set.add(t)
-    }
-    return Array.from(set).sort()
-  }, [])
+  const featured = FEATURED
+  const others = OTHERS
 
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const filtered = activeTag
@@ -82,9 +82,32 @@ export default function CodePage() {
               <span className={styles.heroTitleLine}>a question.</span>
             </h1>
             <p className={styles.heroLede}>
-              Front-end experiments, shipped tools, and the occasional
-              conference talk. Built because something would not let go.
+              I&apos;m a front-end engineer at Atlassian, working on large
+              enterprise web apps. Before that: Xero and Trade Me.
             </p>
+            <p className={styles.heroLede}>
+              I came to the web through drawing and animation, via an
+              interactive design diploma, and I still love the playful end of
+              it best: interaction, animation and sound, built to be fast and
+              accessible. Outside work I build smaller things: music tools,
+              data playgrounds, and this site.
+            </p>
+            <p className={styles.heroNote}>
+              I used to give conference talks on accessibility.
+            </p>
+            {/* TODO(maz): add LinkedIn once the URL is confirmed. */}
+            <ul className={styles.heroLinks}>
+              <li>
+                <a
+                  className={styles.inlineLink}
+                  href="https://github.com/mazhermon"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            </ul>
           </div>
           <figure className={styles.heroFigure}>
             <div className={styles.heroFigureCanvas} aria-hidden="true">
@@ -203,10 +226,18 @@ export default function CodePage() {
               An eight-by-eight.
             </h2>
             <p className={styles.sectionLede}>
-              A pentatonic grid wired to a small drawbar synth + ADSR. Rows
-              ascend in fourths; columns walk the minor pentatonic. Hover or
-              click any cell. Still a code sketch — sequencer, presets, and a
-              proper mobile layout to come.
+              An 8&times;8 grid of notes from the minor pentatonic scale: rows
+              climb in fourths and columns walk up the scale, so almost
+              anything you press sounds good together. Hover to play a note,
+              click to light up a square, then press Play and it loops left to
+              right, playing every lit square in each column like steps in a
+              pattern. A small organ-style synth sits underneath, with drawbar
+              mix, filter, reverb and an envelope you can shape.
+            </p>
+            <p className={styles.sectionLede}>
+              It&apos;s a stripped-back version of how I make loops on my
+              Deluge: build a short pattern one step at a time, then play with
+              the sound while it runs.
             </p>
           </div>
           <div className={styles.synthFrame}>
@@ -297,7 +328,7 @@ export default function CodePage() {
               >
                 All
               </button>
-              {allTags.map((t) => (
+              {ALL_TAGS.map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -332,7 +363,7 @@ export default function CodePage() {
 
       <footer className={styles.foot}>
         <p>MAZ HERMON</p>
-        <p>AUCKLAND · 2026</p>
+        <p>WELLINGTON · 2026</p>
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
     </div>

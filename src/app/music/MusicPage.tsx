@@ -23,28 +23,30 @@ type AliasName = (typeof ALIAS_ORDER)[number]
 const ALIAS_EYEBROW: Record<AliasName, string> = {
   '9cups': '§ 02·a — house / now',
   Mazroy: '§ 02·b — beats / shed',
-  'Roy G and the BIVinators': '§ 02·c — band / catalogue',
+  'Roy G and the BIVinators': '§ 02·c — band / 2007–2012',
   'Felix Fielding': '§ 02·d — indie folk',
   'Western Dip': '§ 02·e — duo / live synth',
 }
 
 const ALIAS_BLURB: Record<AliasName, string> = {
   '9cups':
-    'Wellington-based house project. Soulful house with its heart on its sleeve — emotionally resonant, subtly nostalgic, built for modern dancefloors. Debut EP: Tee Time 9pm.',
+    "My house and UKG alias, and where most of my music goes these days. Soulful, bouncy and a bit nostalgic, built for kitchens and clubs alike, and lately getting into bassline. I DJ around Wellington too, slipping my own tunes in when the moment's right.",
   Mazroy:
     'Beats made in a shed. Loose, lo-fi, mostly improvised. Released as they land on SoundCloud.',
   'Roy G and the BIVinators':
-    'Wellington-era band, 2007–2012. Soul, funk, ska, folk, reggae and rock — conscious lyrics over up-beat grooves. Five releases across the run.',
+    'My Wellington band, 2007–2012. Soul, funk, ska, folk, reggae and rock, with conscious lyrics over up-beat grooves. Five releases across the run.',
   'Felix Fielding':
-    'Indie folk / indie pop solo project. Songs released as they finish — Creative Commons, quiet, song-led.',
+    "My quieter side: indie folk and pop songs, released when they're finished, under Creative Commons.",
   'Western Dip':
-    'Wellington duo with Tim Gittos. Live-synth Chicago House and Detroit Techno jams over a hip-hop chassis. First album, Warm Ups, archives the 2021 sessions.',
+    'Wellington duo with Tim Gittos. Live-synth Chicago house and Detroit techno jams over a hip-hop chassis. Our first album, Warm Ups, archives the 2021 sessions.',
 }
 
 /* Per-alias platform links rendered as a tight row of pill-buttons
  * under the alias header. Order matters — primary listening platforms
  * (Bandcamp / SoundCloud) come first, social last. */
 interface AliasLinks {
+  /** The alias's own website. */
+  website?: string
   bandcamp?: string
   soundcloud?: string
   spotify?: string
@@ -52,14 +54,13 @@ interface AliasLinks {
   youtube?: string
   instagram?: string
   tiktok?: string
-  /** Aggregator like bit.ly/m/9cups — shown as "all links". */
-  rollup?: string
   /** Press / writeup. */
   press?: string
 }
 
 const ALIAS_LINKS: Partial<Record<AliasName, AliasLinks>> = {
   '9cups': {
+    website: 'https://9cups.mazhermon.com/',
     bandcamp: 'https://9cups.bandcamp.com/',
     soundcloud: 'https://soundcloud.com/dj9cups',
     spotify: 'https://open.spotify.com/artist/1VExMsPShzwuXk7zMDHbDJ',
@@ -67,15 +68,14 @@ const ALIAS_LINKS: Partial<Record<AliasName, AliasLinks>> = {
     youtube: 'https://www.youtube.com/@DJ9Cups',
     instagram: 'https://www.instagram.com/dj9cups',
     tiktok: 'https://www.tiktok.com/@dj9cups',
-    rollup: 'https://bit.ly/m/9cups',
     press: 'https://www.emptyspaces.co.nz/9cups-tee-time-9pm/',
   },
   Mazroy: {
     soundcloud: 'https://soundcloud.com/mazroy',
   },
   'Roy G and the BIVinators': {
+    website: 'https://royg.co.nz',
     bandcamp: 'https://royg.bandcamp.com/',
-    rollup: 'https://royg.co.nz',
   },
   'Felix Fielding': {
     bandcamp: 'https://felixfielding.bandcamp.com/',
@@ -94,6 +94,7 @@ function byYearDesc(a: MusicProject, b: MusicProject) {
 /* PlatformLinks — tight pill row under each alias header. Each pill
  * is monospace + accent on hover. Order is curated, not alphabetical. */
 const PLATFORM_LABEL: Record<keyof AliasLinks, string> = {
+  website: 'Website',
   bandcamp: 'Bandcamp',
   soundcloud: 'SoundCloud',
   spotify: 'Spotify',
@@ -101,11 +102,11 @@ const PLATFORM_LABEL: Record<keyof AliasLinks, string> = {
   youtube: 'YouTube',
   instagram: 'Instagram',
   tiktok: 'TikTok',
-  rollup: 'All links',
   press: 'Press',
 }
 
 const PLATFORM_ORDER: (keyof AliasLinks)[] = [
+  'website',
   'bandcamp',
   'soundcloud',
   'spotify',
@@ -113,7 +114,6 @@ const PLATFORM_ORDER: (keyof AliasLinks)[] = [
   'youtube',
   'instagram',
   'tiktok',
-  'rollup',
   'press',
 ]
 
@@ -123,12 +123,7 @@ function PlatformLinks({ links }: { links: AliasLinks }) {
       {PLATFORM_ORDER.map((key) => {
         const href = links[key]
         if (!href) return null
-        // `rollup` is overloaded — show "Website" when the URL is a
-        // bona-fide artist site, not an aggregator like bit.ly.
-        const label =
-          key === 'rollup' && !/bit\.ly|linktr\.ee|li\.sten\.to|songwhip/i.test(href)
-            ? 'Website'
-            : PLATFORM_LABEL[key]
+        const label = PLATFORM_LABEL[key]
         return (
           <li key={key}>
             <a
@@ -296,25 +291,26 @@ export default function MusicPage() {
               <span className={styles.heroTitleEm}>several records.</span>
             </h1>
             <p className={styles.heroLede}>
-              A long-form listening room for the music I keep coming back to.
-              Each alias has its own panel; the newest release sits at the
-              top of each, with the back catalogue underneath.
+              I&apos;ve made music for about twenty years, and every time the
+              sound changed, the name did too. Folk and band records early on,
+              house and UKG now. Each alias has its own panel, newest release
+              first, back catalogue underneath.
             </p>
             <dl className={styles.heroMeta}>
               <div>
                 <dt>NOW</dt>
-                <dd>9cups · UKG single</dd>
+                <dd>9cups · house &amp; UKG</dd>
               </div>
               <div>
                 <dt>RECENT</dt>
-                <dd>Mazroy shed beats</dd>
+                <dd>Mazroy · shed beats</dd>
               </div>
               <div>
-                <dt>CATALOGUE</dt>
-                <dd>Roy G &amp; the BIVinators</dd>
+                <dt>BAND YEARS</dt>
+                <dd>Roy G &amp; the BIVinators · 2007&ndash;2012</dd>
               </div>
               <div>
-                <dt>SOON</dt>
+                <dt>ALSO</dt>
                 <dd>Felix Fielding · Western Dip</dd>
               </div>
             </dl>
@@ -343,7 +339,7 @@ export default function MusicPage() {
 
       <footer className={styles.foot}>
         <p>MAZ HERMON</p>
-        <p>AUCKLAND · 2026</p>
+        <p>WELLINGTON · 2026</p>
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
     </div>
