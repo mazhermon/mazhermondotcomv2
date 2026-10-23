@@ -95,7 +95,6 @@ export default function CodePage() {
             <p className={styles.heroNote}>
               I used to give conference talks on accessibility.
             </p>
-            {/* TODO(maz): add LinkedIn once the URL is confirmed. */}
             <ul className={styles.heroLinks}>
               <li>
                 <a
@@ -105,6 +104,16 @@ export default function CodePage() {
                   rel="noreferrer"
                 >
                   GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  className={styles.inlineLink}
+                  href="https://www.linkedin.com/in/maz-hermon"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  LinkedIn <span aria-hidden="true">↗</span>
                 </a>
               </li>
             </ul>
@@ -236,8 +245,9 @@ export default function CodePage() {
             </p>
             <p className={styles.sectionLede}>
               It&apos;s a stripped-back version of how I make loops on my
-              Deluge: build a short pattern one step at a time, then play with
-              the sound while it runs.
+              Deluge, my main machine alongside a few synths and the computer:
+              build a short pattern one step at a time, then play with the
+              sound while it runs.
             </p>
           </div>
           <div className={styles.synthFrame}>

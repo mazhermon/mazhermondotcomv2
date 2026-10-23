@@ -631,8 +631,8 @@ export default function Home({ drawings = [] }: HomeProps) {
               <dd>Code · Music · Kids&apos;&nbsp;maths · Drawing</dd>
             </div>
             <div>
-              <dt>WORKING SINCE</dt>
-              <dd>2008</dd>
+              <dt>DAY JOB</dt>
+              <dd>Front-end · Atlassian</dd>
             </div>
             <div>
               <dt>FOLIO</dt>

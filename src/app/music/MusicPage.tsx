@@ -34,7 +34,7 @@ const ALIAS_BLURB: Record<AliasName, string> = {
   Mazroy:
     'Beats made in a shed. Loose, lo-fi, mostly improvised. Released as they land on SoundCloud.',
   'Roy G and the BIVinators':
-    'My Wellington band, 2007–2012. Soul, funk, ska, folk, reggae and rock, with conscious lyrics over up-beat grooves. Five releases across the run.',
+    'My Wellington band, 2007–2012, and my main musical project for those years. I wrote the songs, sang and played lead guitar, and recorded the albums myself in home studios, with friends joining for festival shows and guest spots on the records. Soul, funk, ska, folk, reggae and rock, with conscious lyrics over up-beat grooves.',
   'Felix Fielding':
     "My quieter side: indie folk and pop songs, released when they're finished, under Creative Commons.",
   'Western Dip':

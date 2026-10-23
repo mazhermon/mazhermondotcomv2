@@ -91,8 +91,10 @@ const JSON_LD = {
         'Music production',
       ],
       // `sameAs` links this Person entity to Maz's other profiles.
-      // TODO(maz): add LinkedIn (and any other profiles) once confirmed.
-      sameAs: ['https://github.com/mazhermon'],
+      sameAs: [
+        'https://github.com/mazhermon',
+        'https://www.linkedin.com/in/maz-hermon',
+      ],
     },
     {
       '@type': 'WebSite',
