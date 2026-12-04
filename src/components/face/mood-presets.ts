@@ -10,9 +10,12 @@ type MoodPreset = { colourIndex: number; soundIndex: number }
 //   5 Terra      / Warm Keys
 // Note: happy and sad define their own voice in use-face-audio (MOOD_EFFECTS),
 // so their soundIndex no longer affects timbre; grumpy/thinking still use it.
-export const MOOD_PRESETS: Record<'grumpy' | 'happy' | 'sad' | 'thinking', MoodPreset> = {
-  grumpy:   { colourIndex: 1, soundIndex: 1 }, // Industrial / Industrial Forge
-  happy:    { colourIndex: 4, soundIndex: 5 }, // Dusk / Warm Keys
-  sad:      { colourIndex: 3, soundIndex: 4 }, // Retro Pop / Evening Keys
+export const MOOD_PRESETS: Record<
+  'grumpy' | 'happy' | 'sad' | 'thinking',
+  MoodPreset
+> = {
+  grumpy: { colourIndex: 1, soundIndex: 1 }, // Industrial / Industrial Forge
+  happy: { colourIndex: 4, soundIndex: 5 }, // Dusk / Warm Keys
+  sad: { colourIndex: 3, soundIndex: 4 }, // Retro Pop / Evening Keys
   thinking: { colourIndex: 5, soundIndex: 2 }, // Terra / Harbour Bells
 }

@@ -92,9 +92,7 @@ function VariantState({
             <div className={styles.slabBlock}>{controls}</div>
             <p className={styles.slabMood}>
               CURRENT MOOD&nbsp;/&nbsp;
-              <span className={styles.slabMoodValue}>
-                {mood.toUpperCase()}
-              </span>
+              <span className={styles.slabMoodValue}>{mood.toUpperCase()}</span>
             </p>
           </div>
         </div>

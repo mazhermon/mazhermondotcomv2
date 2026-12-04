@@ -29,7 +29,8 @@ const SKETCH_ALT: Record<number, string> = {
 
 const IMG_EXT = /\.(png|jpe?g|webp|svg)$/i
 const SKETCH_RE = /^maz-hermon-sketch-(\d+)$/i
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CAMERA_RE = /^(img|dsc|photo|screenshot|image)[-_ ]?\d+([- ]\d+)?$/i // incl. macOS dupes: 'IMG_0010 2'
 
 export interface DrawingText {

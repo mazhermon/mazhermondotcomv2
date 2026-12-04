@@ -177,7 +177,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
   min-height: 180px;
   justify-content: space-between;
 }
@@ -213,10 +215,24 @@
   opacity: 0.4;
 }
 
-.d2Happy { font-family: var(--font-pacifico), cursive; }
-.d2Sad { font-family: var(--font-cormorant), serif; font-weight: 300; font-style: italic; letter-spacing: 0.02em; }
-.d2Grumpy { font-family: var(--font-frijole), display; font-size: clamp(1.75rem, 3.5vw, 2.75rem); }
-.d2Thinking { font-family: var(--font-playfair), serif; font-style: italic; font-weight: 700; }
+.d2Happy {
+  font-family: var(--font-pacifico), cursive;
+}
+.d2Sad {
+  font-family: var(--font-cormorant), serif;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+.d2Grumpy {
+  font-family: var(--font-frijole), display;
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+.d2Thinking {
+  font-family: var(--font-playfair), serif;
+  font-style: italic;
+  font-weight: 700;
+}
 
 /* ═════════════════════════════════════════════════
    #02b · TYPE SPECIMENS — V2 (foundry catalogue)
@@ -240,8 +256,9 @@
   gap: 1rem;
   min-height: 240px;
   overflow: hidden;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s ease;
   isolation: isolate;
 }
 
@@ -251,10 +268,17 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.5) 0, transparent 1px),
+    radial-gradient(
+      circle at 20% 30%,
+      rgba(255, 255, 255, 0.5) 0,
+      transparent 1px
+    ),
     radial-gradient(circle at 70% 50%, rgba(0, 0, 0, 0.04) 0, transparent 1px),
     radial-gradient(circle at 40% 80%, rgba(0, 0, 0, 0.05) 0, transparent 1px);
-  background-size: 7px 7px, 11px 11px, 13px 13px;
+  background-size:
+    7px 7px,
+    11px 11px,
+    13px 13px;
   pointer-events: none;
   z-index: -1;
   opacity: 0.6;
@@ -282,10 +306,22 @@
 }
 
 /* Per-mood paper tones */
-.d2v2Happy    { background: #fbe9d2; color: #5a3a20; }
-.d2v2Sad      { background: #dee5ef; color: #2d3a55; }
-.d2v2Grumpy   { background: #e7c8a3; color: #4a2418; }
-.d2v2Thinking { background: #ece1f0; color: #3b2a4a; }
+.d2v2Happy {
+  background: #fbe9d2;
+  color: #5a3a20;
+}
+.d2v2Sad {
+  background: #dee5ef;
+  color: #2d3a55;
+}
+.d2v2Grumpy {
+  background: #e7c8a3;
+  color: #4a2418;
+}
+.d2v2Thinking {
+  background: #ece1f0;
+  color: #3b2a4a;
+}
 
 .d2v2Top {
   display: flex;
@@ -308,7 +344,9 @@
   margin: 0.5rem 0;
 }
 
-.d2v2Word.d2Grumpy { font-size: clamp(1.6rem, 3.5vw, 2.5rem); }
+.d2v2Word.d2Grumpy {
+  font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+}
 
 .d2v2Meta {
   display: flex;
@@ -376,11 +414,16 @@
   padding: 2rem 1rem 1.5rem;
   background: var(--paper-warm);
   border-radius: 12px;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
   position: relative;
 }
 
-.d6Btn:hover { background: #e6dcc4; transform: translateY(-2px); }
+.d6Btn:hover {
+  background: #e6dcc4;
+  transform: translateY(-2px);
+}
 
 .d6Btn[aria-pressed='true'] {
   background: var(--ink);
@@ -404,12 +447,32 @@
   color: var(--accent);
 }
 
-.d6HappyDecor { bottom: 0.05em; left: 50%; transform: translateX(-50%); width: 70%; }
-.d6SadDecor { top: 0.1em; right: -0.1em; width: 0.4em; }
-.d6GrumpyDecor { top: -0.15em; left: 50%; transform: translateX(-50%); width: 90%; }
-.d6ThinkingDecor { bottom: 0.05em; right: -0.5em; }
+.d6HappyDecor {
+  bottom: 0.05em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+}
+.d6SadDecor {
+  top: 0.1em;
+  right: -0.1em;
+  width: 0.4em;
+}
+.d6GrumpyDecor {
+  top: -0.15em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+}
+.d6ThinkingDecor {
+  bottom: 0.05em;
+  right: -0.5em;
+}
 
-.d6Btn[aria-pressed='true'] .d6Decor { color: var(--paper); opacity: 0.85; }
+.d6Btn[aria-pressed='true'] .d6Decor {
+  color: var(--paper);
+  opacity: 0.85;
+}
 
 .d6Rest {
   font-family: var(--font-special-elite), monospace;
@@ -441,8 +504,9 @@
   border-radius: 4px;
   text-align: center;
   min-height: 200px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s ease;
   isolation: isolate;
   overflow: hidden;
 }
@@ -453,16 +517,26 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.5) 0, transparent 1px),
+    radial-gradient(
+      circle at 20% 30%,
+      rgba(255, 255, 255, 0.5) 0,
+      transparent 1px
+    ),
     radial-gradient(circle at 70% 50%, rgba(0, 0, 0, 0.04) 0, transparent 1px),
     radial-gradient(circle at 40% 80%, rgba(0, 0, 0, 0.05) 0, transparent 1px);
-  background-size: 7px 7px, 11px 11px, 13px 13px;
+  background-size:
+    7px 7px,
+    11px 11px,
+    13px 13px;
   pointer-events: none;
   z-index: -1;
   opacity: 0.6;
 }
 
-.d6v2Btn:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06); }
+.d6v2Btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+}
 
 .d6v2Btn[aria-pressed='true'] {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
@@ -481,10 +555,22 @@
 }
 
 /* Per-mood paper tones (matched to V2 type specimens) */
-.d6v2Happy    { background: #fbe9d2; color: #5a3a20; }
-.d6v2Sad      { background: #dee5ef; color: #2d3a55; }
-.d6v2Grumpy   { background: #e7c8a3; color: #4a2418; }
-.d6v2Thinking { background: #ece1f0; color: #3b2a4a; }
+.d6v2Happy {
+  background: #fbe9d2;
+  color: #5a3a20;
+}
+.d6v2Sad {
+  background: #dee5ef;
+  color: #2d3a55;
+}
+.d6v2Grumpy {
+  background: #e7c8a3;
+  color: #4a2418;
+}
+.d6v2Thinking {
+  background: #ece1f0;
+  color: #3b2a4a;
+}
 
 .d6v2Initial {
   font-family: var(--font-bricolage), system-ui, sans-serif;
@@ -568,9 +654,16 @@
 }
 
 @keyframes d6v2Bob {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  45%      { transform: translateY(-6px) rotate(-3deg); }
-  60%      { transform: translateY(0) rotate(2deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  45% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0) rotate(2deg);
+  }
 }
 
 .d6v2SadBtn[aria-pressed='true'] .d6v2Initial {
@@ -579,9 +672,15 @@
 }
 
 @keyframes d6v2Slump {
-  0%   { transform: translateY(0) rotate(0); }
-  50%  { transform: translateY(6px) rotate(4deg); }
-  100% { transform: translateY(0) rotate(0); }
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(6px) rotate(4deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
 }
 
 .d6v2GrumpyBtn[aria-pressed='true'] .d6v2Initial {
@@ -589,11 +688,21 @@
 }
 
 @keyframes d6v2Shake {
-  0%   { transform: translate(0, 0); }
-  25%  { transform: translate(-1.5px, 1px); }
-  50%  { transform: translate(1.5px, -1px); }
-  75%  { transform: translate(-1px, 1.5px); }
-  100% { transform: translate(1px, -1.5px); }
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1.5px, 1px);
+  }
+  50% {
+    transform: translate(1.5px, -1px);
+  }
+  75% {
+    transform: translate(-1px, 1.5px);
+  }
+  100% {
+    transform: translate(1px, -1.5px);
+  }
 }
 
 .d6v2ThinkingBtn[aria-pressed='true'] .d6v2Initial {
@@ -602,8 +711,13 @@
 }
 
 @keyframes d6v2Tilt {
-  0%, 100% { transform: rotate(-4deg); }
-  50%      { transform: rotate(6deg); }
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
 }
 
 /* thinking dots cycle through opacity to feel alive even when not pressed */
@@ -611,12 +725,21 @@
   animation: d6v2DotPulse 1.4s ease-in-out infinite;
 }
 
-.d6v2ThinkingDecor circle:nth-child(2) { animation-delay: 0.18s; }
-.d6v2ThinkingDecor circle:nth-child(3) { animation-delay: 0.36s; }
+.d6v2ThinkingDecor circle:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.d6v2ThinkingDecor circle:nth-child(3) {
+  animation-delay: 0.36s;
+}
 
 @keyframes d6v2DotPulse {
-  0%, 100% { opacity: 0.35; }
-  50%      { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* ─── Footer ─────────────────────────────────── */

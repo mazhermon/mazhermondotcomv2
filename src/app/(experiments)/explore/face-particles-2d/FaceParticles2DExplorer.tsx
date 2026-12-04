@@ -13,23 +13,21 @@ export default function FaceParticles2DExplorer() {
   return (
     <main className={styles.shell}>
       <header className={styles.header}>
-        <span className={styles.eyebrow}>§ explore — face particles · 2d canvas</span>
+        <span className={styles.eyebrow}>
+          § explore — face particles · 2d canvas
+        </span>
         <h1 className={styles.title}>Build the face from particles.</h1>
         <p className={styles.lede}>
           The real MazFace SVG is rasterised to an offscreen canvas, and each
           non-transparent pixel is a candidate target. Particles sample from
           that pool — so dense filled regions (head, hair, shirt) get more
-          particles, and every particle inherits the colour of its source
-          pixel. Click anywhere to scatter; they re-form on their own.
+          particles, and every particle inherits the colour of its source pixel.
+          Click anywhere to scatter; they re-form on their own.
         </p>
       </header>
 
       <section className={styles.stage}>
-        <FaceParticles2D
-          key={resetKey}
-          count={count}
-          radius={radius}
-        />
+        <FaceParticles2D key={resetKey} count={count} radius={radius} />
       </section>
 
       <aside className={styles.panel}>
@@ -79,8 +77,8 @@ export default function FaceParticles2DExplorer() {
         </div>
         <p className={styles.notes}>
           Notes: pure Canvas2D <code>arc()</code> per particle. Target points
-          and colours come from rasterising the actual face SVG, so changing
-          the source artwork updates the experiment automatically.
+          and colours come from rasterising the actual face SVG, so changing the
+          source artwork updates the experiment automatically.
         </p>
       </aside>
     </main>

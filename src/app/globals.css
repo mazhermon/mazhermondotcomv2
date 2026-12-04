@@ -67,10 +67,17 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.6s ease, color 0.6s ease;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   font-weight: 700;
   line-height: 1.1;
@@ -80,7 +87,16 @@ h1, h2, h3, h4, h5, h6 {
 
 /* One on-brand keyboard focus ring for everything. Zero-specificity (:where)
    so components with a deliberate focus treatment can still override it. */
-:where(a, button, summary, input, select, textarea, iframe, [tabindex]):focus-visible {
+:where(
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea,
+  iframe,
+  [tabindex]
+):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }

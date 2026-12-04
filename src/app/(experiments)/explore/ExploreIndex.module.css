@@ -107,7 +107,10 @@
   text-decoration: none;
   color: var(--brut-ink);
   align-items: start;
-  transition: background 0.15s ease, color 0.15s ease, padding 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    padding 0.15s ease;
 }
 
 .itemLink:hover,

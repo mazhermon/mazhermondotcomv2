@@ -191,7 +191,8 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     format: 'single',
     summary: 'Shorter radio edit of the lead single.',
     tags: ['UKG', 'radio edit'],
-    bandcampUrl: 'https://9cups.bandcamp.com/track/catching-a-feeling-radio-mix',
+    bandcampUrl:
+      'https://9cups.bandcamp.com/track/catching-a-feeling-radio-mix',
     bandcampEmbedId: 1168693830,
     bandcampEmbedType: 'track',
     soundcloudUrl: 'https://soundcloud.com/dj9cups',
@@ -255,7 +256,8 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     status: 'released',
     alias: 'Roy G and the BIVinators',
     format: 'single',
-    summary: 'Last release before the band wound down. Catchy, brass-led, sun-on-the-deck single.',
+    summary:
+      'Last release before the band wound down. Catchy, brass-led, sun-on-the-deck single.',
     tags: ['single', 'soul', 'NZ'],
     bandcampUrl: 'https://royg.bandcamp.com/track/how-many-ways',
     bandcampEmbedId: 1921795704,
@@ -286,7 +288,8 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     status: 'released',
     alias: 'Roy G and the BIVinators',
     format: 'album',
-    summary: 'Debut LP. Conscious lyrics over up-beat grooves; drums, lead guitar, vocals.',
+    summary:
+      'Debut LP. Conscious lyrics over up-beat grooves; drums, lead guitar, vocals.',
     tags: ['debut', 'reggae', 'rock'],
     bandcampUrl: 'https://royg.bandcamp.com/album/the-rainbow-throw',
     bandcampEmbedId: 296563551,
@@ -301,7 +304,8 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     status: 'released',
     alias: 'Roy G and the BIVinators',
     format: 'EP',
-    summary: 'Mid-year EP — looser, more reggae-leaning sessions between the two LPs.',
+    summary:
+      'Mid-year EP — looser, more reggae-leaning sessions between the two LPs.',
     tags: ['EP', 'reggae'],
     bandcampUrl: 'https://royg.bandcamp.com/album/save-the-whale',
     bandcampEmbedId: 4287012272,
@@ -316,7 +320,8 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     status: 'released',
     alias: 'Roy G and the BIVinators',
     format: 'album',
-    summary: 'The earliest record under the name. Rough, energetic, written young.',
+    summary:
+      'The earliest record under the name. Rough, energetic, written young.',
     tags: ['album', 'archive'],
     bandcampUrl: 'https://royg.bandcamp.com/album/for-the-people',
     bandcampEmbedId: 4233475118,
@@ -346,8 +351,7 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     status: 'released',
     alias: 'Felix Fielding',
     format: 'single',
-    summary:
-      'Quiet, song-led indie folk. Creative Commons BY-SA.',
+    summary: 'Quiet, song-led indie folk. Creative Commons BY-SA.',
     tags: ['indie folk', 'indie pop'],
     bandcampUrl: 'https://felixfielding.bandcamp.com/track/golden-line',
     bandcampEmbedId: 1569715895,
@@ -362,7 +366,8 @@ export const MUSIC_PROJECTS: MusicProject[] = [
     status: 'released',
     alias: 'Felix Fielding',
     format: 'single',
-    summary: 'Earliest Felix Fielding track. Folk-leaning, sparse, written in one sitting.',
+    summary:
+      'Earliest Felix Fielding track. Folk-leaning, sparse, written in one sitting.',
     tags: ['indie folk'],
     bandcampUrl: 'https://felixfielding.bandcamp.com/track/not-fly-but',
     bandcampEmbedId: 3026437860,

@@ -22,7 +22,9 @@ test.describe.fixme('Visual regression', () => {
     await page.waitForSelector('svg')
     await page.waitForTimeout(1000)
 
-    await page.locator('[data-region="eye"][tabindex="0"]').dispatchEvent('click')
+    await page
+      .locator('[data-region="eye"][tabindex="0"]')
+      .dispatchEvent('click')
     await page.waitForTimeout(500)
 
     await expect(page.locator('[data-mood]')).toHaveScreenshot(

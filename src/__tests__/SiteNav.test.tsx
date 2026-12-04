@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AudioGateProvider } from '@/components/audio/AudioGate'
 import SiteNav from '@/components/layout/SiteNav'
@@ -42,11 +48,17 @@ describe('SiteNav', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
 
     fireEvent.click(button)
-    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
     expect(document.body.style.overflow).toBe('hidden')
 
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
     expect(document.body.style.overflow).toBe('')
   })
 
@@ -66,6 +78,9 @@ describe('AudioToggle', () => {
     const toggle = screen.getByRole('button', { name: 'Sound' })
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(toggle)
-    expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })

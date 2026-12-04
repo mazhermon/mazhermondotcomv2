@@ -3,16 +3,28 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALIAS_LINKS, ALIAS_ORDER, COVERS, aliasSlug } from '@/lib/music-aliases'
-import { CODE_PROJECTS, MUSIC_PROJECTS, featuredCodeProject } from '@/lib/projects'
+import {
+  ALIAS_LINKS,
+  ALIAS_ORDER,
+  COVERS,
+  aliasSlug,
+} from '@/lib/music-aliases'
+import {
+  CODE_PROJECTS,
+  MUSIC_PROJECTS,
+  featuredCodeProject,
+} from '@/lib/projects'
 
 const PUBLIC = path.resolve(__dirname, '../../public')
-const allLinks = (o: object) => Object.values(o).filter((v): v is string => typeof v === 'string')
+const allLinks = (o: object) =>
+  Object.values(o).filter((v): v is string => typeof v === 'string')
 
 describe('aliasSlug()', () => {
   it('makes URL-fragment-safe slugs', () => {
     expect(aliasSlug('9cups')).toBe('9cups')
-    expect(aliasSlug('Roy G and the BIVinators')).toBe('roy-g-and-the-bivinators')
+    expect(aliasSlug('Roy G and the BIVinators')).toBe(
+      'roy-g-and-the-bivinators',
+    )
     expect(aliasSlug('Western Dip')).toBe('western-dip')
   })
 
@@ -26,7 +38,8 @@ describe('music aliases', () => {
   it('only has links for known aliases, all absolute https', () => {
     for (const [alias, links] of Object.entries(ALIAS_LINKS)) {
       expect(ALIAS_ORDER).toContain(alias)
-      for (const url of allLinks(links)) expect(new URL(url).protocol).toBe('https:')
+      for (const url of allLinks(links))
+        expect(new URL(url).protocol).toBe('https:')
     }
   })
 
@@ -44,7 +57,10 @@ describe('music aliases', () => {
 describe('record crate covers', () => {
   it('each cover file exists in /public as webp', () => {
     for (const c of COVERS) {
-      expect(fs.existsSync(path.join(PUBLIC, 'img/music/covers', `${c.file}.webp`)), c.file).toBe(true)
+      expect(
+        fs.existsSync(path.join(PUBLIC, 'img/music/covers', `${c.file}.webp`)),
+        c.file,
+      ).toBe(true)
     }
   })
 

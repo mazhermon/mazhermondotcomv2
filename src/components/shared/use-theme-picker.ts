@@ -67,20 +67,23 @@ export function useThemePicker() {
     })
   }, [])
 
-  const togglePreferred = useCallback((section: SectionId, paletteId: string) => {
-    setState((prev) => {
-      const isCurrentlyPreferred = prev.preferred[section] === paletteId
-      const next: ThemeState = {
-        selected: prev.selected,
-        preferred: {
-          ...prev.preferred,
-          [section]: isCurrentlyPreferred ? null : paletteId,
-        },
-      }
-      persist(next)
-      return next
-    })
-  }, [])
+  const togglePreferred = useCallback(
+    (section: SectionId, paletteId: string) => {
+      setState((prev) => {
+        const isCurrentlyPreferred = prev.preferred[section] === paletteId
+        const next: ThemeState = {
+          selected: prev.selected,
+          preferred: {
+            ...prev.preferred,
+            [section]: isCurrentlyPreferred ? null : paletteId,
+          },
+        }
+        persist(next)
+        return next
+      })
+    },
+    [],
+  )
 
   const reset = useCallback(() => {
     setState(DEFAULT_THEME_STATE)

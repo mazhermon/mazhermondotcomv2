@@ -14,8 +14,17 @@ describe('robots.txt', () => {
   })
 
   it('names the AI search and answer crawlers explicitly', () => {
-    const named = rules.flatMap((rule) => (Array.isArray(rule.userAgent) ? rule.userAgent : []))
-    for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended']) {
+    const named = rules.flatMap((rule) =>
+      Array.isArray(rule.userAgent) ? rule.userAgent : [],
+    )
+    for (const bot of [
+      'GPTBot',
+      'OAI-SearchBot',
+      'ClaudeBot',
+      'Claude-SearchBot',
+      'PerplexityBot',
+      'Google-Extended',
+    ]) {
       expect(named).toContain(bot)
     }
   })
@@ -32,12 +41,15 @@ describe('sitemap.xml', () => {
   it('lists exactly the public launch routes on the canonical origin', () => {
     const paths = entries.map((e) => new URL(e.url).pathname)
     expect(paths.sort()).toEqual([...LAUNCH_ROUTES].sort())
-    for (const e of entries) expect(new URL(e.url).origin).toBe('https://mazhermon.com')
+    for (const e of entries)
+      expect(new URL(e.url).origin).toBe('https://mazhermon.com')
   })
 
   it('gives every route a valid lastModified and no ignored hints', () => {
     for (const e of entries) {
-      expect(Number.isNaN(new Date(e.lastModified as string).getTime())).toBe(false)
+      expect(Number.isNaN(new Date(e.lastModified as string).getTime())).toBe(
+        false,
+      )
       expect(e).not.toHaveProperty('changeFrequency')
       expect(e).not.toHaveProperty('priority')
     }

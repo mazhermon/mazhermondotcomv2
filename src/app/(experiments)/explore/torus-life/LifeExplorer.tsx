@@ -21,8 +21,8 @@ export default function LifeExplorer() {
         <h1 className={styles.title}>Game of dots, on a knot.</h1>
         <p className={styles.lede}>
           Coloured beads travel the wireframe of a torus knot. Same colours
-          shatter into the full palette. Different colours merge, growing
-          bigger and slower with each generation. Click any dot to break it.
+          shatter into the full palette. Different colours merge, growing bigger
+          and slower with each generation. Click any dot to break it.
         </p>
       </header>
 

@@ -62,7 +62,10 @@ export default function AnimationControls() {
     root.style.setProperty('--anim-duration', `${duration}s`)
     root.style.setProperty('--anim-distance', `${distance}px`)
     root.style.setProperty('--anim-rotation', `${rotation}deg`)
-    root.style.setProperty('--anim-easing', EASINGS[easing] ?? EASINGS['expo-out'])
+    root.style.setProperty(
+      '--anim-easing',
+      EASINGS[easing] ?? EASINGS['expo-out'],
+    )
     window.localStorage.setItem('dt-anim-duration', String(duration))
     window.localStorage.setItem('dt-anim-distance', String(distance))
     window.localStorage.setItem('dt-anim-rotation', String(rotation))

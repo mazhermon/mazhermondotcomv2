@@ -38,7 +38,6 @@ const dmSerif = DM_Serif_Display({
   display: 'swap',
 })
 
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // `%s` is filled by each route's short title; the home route sets an

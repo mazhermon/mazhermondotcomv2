@@ -14,7 +14,13 @@ interface ButtonShellProps {
   children: ReactNode
 }
 
-function MoodButton({ mood, active, onSelect, className, children }: ButtonShellProps) {
+function MoodButton({
+  mood,
+  active,
+  onSelect,
+  className,
+  children,
+}: ButtonShellProps) {
   return (
     <button
       type="button"
@@ -55,7 +61,13 @@ function Section({ number, title, tag, desc, children }: SectionProps) {
 }
 
 /* ═══════════ #02 · Type Specimens · V1 ═══════════ */
-function D2_V1({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void }) {
+function D2_V1({
+  active,
+  onSelect,
+}: {
+  active: Mood
+  onSelect: (m: Mood) => void
+}) {
   const treatments: Record<Mood, { label: string; cls: string }> = {
     happy: { label: '№ 01 — script', cls: styles.d2Happy },
     sad: { label: '№ 02 — thin serif', cls: styles.d2Sad },
@@ -90,7 +102,13 @@ function D2_V1({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void
 }
 
 /* ═══════════ #02b · Type Specimens · V2 ═══════════ */
-function D2_V2({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void }) {
+function D2_V2({
+  active,
+  onSelect,
+}: {
+  active: Mood
+  onSelect: (m: Mood) => void
+}) {
   const treatments: Record<
     Mood,
     {
@@ -190,28 +208,74 @@ function D2_V2({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void
 }
 
 /* ═══════════ #06 · Letter as Object · V1 ═══════════ */
-function D6_V1({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void }) {
-  const initial: Record<Mood, string> = { happy: 'h', sad: 's', grumpy: 'g', thinking: 't' }
-  const rest: Record<Mood, string> = { happy: 'appy', sad: 'ad', grumpy: 'rumpy', thinking: 'hinking' }
+function D6_V1({
+  active,
+  onSelect,
+}: {
+  active: Mood
+  onSelect: (m: Mood) => void
+}) {
+  const initial: Record<Mood, string> = {
+    happy: 'h',
+    sad: 's',
+    grumpy: 'g',
+    thinking: 't',
+  }
+  const rest: Record<Mood, string> = {
+    happy: 'appy',
+    sad: 'ad',
+    grumpy: 'rumpy',
+    thinking: 'hinking',
+  }
 
   const decorations: Record<Mood, ReactNode> = {
     happy: (
-      <svg viewBox="0 0 100 30" className={`${styles.d6Decor} ${styles.d6HappyDecor}`} aria-hidden="true">
-        <path d="M5 5 Q 50 30 95 5" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+      <svg
+        viewBox="0 0 100 30"
+        className={`${styles.d6Decor} ${styles.d6HappyDecor}`}
+        aria-hidden="true"
+      >
+        <path
+          d="M5 5 Q 50 30 95 5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
       </svg>
     ),
     sad: (
-      <svg viewBox="0 0 30 50" className={`${styles.d6Decor} ${styles.d6SadDecor}`} aria-hidden="true">
+      <svg
+        viewBox="0 0 30 50"
+        className={`${styles.d6Decor} ${styles.d6SadDecor}`}
+        aria-hidden="true"
+      >
         <path d="M15 4 Q 4 28 15 46 Q 26 28 15 4 Z" fill="currentColor" />
       </svg>
     ),
     grumpy: (
-      <svg viewBox="0 0 100 18" className={`${styles.d6Decor} ${styles.d6GrumpyDecor}`} aria-hidden="true">
-        <path d="M5 14 L 45 4 L 50 8 L 55 4 L 95 14" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <svg
+        viewBox="0 0 100 18"
+        className={`${styles.d6Decor} ${styles.d6GrumpyDecor}`}
+        aria-hidden="true"
+      >
+        <path
+          d="M5 14 L 45 4 L 50 8 L 55 4 L 95 14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     ),
     thinking: (
-      <svg viewBox="0 0 60 30" className={`${styles.d6Decor} ${styles.d6ThinkingDecor}`} aria-hidden="true" style={{ width: '1.2em' }}>
+      <svg
+        viewBox="0 0 60 30"
+        className={`${styles.d6Decor} ${styles.d6ThinkingDecor}`}
+        aria-hidden="true"
+        style={{ width: '1.2em' }}
+      >
         <circle cx="10" cy="20" r="5" fill="currentColor" />
         <circle cx="30" cy="20" r="5" fill="currentColor" />
         <circle cx="50" cy="20" r="5" fill="currentColor" />
@@ -248,9 +312,25 @@ function D6_V1({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void
 }
 
 /* ═══════════ #06b · Letter as Object · V2 ═══════════ */
-function D6_V2({ active, onSelect }: { active: Mood; onSelect: (m: Mood) => void }) {
-  const initial: Record<Mood, string> = { happy: 'h', sad: 's', grumpy: 'g', thinking: 't' }
-  const rest: Record<Mood, string> = { happy: 'appy', sad: 'ad', grumpy: 'rumpy', thinking: 'hinking' }
+function D6_V2({
+  active,
+  onSelect,
+}: {
+  active: Mood
+  onSelect: (m: Mood) => void
+}) {
+  const initial: Record<Mood, string> = {
+    happy: 'h',
+    sad: 's',
+    grumpy: 'g',
+    thinking: 't',
+  }
+  const rest: Record<Mood, string> = {
+    happy: 'appy',
+    sad: 'ad',
+    grumpy: 'rumpy',
+    thinking: 'hinking',
+  }
 
   const moodCardClass: Record<Mood, string> = {
     happy: styles.d6v2Happy,
@@ -356,9 +436,10 @@ export default function MoodButtonsExplorer() {
         <div>
           <p className={styles.headerCopy}>
             We&rsquo;re iterating on <strong>Type Specimens</strong> and{' '}
-            <strong>Letter as Object</strong>. Each shows v1 (the original) and v2 (the
-            push). Click any mood to set it active everywhere — useful for comparing the
-            same state across the four cards. Tell me what to keep, kill, or push further.
+            <strong>Letter as Object</strong>. Each shows v1 (the original) and
+            v2 (the push). Click any mood to set it active everywhere — useful
+            for comparing the same state across the four cards. Tell me what to
+            keep, kill, or push further.
           </p>
           <div className={styles.activePill}>
             currently <strong>{mood}</strong>

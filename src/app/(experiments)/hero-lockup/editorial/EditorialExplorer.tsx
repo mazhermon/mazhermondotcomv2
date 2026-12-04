@@ -234,7 +234,9 @@ function E6({ mood }: { mood: Mood }) {
           <span>04 / 04</span>
         </div>
         <div className={styles.e6Feature}>
-          <span className={styles.e6FeatureLabel}>Feature · Sometimes I am</span>
+          <span className={styles.e6FeatureLabel}>
+            Feature · Sometimes I am
+          </span>
           <p className={styles.e6Preamble}>Sometimes I am</p>
           <h3 className={styles.e6Word} style={MOOD_FONT[mood]}>
             {mood}.
@@ -364,7 +366,9 @@ function E10({ mood }: { mood: Mood }) {
         <p className={styles.e10Statement}>{STATEMENT}</p>
         <p className={styles.e10Rule}>
           <span className={styles.e10Asterisk}>*</span>
-          <span className={styles.e10FootnoteLabel}>mood at time of writing —</span>
+          <span className={styles.e10FootnoteLabel}>
+            mood at time of writing —
+          </span>
           <span className={styles.e10Word} style={MOOD_FONT[mood]}>
             {mood}.
           </span>

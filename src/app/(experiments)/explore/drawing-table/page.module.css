@@ -7,7 +7,7 @@
   --paper: #fcfbf6;
   --ink: #1a1612;
   --caption: rgba(40, 38, 32, 0.55);
-  --shadow: rgba(40, 40, 38, 0.10);
+  --shadow: rgba(40, 40, 38, 0.1);
 
   position: relative;
   overflow: hidden;
@@ -65,7 +65,8 @@
   z-index: 1;
   max-width: 1800px;
   margin: 0 auto;
-  padding: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 2.5vw, 2.5rem);
+  padding: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3rem)
+    clamp(1.5rem, 2.5vw, 2.5rem);
 }
 
 .eyebrow {
@@ -183,7 +184,8 @@
     0 1px 0 rgba(255, 255, 255, 0.5) inset,
     0 8px 18px -10px var(--shadow),
     0 2px 4px -2px rgba(40, 40, 38, 0.06);
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
     box-shadow 0.5s ease;
   will-change: transform;
 }
@@ -200,9 +202,15 @@
 
 /* Big size contrast across the three buckets so the difference reads
    immediately on a wide screen. ~3× from largest to smallest. */
-.paper-lg { max-width: 540px; }
-.paper-md { max-width: 320px; }
-.paper-sm { max-width: 180px; }
+.paper-lg {
+  max-width: 540px;
+}
+.paper-md {
+  max-width: 320px;
+}
+.paper-sm {
+  max-width: 180px;
+}
 
 .paperInner {
   aspect-ratio: 5 / 6;
@@ -270,10 +278,18 @@
 }
 
 /* Per-type sizing so each piece sits at a believable scale. */
-.interlude:has(img[src*='vase']) .interludeImg { width: clamp(160px, 18vw, 280px); }
-.interlude:has(img[src*='coffee']) .interludeImg { width: clamp(130px, 14vw, 200px); }
-.interlude:has(img[src*='cookie']) .interludeImg { width: clamp(100px, 10vw, 150px); }
-.interlude:has(img[src*='art-supplies']) .interludeImg { width: clamp(240px, 28vw, 400px); }
+.interlude:has(img[src*='vase']) .interludeImg {
+  width: clamp(160px, 18vw, 280px);
+}
+.interlude:has(img[src*='coffee']) .interludeImg {
+  width: clamp(130px, 14vw, 200px);
+}
+.interlude:has(img[src*='cookie']) .interludeImg {
+  width: clamp(100px, 10vw, 150px);
+}
+.interlude:has(img[src*='art-supplies']) .interludeImg {
+  width: clamp(240px, 28vw, 400px);
+}
 
 /* ── Scroll animations — slide-from-side with rotation settle.
    Tunable knobs live on :root and can be tweaked live by the
@@ -364,7 +380,9 @@
 @keyframes rise {
   0% {
     opacity: 0;
-    transform: rotate(calc(var(--rot, 0deg) + var(--anim-rotation, 14deg) * 0.5))
+    transform: rotate(
+        calc(var(--rot, 0deg) + var(--anim-rotation, 14deg) * 0.5)
+      )
       translateY(calc(var(--anim-distance, 80px) * 0.4));
     box-shadow:
       0 0 0 rgba(255, 255, 255, 0) inset,
@@ -430,9 +448,15 @@
    biased compositions still read by adjusting columns. */
 
 @media (max-width: 1100px) {
-  .paper-lg { max-width: 420px; }
-  .paper-md { max-width: 280px; }
-  .paper-sm { max-width: 160px; }
+  .paper-lg {
+    max-width: 420px;
+  }
+  .paper-md {
+    max-width: 280px;
+  }
+  .paper-sm {
+    max-width: 160px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -456,7 +480,13 @@
   .paper {
     transform: rotate(var(--rot, 0deg));
   }
-  .interlude-left .interludeImg { left: 0; }
-  .interlude-right .interludeImg { right: 0; }
-  .interlude:has(img[src*='art-supplies']) .interludeImg { width: 70vw; }
+  .interlude-left .interludeImg {
+    left: 0;
+  }
+  .interlude-right .interludeImg {
+    right: 0;
+  }
+  .interlude:has(img[src*='art-supplies']) .interludeImg {
+    width: 70vw;
+  }
 }

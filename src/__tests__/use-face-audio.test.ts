@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createFaceAudio, moodNoteFrequency } from '@/components/face/use-face-audio'
+import {
+  createFaceAudio,
+  moodNoteFrequency,
+} from '@/components/face/use-face-audio'
 import type { SoundTheme } from '@/lib/types'
 
 const mockOscillator = {
@@ -77,7 +80,11 @@ describe('createFaceAudio', () => {
   })
 
   it('happy uses its own bright triangle voice regardless of theme', () => {
-    const audio = createFaceAudio(mockAudioContext, { ...DEFAULT_THEME, waveform: 'sawtooth' }, 'happy')
+    const audio = createFaceAudio(
+      mockAudioContext,
+      { ...DEFAULT_THEME, waveform: 'sawtooth' },
+      'happy',
+    )
     audio.playNote(0)
     expect(mockAudioContext.createOscillator).toHaveBeenCalledTimes(2) // + sparkle
   })
@@ -87,14 +94,19 @@ describe('createFaceAudio', () => {
     for (let i = 0; i < 7; i++) audio.playNote(i, 7)
     const primaries = freqs().filter((_, i) => i % 2 === 0)
     // G4 F4 E4 D4 C4 B3 A3 — strictly falling, ending on the tonic
-    expect(primaries).toEqual([392.0, 349.23, 329.63, 293.66, 261.63, 246.94, 220.0])
+    expect(primaries).toEqual([
+      392.0, 349.23, 329.63, 293.66, 261.63, 246.94, 220.0,
+    ])
   })
 
   it('sad notes sigh — pitch droops over each note', () => {
     const audio = createFaceAudio(mockAudioContext, DEFAULT_THEME, 'sad')
     audio.playNote(0, 7)
-    expect(mockOscillator.frequency.exponentialRampToValueAtTime).toHaveBeenCalled()
-    const [target] = mockOscillator.frequency.exponentialRampToValueAtTime.mock.calls[0]
+    expect(
+      mockOscillator.frequency.exponentialRampToValueAtTime,
+    ).toHaveBeenCalled()
+    const [target] =
+      mockOscillator.frequency.exponentialRampToValueAtTime.mock.calls[0]
     expect(target).toBeLessThan(392.0)
   })
 
@@ -127,7 +139,11 @@ describe('createFaceAudio', () => {
 
   it('long phrases continue past an octave-closed path without repeating the octave', () => {
     // thinking path F4..F5 (8 notes incl. octave); 11 letters → … E5 F5 G5 A5 B5
-    const got = Array.from({ length: 11 }, (_, i) => moodNoteFrequency('thinking', i, 11))
-    expect(got.slice(6).map((f) => Math.round(f))).toEqual([659, 698, 784, 880, 988])
+    const got = Array.from({ length: 11 }, (_, i) =>
+      moodNoteFrequency('thinking', i, 11),
+    )
+    expect(got.slice(6).map((f) => Math.round(f))).toEqual([
+      659, 698, 784, 880, 988,
+    ])
   })
 })

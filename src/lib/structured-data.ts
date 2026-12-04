@@ -25,7 +25,11 @@ export const SITE_GRAPH = {
       description:
         'Front-end engineer at Atlassian in Wellington, New Zealand. Makes interactive web work with animation, Web Audio and WebGL, house and UKG music as 9cups, the Mazmatics maths book for kids, and drawings.',
       jobTitle: 'Front-end engineer',
-      worksFor: { '@type': 'Organization', name: 'Atlassian', url: 'https://www.atlassian.com' },
+      worksFor: {
+        '@type': 'Organization',
+        name: 'Atlassian',
+        url: 'https://www.atlassian.com',
+      },
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Wellington',
@@ -79,7 +83,12 @@ export const MUSIC_GROUPS = {
   '@context': 'https://schema.org',
   '@graph': ALIAS_ORDER.map((alias) => {
     const links = ALIAS_LINKS[alias] ?? {}
-    const sameAs = [links.website, links.bandcamp, links.soundcloud, links.spotify].filter(Boolean)
+    const sameAs = [
+      links.website,
+      links.bandcamp,
+      links.soundcloud,
+      links.spotify,
+    ].filter(Boolean)
     return {
       '@type': 'MusicGroup',
       name: alias,

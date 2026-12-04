@@ -89,22 +89,20 @@ export function useMouseTracking({
     [svgRef, leftEyeCentre, rightEyeCentre, maxRadius, enabled],
   )
 
-  const lockPupils = useCallback(
-    (x: number, y: number, durationMs: number) => {
-      const leftPupil = leftPupilRef.current
-      const rightPupil = rightPupilRef.current
+  const lockPupils = useCallback((x: number, y: number, durationMs: number) => {
+    const leftPupil = leftPupilRef.current
+    const rightPupil = rightPupilRef.current
 
-      if (leftPupil) leftPupil.setAttribute('transform', `translate(${x}, ${y})`)
-      if (rightPupil) rightPupil.setAttribute('transform', `translate(${x}, ${y})`)
+    if (leftPupil) leftPupil.setAttribute('transform', `translate(${x}, ${y})`)
+    if (rightPupil)
+      rightPupil.setAttribute('transform', `translate(${x}, ${y})`)
 
-      isLockedRef.current = true
-      if (lockTimeoutRef.current) clearTimeout(lockTimeoutRef.current)
-      lockTimeoutRef.current = setTimeout(() => {
-        isLockedRef.current = false
-      }, durationMs)
-    },
-    [],
-  )
+    isLockedRef.current = true
+    if (lockTimeoutRef.current) clearTimeout(lockTimeoutRef.current)
+    lockTimeoutRef.current = setTimeout(() => {
+      isLockedRef.current = false
+    }, durationMs)
+  }, [])
 
   useEffect(() => {
     if (!enabled) return

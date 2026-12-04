@@ -106,7 +106,9 @@
   letter-spacing: 0.18em;
   padding: 0 1.1rem;
   text-transform: uppercase;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
   position: relative;
 }
 
@@ -186,7 +188,10 @@
   right: 14px;
   height: 3px;
   background: var(--brut-bone);
-  transition: transform 0.22s ease, opacity 0.18s ease, top 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    opacity 0.18s ease,
+    top 0.22s ease;
 }
 
 .bar:nth-child(1) {

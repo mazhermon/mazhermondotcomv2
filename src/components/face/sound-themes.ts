@@ -9,8 +9,8 @@ export const SOUND_THEMES: SoundTheme[] = [
     // Pairs with: Coastal (navy/teal/coral)
     // Bright xylophone — triangle, upper register, C major pentatonic
     name: 'Coastal Xylophone',
-    majorNotes: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],   // C5 D5 E5 G5 A5 C6
-    minorNotes: [523.25, 622.25, 698.46, 783.99, 932.33, 1046.5],   // C5 Eb5 F5 G5 Bb5 C6
+    majorNotes: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5], // C5 D5 E5 G5 A5 C6
+    minorNotes: [523.25, 622.25, 698.46, 783.99, 932.33, 1046.5], // C5 Eb5 F5 G5 Bb5 C6
     waveform: 'triangle',
     attack: 0.01,
     decay: 0.3,
@@ -23,8 +23,8 @@ export const SOUND_THEMES: SoundTheme[] = [
     // Pairs with: Industrial (charcoal/slate/amber)
     // Metallic resonator — sawtooth, wide-interval quartal spread, A pentatonic
     name: 'Industrial Forge',
-    majorNotes: [220.0, 293.66, 440.0, 659.25, 880.0],              // A3 D4 A4 E5 A5 (5ths & octaves)
-    minorNotes: [220.0, 261.63, 329.63, 440.0, 659.25],             // A3 C4 E4 A4 E5 (A minor spread)
+    majorNotes: [220.0, 293.66, 440.0, 659.25, 880.0], // A3 D4 A4 E5 A5 (5ths & octaves)
+    minorNotes: [220.0, 261.63, 329.63, 440.0, 659.25], // A3 C4 E4 A4 E5 (A minor spread)
     waveform: 'sawtooth',
     attack: 0.003,
     decay: 0.18,
@@ -50,8 +50,8 @@ export const SOUND_THEMES: SoundTheme[] = [
     // Pairs with: Retro Pop (coral/teal/cyan)
     // 8-bit square — E pentatonic, high register, short punchy envelope
     name: 'Retro 8-bit',
-    majorNotes: [659.25, 739.99, 880.0, 987.77, 1174.66],           // E5 F#5 A5 B5 D6
-    minorNotes: [659.25, 783.99, 880.0, 987.77, 1174.66],           // E5 G5 A5 B5 D6
+    majorNotes: [659.25, 739.99, 880.0, 987.77, 1174.66], // E5 F#5 A5 B5 D6
+    minorNotes: [659.25, 783.99, 880.0, 987.77, 1174.66], // E5 G5 A5 B5 D6
     waveform: 'square',
     attack: 0.002,
     decay: 0.12,
@@ -63,8 +63,8 @@ export const SOUND_THEMES: SoundTheme[] = [
     // Pairs with: Dusk (dark navy/salmon)
     // Soft evening piano — triangle, Bb pentatonic, mid-low register
     name: 'Evening Keys',
-    majorNotes: [233.08, 261.63, 293.66, 349.23, 392.0, 466.16],    // Bb3 C4 D4 F4 G4 Bb4
-    minorNotes: [233.08, 277.18, 311.13, 349.23, 415.3, 466.16],    // Bb3 Db4 Eb4 F4 Ab4 Bb4
+    majorNotes: [233.08, 261.63, 293.66, 349.23, 392.0, 466.16], // Bb3 C4 D4 F4 G4 Bb4
+    minorNotes: [233.08, 277.18, 311.13, 349.23, 415.3, 466.16], // Bb3 Db4 Eb4 F4 Ab4 Bb4
     waveform: 'triangle',
     attack: 0.03,
     decay: 0.5,
@@ -77,8 +77,8 @@ export const SOUND_THEMES: SoundTheme[] = [
     // Pairs with: Terra (seafoam/rosy/red)
     // Warm sine — D pentatonic, mid register, smooth attack
     name: 'Warm Keys',
-    majorNotes: [293.66, 329.63, 369.99, 440.0, 493.88, 587.33],    // D4 E4 F#4 A4 B4 D5
-    minorNotes: [293.66, 329.63, 349.23, 440.0, 523.25, 587.33],    // D4 E4 F4 A4 C5 D5
+    majorNotes: [293.66, 329.63, 369.99, 440.0, 493.88, 587.33], // D4 E4 F#4 A4 B4 D5
+    minorNotes: [293.66, 329.63, 349.23, 440.0, 523.25, 587.33], // D4 E4 F4 A4 C5 D5
     waveform: 'sine',
     attack: 0.02,
     decay: 0.4,

@@ -27,14 +27,19 @@ describe('MusicPage', () => {
     expect(links).toHaveLength(COVERS.length)
     for (const link of links) {
       const id = link.getAttribute('href')!.replace(/^#/, '')
-      expect(container.querySelector(`section#${CSS.escape(id)}`), id).toBeTruthy()
+      expect(
+        container.querySelector(`section#${CSS.escape(id)}`),
+        id,
+      ).toBeTruthy()
     }
   })
 
   it('gives every sleeve a descriptive alt with title and alias', () => {
     render(<MusicPage />)
     for (const c of COVERS) {
-      expect(screen.getByAltText(`${c.title} by ${c.alias}`)).toBeInTheDocument()
+      expect(
+        screen.getByAltText(`${c.title} by ${c.alias}`),
+      ).toBeInTheDocument()
     }
   })
 
@@ -42,6 +47,7 @@ describe('MusicPage', () => {
     const { container } = render(<MusicPage />)
     const external = container.querySelectorAll('a[target="_blank"]')
     expect(external.length).toBeGreaterThan(0)
-    for (const a of external) expect(a.getAttribute('rel')).toMatch(/noreferrer|noopener/)
+    for (const a of external)
+      expect(a.getAttribute('rel')).toMatch(/noreferrer|noopener/)
   })
 })

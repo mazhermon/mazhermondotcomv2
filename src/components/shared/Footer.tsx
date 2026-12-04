@@ -30,7 +30,9 @@ export default function Footer() {
         </ul>
         <div className={styles.contact}>
           <a href="mailto:mazhermon@gmail.com">mazhermon@gmail.com</a>
-          <a href="#top" className={styles.top}>↑ top</a>
+          <a href="#top" className={styles.top}>
+            ↑ top
+          </a>
         </div>
       </div>
     </footer>

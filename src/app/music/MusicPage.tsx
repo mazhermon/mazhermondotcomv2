@@ -17,7 +17,6 @@ import styles from './MusicPage.module.css'
    Five aliases, several records. Each alias gets its own panel
    with a featured embed and a tight catalogue line. */
 
-
 /* Content-specific eyebrow per alias — replaces a generic "§ alias"
  * placeholder so each panel reads as its own chapter. */
 const ALIAS_EYEBROW: Record<AliasName, string> = {
@@ -130,7 +129,9 @@ function AliasPanel({ alias, projects, tone, accent }: AliasPanelProps) {
         {links && <PlatformLinks links={links} />}
         {press && (
           <blockquote className={styles.press}>
-            <p className={styles.pressQuote}>&ldquo;{press.pressQuote}&rdquo;</p>
+            <p className={styles.pressQuote}>
+              &ldquo;{press.pressQuote}&rdquo;
+            </p>
             <a
               className={styles.pressSource}
               href={press.pressUrl}
@@ -220,7 +221,10 @@ export default function MusicPage() {
     if (list) list.push(p)
   }
 
-  const aliasTones: Record<AliasName, { tone: AliasPanelProps['tone']; accent: string }> = {
+  const aliasTones: Record<
+    AliasName,
+    { tone: AliasPanelProps['tone']; accent: string }
+  > = {
     '9cups': { tone: 'dark', accent: '#FFC34A' },
     Mazroy: { tone: 'stone', accent: '#5FD3C9' },
     'Roy G and the BIVinators': { tone: 'paper', accent: '#E07D2A' },
@@ -241,9 +245,7 @@ export default function MusicPage() {
           <div className={styles.heroInner}>
             <p className={styles.plate}>§ 02 — music</p>
             <h1 className={styles.heroTitle}>
-              Five aliases,
-              {' '}
-              <br />
+              Five aliases, <br />
               <span className={styles.heroTitleEm}>several records.</span>
             </h1>
             <p className={styles.heroLede}>
@@ -292,7 +294,6 @@ export default function MusicPage() {
             ))}
           </ul>
         </section>
-
 
         {/* ── Alias panels ────────────────────────────── */}
         {ALIAS_ORDER.map((alias) => (

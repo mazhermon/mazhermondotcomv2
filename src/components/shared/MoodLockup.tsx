@@ -18,8 +18,9 @@ export default function MoodLockup({ hideBody = false }: MoodLockupProps) {
         <span className={styles.greeting}>Hi, I&rsquo;m Maz.</span>
         {!hideBody && (
           <span className={styles.body}>
-            {' '}I make things on the web &mdash; code, music, drawings, and
-            tools to help kids feel braver about maths.
+            {' '}
+            I make things on the web &mdash; code, music, drawings, and tools to
+            help kids feel braver about maths.
           </span>
         )}
       </h1>

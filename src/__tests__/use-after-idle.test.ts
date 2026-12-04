@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAfterIdle } from '@/lib/use-after-idle'
 
 function setReadyState(state: DocumentReadyState) {
-  Object.defineProperty(document, 'readyState', { value: state, configurable: true })
+  Object.defineProperty(document, 'readyState', {
+    value: state,
+    configurable: true,
+  })
 }
 
 beforeEach(() => vi.useFakeTimers())
@@ -46,7 +49,10 @@ describe('useAfterIdle', () => {
     })
     window.cancelIdleCallback = vi.fn()
     const { result, unmount } = renderHook(() => useAfterIdle())
-    expect(window.requestIdleCallback).toHaveBeenCalledWith(expect.any(Function), { timeout: 2500 })
+    expect(window.requestIdleCallback).toHaveBeenCalledWith(
+      expect.any(Function),
+      { timeout: 2500 },
+    )
     act(() => idle!())
     expect(result.current).toBe(true)
     unmount()

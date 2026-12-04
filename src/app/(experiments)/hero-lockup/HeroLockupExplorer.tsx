@@ -144,7 +144,9 @@ function D3({ mood }: { mood: Mood }) {
         <div className={styles.d3RuleBottom} />
         <div className={styles.d3StatementWrap}>
           <span className={styles.d3Drop}>{STATEMENT.charAt(3)}</span>
-          <p className={styles.d3Statement}>{STATEMENT.replace(/^Hi,\s/, '')}</p>
+          <p className={styles.d3Statement}>
+            {STATEMENT.replace(/^Hi,\s/, '')}
+          </p>
         </div>
       </div>
     </Section>
@@ -350,7 +352,9 @@ function D10({ mood }: { mood: Mood }) {
             <span>I am</span>
           </div>
           <div className={styles.d10Item}>
-            <span className={`${styles.d10Marker} ${styles.d10MarkerTriangle}`} />
+            <span
+              className={`${styles.d10Marker} ${styles.d10MarkerTriangle}`}
+            />
             <span className={styles.d10Index}>03</span>
             <span>—</span>
           </div>
@@ -384,9 +388,10 @@ export default function HeroLockupExplorer() {
           Sometimes I am <em>this</em>
         </h1>
         <p className={styles.intro}>
-          Ten poster-style takes on the hero lockup. The mood word borrows the typeface
-          from its matching mood button — flip the mood at the top of the page and
-          watch all ten compositions update at once. Tell me which to push further.
+          Ten poster-style takes on the hero lockup. The mood word borrows the
+          typeface from its matching mood button — flip the mood at the top of
+          the page and watch all ten compositions update at once. Tell me which
+          to push further.
         </p>
       </header>
 

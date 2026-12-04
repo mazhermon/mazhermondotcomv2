@@ -21,13 +21,13 @@ Lighthouse a11y score (home, before fixes): **93/100**.
 
 ### axe-core violations (before fixes)
 
-| Route | Violations |
-|---|---|
-| `/` | aria-prohibited-attr (mood word), color-contrast (6), nested-interactive (face) |
-| `/code` | color-contrast (8) |
-| `/music` | color-contrast (16) |
-| `/mazmatics` | color-contrast (2) |
-| `/drawing` | **0** |
+| Route        | Violations                                                                      |
+| ------------ | ------------------------------------------------------------------------------- |
+| `/`          | aria-prohibited-attr (mood word), color-contrast (6), nested-interactive (face) |
+| `/code`      | color-contrast (8)                                                              |
+| `/music`     | color-contrast (16)                                                             |
+| `/mazmatics` | color-contrast (2)                                                              |
+| `/drawing`   | **0**                                                                           |
 
 ### Distinct issues + fixes
 
@@ -107,6 +107,7 @@ canonical + derived OG titles, `sitemap.ts`, `robots.ts`, generated
 a prod server. **Owed by Maz:** real `sameAs` profile URLs (left as TODO).
 
 **Performance — DONE (commits `3ba5cc6`, `7433569`, `acb6913`, `384b6a9`).**
+
 - `next/dynamic` (ssr:false) for all Three.js scenes; dropped 4 unused fonts;
   reduced-motion auto-spin freeze; `priority`→`preload`.
 - `next/image` for the drawing gallery — 204KB source → ~24KB at the desktop
@@ -123,6 +124,7 @@ showcase. **Only optional remainder:** default the home face to `sketch` so
 Three.js stays off ~70% of first loads — a deliberate design/UX call, left to Maz.
 
 ## Still owed (manual / human)
+
 - Keyboard-only walkthrough + screen-reader spot check (axe ≠ full AA).
 - Tablet 768 visual pass; confirm `/drawing` decor SVGs are final art.
 - Populate real social URLs in JSON-LD `sameAs`.

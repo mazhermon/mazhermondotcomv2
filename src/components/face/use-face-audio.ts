@@ -15,7 +15,13 @@ export interface FaceAudio {
 
 type Envelope = Pick<
   SoundTheme,
-  'waveform' | 'attack' | 'decay' | 'sustain' | 'release' | 'gain' | 'filterFreq'
+  | 'waveform'
+  | 'attack'
+  | 'decay'
+  | 'sustain'
+  | 'release'
+  | 'gain'
+  | 'filterFreq'
 >
 
 interface MoodEffects {
@@ -93,7 +99,9 @@ const PATHS: Record<Mood, number[]> = {
   // B3 D4 G4 B4 D5 G5
   happy: [246.94, 293.66, 392.0, 493.88, 587.33, 783.99],
   // C5 B4 A4 G4 F4 E4 D4 C4 B3 A3
-  sad: [523.25, 493.88, 440.0, 392.0, 349.23, 329.63, 293.66, 261.63, 246.94, 220.0],
+  sad: [
+    523.25, 493.88, 440.0, 392.0, 349.23, 329.63, 293.66, 261.63, 246.94, 220.0,
+  ],
   // E3 F3 G3 A3 B3 C4 D4 E4
   grumpy: [164.81, 174.61, 196.0, 220.0, 246.94, 261.63, 293.66, 329.63],
   // F4 G4 A4 B4 C5 D5 E5 F5
@@ -101,7 +109,11 @@ const PATHS: Record<Mood, number[]> = {
 }
 
 /** Frequency for step `index` of a mood's phrase. */
-export function moodNoteFrequency(mood: Mood, index: number, total?: number): number {
+export function moodNoteFrequency(
+  mood: Mood,
+  index: number,
+  total?: number,
+): number {
   const path = PATHS[mood]
   const n = path.length
   // Align short phrases to end on the path's last note (the tonic).
@@ -179,7 +191,10 @@ export function createFaceAudio(
         osc.type = type
         osc.frequency.setValueAtTime(f, now)
         if (effects.bend) {
-          osc.frequency.exponentialRampToValueAtTime(f * effects.bend, now + noteLength)
+          osc.frequency.exponentialRampToValueAtTime(
+            f * effects.bend,
+            now + noteLength,
+          )
         }
         sendVoice(osc, lifeOf(peak))
         osc.start(now)
@@ -200,9 +215,11 @@ export function createFaceAudio(
 
 export function useFaceAudio(theme: SoundTheme, mood: Mood) {
   const ctxRef = useRef<AudioContext | null>(null)
-  const audioRef = useRef<{ audio: FaceAudio; theme: SoundTheme; mood: Mood } | null>(
-    null,
-  )
+  const audioRef = useRef<{
+    audio: FaceAudio
+    theme: SoundTheme
+    mood: Mood
+  } | null>(null)
 
   // Rebuild lazily whenever the theme or mood differs from the instance we
   // hold — checked at play time, so the very first note after a mood change
@@ -219,7 +236,11 @@ export function useFaceAudio(theme: SoundTheme, mood: Mood) {
     }
     let held = audioRef.current
     if (!held || held.theme !== theme || held.mood !== mood) {
-      held = { audio: createFaceAudio(ctxRef.current, theme, mood), theme, mood }
+      held = {
+        audio: createFaceAudio(ctxRef.current, theme, mood),
+        theme,
+        mood,
+      }
       audioRef.current = held
     }
     return held.audio

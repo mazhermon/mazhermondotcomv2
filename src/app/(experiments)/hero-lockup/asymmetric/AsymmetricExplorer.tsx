@@ -82,7 +82,9 @@ function A1({ mood }: { mood: Mood }) {
       desc="Two text bands rotated -32° crossing the canvas. Mood word horizontal in the centre as the gravitational anchor. Statement runs flat along the bottom."
     >
       <div className={styles.a1}>
-        <span className={`${styles.a1Diagonal} ${styles.a1Sometimes}`}>Sometimes</span>
+        <span className={`${styles.a1Diagonal} ${styles.a1Sometimes}`}>
+          Sometimes
+        </span>
         <span className={`${styles.a1Diagonal} ${styles.a1IAm}`}>I am</span>
         <h3 className={styles.a1Word} style={MOOD_FONT[mood]}>
           {mood}.
@@ -103,9 +105,13 @@ function A2({ mood }: { mood: Mood }) {
     >
       <div className={styles.a2}>
         <span className={styles.a2Ring} aria-hidden="true" />
-        <span className={`${styles.a2Radial} ${styles.a2North}`}>Sometimes</span>
+        <span className={`${styles.a2Radial} ${styles.a2North}`}>
+          Sometimes
+        </span>
         <span className={`${styles.a2Radial} ${styles.a2East}`}>I am</span>
-        <span className={`${styles.a2Radial} ${styles.a2South}`}>Sometimes</span>
+        <span className={`${styles.a2Radial} ${styles.a2South}`}>
+          Sometimes
+        </span>
         <span className={`${styles.a2Radial} ${styles.a2West}`}>I am</span>
         <h3 className={styles.a2Word} style={MOOD_FONT[mood]}>
           {mood}.
@@ -200,7 +206,11 @@ function A6({ mood }: { mood: Mood }) {
       desc="The preamble runs along a curved path arcing across the top of the canvas. The mood word lives below it at the focal point. Pure typographic poster."
     >
       <div className={styles.a6}>
-        <svg className={styles.a6Svg} viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">
+        <svg
+          className={styles.a6Svg}
+          viewBox="0 0 1000 560"
+          preserveAspectRatio="xMidYMid meet"
+        >
           <defs>
             <path id="a6arc" d="M 60 360 Q 500 -40 940 360" fill="none" />
             <path id="a6arcLow" d="M 80 480 Q 500 380 920 480" fill="none" />
@@ -257,10 +267,14 @@ function A7({ mood }: { mood: Mood }) {
           <span className={styles.a7Word} style={MOOD_FONT[mood]}>
             {mood}.
           </span>
-          <p className={styles.a7Statement}>{STATEMENT.replace(/^Hi,\s/, '')}</p>
+          <p className={styles.a7Statement}>
+            {STATEMENT.replace(/^Hi,\s/, '')}
+          </p>
         </div>
         <div className={styles.a7Col}>
-          <span className={`${styles.a7VerticalText} ${styles.a7VerticalAlt}`}>I am</span>
+          <span className={`${styles.a7VerticalText} ${styles.a7VerticalAlt}`}>
+            I am
+          </span>
         </div>
       </div>
     </Section>
@@ -363,12 +377,14 @@ export default function AsymmetricExplorer() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <span className={styles.kicker}>asymmetric mixed-direction · 10 variations</span>
+        <span className={styles.kicker}>
+          asymmetric mixed-direction · 10 variations
+        </span>
         <h1 className={styles.title}>Ten ways to break the grid</h1>
         <p className={styles.intro}>
-          Variations on the original direction 09. Same toolkit (rotated text, multiple
-          reading axes, typographic-poster heritage, mood-font follows mood) — different
-          compositions. Pick a number and we&rsquo;ll push it.
+          Variations on the original direction 09. Same toolkit (rotated text,
+          multiple reading axes, typographic-poster heritage, mood-font follows
+          mood) — different compositions. Pick a number and we&rsquo;ll push it.
         </p>
       </header>
 

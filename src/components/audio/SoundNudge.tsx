@@ -67,8 +67,16 @@ export default function SoundNudge() {
         aria-label="Dismiss"
         onClick={dismiss}
       >
-        <svg viewBox="0 0 14 14" aria-hidden="true" className={styles.closeIcon}>
-          <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" />
+        <svg
+          viewBox="0 0 14 14"
+          aria-hidden="true"
+          className={styles.closeIcon}
+        >
+          <path
+            d="M2 2l10 10M12 2L2 12"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
         </svg>
       </button>
 

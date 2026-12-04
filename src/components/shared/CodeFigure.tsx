@@ -17,10 +17,7 @@ import styles from './CodeFigure.module.css'
 silenceThreeClockDeprecation()
 
 export type CodeFigureVariant =
-  | 'icosahedron'
-  | 'torus-knot'
-  | 'torus'
-  | 'dodecahedron'
+  'icosahedron' | 'torus-knot' | 'torus' | 'dodecahedron'
 
 interface ShapeData {
   vertices: [number, number, number][]
@@ -90,7 +87,10 @@ function buildShapeFromGeometry(geometry: THREE.BufferGeometry): ShapeData {
     edges.push([a, b])
   })
 
-  const adjacency: number[][] = Array.from({ length: uniqueVerts.length }, () => [])
+  const adjacency: number[][] = Array.from(
+    { length: uniqueVerts.length },
+    () => [],
+  )
   for (const [a, b] of edges) {
     adjacency[a].push(b)
     adjacency[b].push(a)
@@ -327,12 +327,15 @@ function Mesh({
 
   // Collision threshold scales with traveller size — they "touch" when
   // surfaces meet.
-  const collisionThreshold = (cfg.travellerRadius * 2) * 1.6
+  const collisionThreshold = cfg.travellerRadius * 2 * 1.6
   const collisionThresholdSq = collisionThreshold * collisionThreshold
 
   // Pre-allocated scratch math objects for hover projection — avoid per-frame
   // GC churn.
-  const hoverPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), [])
+  const hoverPlane = useMemo(
+    () => new THREE.Plane(new THREE.Vector3(0, 0, 1), 0),
+    [],
+  )
   const hoverRay = useMemo(() => new THREE.Raycaster(), [])
   const hoverNdc = useMemo(() => new THREE.Vector2(), [])
   const hoverWorld = useMemo(() => new THREE.Vector3(), [])
@@ -380,7 +383,8 @@ function Mesh({
           const next = pickNeighbor(shape.adjacency, arrived, traveller.current)
           traveller.current = arrived
           traveller.next = next
-          traveller.speed = cfg.travellerSpeedMin + Math.random() * cfg.travellerSpeedRange
+          traveller.speed =
+            cfg.travellerSpeedMin + Math.random() * cfg.travellerSpeedRange
         }
       }
 
@@ -468,7 +472,10 @@ function Mesh({
           const dz = v[2] - hoverLocal.z
           const d = Math.sqrt(dx * dx + dy * dy + dz * dz)
           // Smooth-cosine falloff inside HOVER_RADIUS.
-          const fall = d < HOVER_RADIUS ? 0.5 + 0.5 * Math.cos((d / HOVER_RADIUS) * Math.PI) : 0
+          const fall =
+            d < HOVER_RADIUS
+              ? 0.5 + 0.5 * Math.cos((d / HOVER_RADIUS) * Math.PI)
+              : 0
           const target = 1 + fall * (HOVER_MAX_SCALE - 1)
           // Critically-damped chase toward the target scale.
           const cur = ref.scale.x
@@ -514,7 +521,11 @@ function Mesh({
               }}
             >
               <sphereGeometry args={[cfg.vertexRadius, 12, 12]} />
-              <meshBasicMaterial color={vertexColor} opacity={0.75} transparent />
+              <meshBasicMaterial
+                color={vertexColor}
+                opacity={0.75}
+                transparent
+              />
             </mesh>
           ) : null,
         )}
@@ -681,50 +692,69 @@ export default function CodeFigure({
   // Pointer-drag handlers wired directly to the wrapper so dragging on
   // empty section space rotates the figure. Pointer capture keeps the drag
   // alive even when the cursor leaves the element bounds.
-  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggable || reducedMotion) return
-    if (e.target instanceof Element && e.target.closest('a, button, input, textarea')) return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    dragRef.current.active = true
-    // Cancel any in-flight throw so the new drag starts clean.
-    dragRef.current.bonusVelX = 0
-    dragRef.current.bonusVelY = 0
-    dragRef.current.lastMoveTime = performance.now()
-    dragRef.current.lastDx = 0
-    dragRef.current.lastDy = 0
-  }, [draggable, reducedMotion])
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!draggable || reducedMotion) return
+      if (
+        e.target instanceof Element &&
+        e.target.closest('a, button, input, textarea')
+      )
+        return
+      e.currentTarget.setPointerCapture(e.pointerId)
+      dragRef.current.active = true
+      // Cancel any in-flight throw so the new drag starts clean.
+      dragRef.current.bonusVelX = 0
+      dragRef.current.bonusVelY = 0
+      dragRef.current.lastMoveTime = performance.now()
+      dragRef.current.lastDx = 0
+      dragRef.current.lastDy = 0
+    },
+    [draggable, reducedMotion],
+  )
 
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggable || !dragRef.current.active) return
-    const drag = dragRef.current
-    drag.rotY += e.movementX * DRAG_RAD_PER_PX
-    drag.rotX += e.movementY * DRAG_RAD_PER_PX
-    drag.lastDx = e.movementX
-    drag.lastDy = e.movementY
-    drag.lastMoveTime = performance.now()
-  }, [draggable])
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!draggable || !dragRef.current.active) return
+      const drag = dragRef.current
+      drag.rotY += e.movementX * DRAG_RAD_PER_PX
+      drag.rotX += e.movementY * DRAG_RAD_PER_PX
+      drag.lastDx = e.movementX
+      drag.lastDy = e.movementY
+      drag.lastMoveTime = performance.now()
+    },
+    [draggable],
+  )
 
-  const handlePointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggable) return
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    }
-    const drag = dragRef.current
-    // Convert the most recent pointer movement into an angular velocity. If
-    // the user was still moving the mouse when they let go, that becomes a
-    // satisfying throw; if they paused first, the throw fizzles to nothing.
-    const elapsed = performance.now() - drag.lastMoveTime
-    if (elapsed < 80) {
-      const seconds = Math.max(elapsed / 1000, 0.016)
-      const vy = (drag.lastDx * DRAG_RAD_PER_PX) / seconds
-      const vx = (drag.lastDy * DRAG_RAD_PER_PX) / seconds
-      drag.bonusVelY = Math.max(-THROW_MAX, Math.min(THROW_MAX, vy * THROW_GAIN))
-      drag.bonusVelX = Math.max(-THROW_MAX, Math.min(THROW_MAX, vx * THROW_GAIN))
-    }
-    drag.active = false
-    drag.lastDx = 0
-    drag.lastDy = 0
-  }, [draggable])
+  const handlePointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!draggable) return
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+      const drag = dragRef.current
+      // Convert the most recent pointer movement into an angular velocity. If
+      // the user was still moving the mouse when they let go, that becomes a
+      // satisfying throw; if they paused first, the throw fizzles to nothing.
+      const elapsed = performance.now() - drag.lastMoveTime
+      if (elapsed < 80) {
+        const seconds = Math.max(elapsed / 1000, 0.016)
+        const vy = (drag.lastDx * DRAG_RAD_PER_PX) / seconds
+        const vx = (drag.lastDy * DRAG_RAD_PER_PX) / seconds
+        drag.bonusVelY = Math.max(
+          -THROW_MAX,
+          Math.min(THROW_MAX, vy * THROW_GAIN),
+        )
+        drag.bonusVelX = Math.max(
+          -THROW_MAX,
+          Math.min(THROW_MAX, vx * THROW_GAIN),
+        )
+      }
+      drag.active = false
+      drag.lastDx = 0
+      drag.lastDy = 0
+    },
+    [draggable],
+  )
 
   const handlePointerEnter = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {

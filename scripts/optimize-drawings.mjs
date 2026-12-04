@@ -24,12 +24,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import sharp from 'sharp'
 
-const ROOT = path.join(
-  process.cwd(),
-  'public',
-  'img',
-  'drawing-table'
-)
+const ROOT = path.join(process.cwd(), 'public', 'img', 'drawing-table')
 
 const BUCKETS = {
   large: { maxEdge: 2400, quality: 86 },
@@ -129,7 +124,7 @@ for (const [bucket, settings] of Object.entries(BUCKETS)) {
     bytesIn += stat.size
     bytesOut += newSize
     console.log(
-      `[${bucket}] ${filename} → ${outName}   ${(stat.size / 1024).toFixed(0)} KB → ${(newSize / 1024).toFixed(0)} KB`
+      `[${bucket}] ${filename} → ${outName}   ${(stat.size / 1024).toFixed(0)} KB → ${(newSize / 1024).toFixed(0)} KB`,
     )
   }
 }
@@ -139,10 +134,10 @@ fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2))
 const savedMB = (bytesIn - bytesOut) / 1024 / 1024
 if (processed === 0) {
   console.log(
-    `[optimize-drawings] nothing to do — ${skipped} file(s) already optimised`
+    `[optimize-drawings] nothing to do — ${skipped} file(s) already optimised`,
   )
 } else {
   console.log(
-    `[optimize-drawings] processed ${processed}, skipped ${skipped}, saved ${savedMB.toFixed(2)} MB`
+    `[optimize-drawings] processed ${processed}, skipped ${skipped}, saved ${savedMB.toFixed(2)} MB`,
   )
 }

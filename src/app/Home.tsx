@@ -78,7 +78,6 @@ const MOOD_WEIGHTS: Array<[Mood, number]> = [
   ['grumpy', 15],
 ]
 
-
 function weightedPick<T>(weights: Array<[T, number]>): T {
   const total = weights.reduce((sum, [, w]) => sum + w, 0)
   let r = Math.random() * total
@@ -215,9 +214,8 @@ function MoodWord({
   useGSAP(
     () => {
       if (!settled) return
-      const letters = wordRef.current?.querySelectorAll<HTMLElement>(
-        '[data-letter]',
-      )
+      const letters =
+        wordRef.current?.querySelectorAll<HTMLElement>('[data-letter]')
       if (!letters || letters.length === 0) return
       const first = !shownRef.current
       shownRef.current = true
@@ -329,9 +327,7 @@ function MoodAndViewControls({
         role="radiogroup"
         aria-label="Face render mode"
       >
-        {([
-          ['particles2d', 'dotty'],
-        ] as const).map(([v, label]) => {
+        {([['particles2d', 'dotty']] as const).map(([v, label]) => {
           const active = view === v
           return (
             <button
@@ -393,7 +389,11 @@ interface PixelStampProps {
   cell?: number
 }
 
-function PixelStamp({ pattern, color = 'currentColor', cell = 6 }: PixelStampProps) {
+function PixelStamp({
+  pattern,
+  color = 'currentColor',
+  cell = 6,
+}: PixelStampProps) {
   return (
     <span
       className={styles.pixelStamp}
@@ -417,11 +417,21 @@ function PixelStamp({ pattern, color = 'currentColor', cell = 6 }: PixelStampPro
   )
 }
 
-const STAMP_HERO = [3,2,1,2,3, 2,1,0,1,2, 1,0,1,0,1, 2,1,0,1,2, 3,2,1,2,3] as const
-const STAMP_CODE = [0,0,1,0,0, 0,1,1,1,0, 1,1,1,1,1, 0,1,1,1,0, 0,0,1,0,0] as const
-const STAMP_MUSIC = [1,0,1,0,1, 0,2,1,2,0, 1,1,1,1,1, 0,2,1,2,0, 1,0,1,0,1] as const
-const STAMP_DRAWING = [3,3,2,1,1, 3,2,1,1,2, 2,1,1,2,3, 1,1,2,3,3, 1,2,3,3,0] as const
-const STAMP_MAZMATICS = [1,0,1,0,1, 0,0,0,0,0, 1,0,1,0,1, 0,0,0,0,0, 1,0,1,0,1] as const
+const STAMP_HERO = [
+  3, 2, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3,
+] as const
+const STAMP_CODE = [
+  0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+] as const
+const STAMP_MUSIC = [
+  1, 0, 1, 0, 1, 0, 2, 1, 2, 0, 1, 1, 1, 1, 1, 0, 2, 1, 2, 0, 1, 0, 1, 0, 1,
+] as const
+const STAMP_DRAWING = [
+  3, 3, 2, 1, 1, 3, 2, 1, 1, 2, 2, 1, 1, 2, 3, 1, 1, 2, 3, 3, 1, 2, 3, 3, 0,
+] as const
+const STAMP_MAZMATICS = [
+  1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1,
+] as const
 
 /* ── Page ─────────────────────────────────────────────────────── */
 
@@ -511,9 +521,12 @@ export default function Home({ drawings = [] }: HomeProps) {
     // The mood word plays its phrase from the click; the face changes
     // expression halfway through it (landing it on the final note felt
     // too slow) — happy ≈150ms, sad ≈540ms.
-    moodTimerRef.current = window.setTimeout(() => {
-      setFaceMood(next)
-    }, phraseEndMs(next) / 2)
+    moodTimerRef.current = window.setTimeout(
+      () => {
+        setFaceMood(next)
+      },
+      phraseEndMs(next) / 2,
+    )
   }, [])
 
   useEffect(() => {
@@ -545,334 +558,335 @@ export default function Home({ drawings = [] }: HomeProps) {
       <SiteNav />
 
       <main id="main">
-      {/* ── HERO — face left, name + mood right, mood-tinted bone ── */}
-      <section
-        ref={heroRef}
-        className={styles.hero}
-        data-mood={mood}
-        aria-label="Maz Hermon — hero"
-      >
-        <div className={styles.heroStage}>
-          <div className={styles.faceFrame} data-view={view} key={view}>
-            {view === 'sketch' && (
-              <MazFace
-                heroRef={heroRef}
-                mood={faceMood}
-                colourIndex={colourIndex}
-                onMoodChange={handleMood}
-                playNote={gatedPlayNote}
-              />
-            )}
+        {/* ── HERO — face left, name + mood right, mood-tinted bone ── */}
+        <section
+          ref={heroRef}
+          className={styles.hero}
+          data-mood={mood}
+          aria-label="Maz Hermon — hero"
+        >
+          <div className={styles.heroStage}>
+            <div className={styles.faceFrame} data-view={view} key={view}>
+              {view === 'sketch' && (
+                <MazFace
+                  heroRef={heroRef}
+                  mood={faceMood}
+                  colourIndex={colourIndex}
+                  onMoodChange={handleMood}
+                  playNote={gatedPlayNote}
+                />
+              )}
+              {view === 'particles2d' && (
+                <div
+                  className={styles.dustLift}
+                  data-ready={readyView === view || undefined}
+                >
+                  <FaceParticles2D
+                    count={dust2D.count}
+                    radius={dust2D.radius}
+                    onReady={onDotty2DReady}
+                  />
+                </div>
+              )}
+              {view !== 'sketch' && readyView !== view && (
+                <FaceLoader label="dotty" />
+              )}
+            </div>
+          </div>
+
+          <aside className={styles.heroLabel}>
+            <div className={styles.plateRow}>
+              <p className={styles.plate}>—</p>
+              <PixelStamp pattern={STAMP_HERO} />
+            </div>
+
+            <h1 className={styles.heroTitle}>
+              Maz Hermon, <br />
+              <span className={styles.heroTitleSub}>at home.</span>
+            </h1>
+
+            <MoodWord
+              mood={mood}
+              settled={moodSettled}
+              playNote={gatedPlayNote}
+            />
+
+            <MoodAndViewControls
+              mood={mood}
+              view={view}
+              onMoodSelect={handleMood}
+              onViewChange={handleViewChange}
+              onViewIntent={handleViewIntent}
+              onEngage={handleControlsEngaged}
+            />
+
             {view === 'particles2d' && (
-              <div
-                className={styles.dustLift}
-                data-ready={readyView === view || undefined}
-              >
-                <FaceParticles2D
-                  count={dust2D.count}
-                  radius={dust2D.radius}
-                  onReady={onDotty2DReady}
+              <div className={styles.dustRow}>
+                <p className={styles.dustLabel}>DUST · 2D</p>
+                <DustControls
+                  threeD={false}
+                  value={dust2D}
+                  onChange={setDust2D}
                 />
               </div>
             )}
-            {view !== 'sketch' && readyView !== view && (
-              <FaceLoader label="dotty" />
-            )}
+
+            <p className={styles.heroNote}>
+              Web developer by day, music maker by night, dad all the time. This
+              is where everything I make lives. Some of it&apos;s better with{' '}
+              <strong>SOUND</strong> on.
+            </p>
+
+            <dl className={styles.heroMeta}>
+              <div>
+                <dt>LIVES</dt>
+                <dd>Wellington, NZ</dd>
+              </div>
+              <div>
+                <dt>PRACTICE</dt>
+                <dd>Code · Music · Kids&apos;&nbsp;maths · Drawing</dd>
+              </div>
+              <div>
+                <dt>DAY JOB</dt>
+                <dd>Front-end · Atlassian</dd>
+              </div>
+              <div>
+                <dt>FOLIO</dt>
+                <dd>04 chapters</dd>
+              </div>
+            </dl>
+          </aside>
+        </section>
+
+        {/* ── § I — Code (stone surface) ───────────────────────── */}
+        <section
+          className={styles.gallery}
+          data-tone="stone"
+          style={{ '--accent': '#C25A1A' } as React.CSSProperties}
+        >
+          <div className={styles.galleryStage}>
+            <span
+              className={styles.galleryNum}
+              data-num="01"
+              aria-hidden="true"
+            />
+            <div className={styles.codeFigure}>
+              <LazyLifeFigure showZoom />
+            </div>
           </div>
-        </div>
-
-        <aside className={styles.heroLabel}>
-          <div className={styles.plateRow}>
-            <p className={styles.plate}>—</p>
-            <PixelStamp pattern={STAMP_HERO} />
-          </div>
-
-          <h1 className={styles.heroTitle}>
-            Maz Hermon,
-            {' '}
-            <br />
-            <span className={styles.heroTitleSub}>at home.</span>
-          </h1>
-
-          <MoodWord
-            mood={mood}
-            settled={moodSettled}
-            playNote={gatedPlayNote}
-          />
-
-          <MoodAndViewControls
-            mood={mood}
-            view={view}
-            onMoodSelect={handleMood}
-            onViewChange={handleViewChange}
-            onViewIntent={handleViewIntent}
-            onEngage={handleControlsEngaged}
-          />
-
-          {view === 'particles2d' && (
-            <div className={styles.dustRow}>
-              <p className={styles.dustLabel}>DUST · 2D</p>
-              <DustControls threeD={false} value={dust2D} onChange={setDust2D} />
+          <aside className={styles.galleryLabel}>
+            <div className={styles.plateRow}>
+              <p className={styles.plate}>I</p>
+              <PixelStamp pattern={STAMP_CODE} />
+              <span className={styles.accentDot} aria-hidden="true" />
             </div>
-          )}
+            <p className={styles.galleryEyebrow}>§ 01 · CODE</p>
+            <h2 className={styles.galleryTitle}>A Generative Grid.</h2>
+            <p className={styles.galleryMedium}>
+              WebGL · Three.js · live · 2026
+            </p>
+            <p className={styles.galleryNote}>
+              Dots that merge, shatter, and play a note every time they collide.
+              A nod to Kusama and Conway.
+            </p>
+            <Link href="/code" className={styles.galleryLink}>
+              See my code projects
+              <span className={styles.linkArrow}>&rarr;</span>
+            </Link>
+          </aside>
+        </section>
 
-          <p className={styles.heroNote}>
-            Web developer by day, music maker by night, dad all the time.
-            This is where everything I make lives. Some of it&apos;s better
-            with <strong>SOUND</strong> on.
-          </p>
-
-          <dl className={styles.heroMeta}>
-            <div>
-              <dt>LIVES</dt>
-              <dd>Wellington, NZ</dd>
-            </div>
-            <div>
-              <dt>PRACTICE</dt>
-              <dd>Code · Music · Kids&apos;&nbsp;maths · Drawing</dd>
-            </div>
-            <div>
-              <dt>DAY JOB</dt>
-              <dd>Front-end · Atlassian</dd>
-            </div>
-            <div>
-              <dt>FOLIO</dt>
-              <dd>04 chapters</dd>
-            </div>
-          </dl>
-        </aside>
-      </section>
-
-      {/* ── § I — Code (stone surface) ───────────────────────── */}
-      <section
-        className={styles.gallery}
-        data-tone="stone"
-        style={{ '--accent': '#C25A1A' } as React.CSSProperties}
-      >
-        <div className={styles.galleryStage}>
-          <span
-            className={styles.galleryNum}
-            data-num="01"
-            aria-hidden="true"
-          />
-          <div className={styles.codeFigure}>
-            <LazyLifeFigure showZoom />
-          </div>
-        </div>
-        <aside className={styles.galleryLabel}>
-          <div className={styles.plateRow}>
-            <p className={styles.plate}>I</p>
-            <PixelStamp pattern={STAMP_CODE} />
-            <span className={styles.accentDot} aria-hidden="true" />
-          </div>
-          <p className={styles.galleryEyebrow}>§ 01 · CODE</p>
-          <h2 className={styles.galleryTitle}>A Generative Grid.</h2>
-          <p className={styles.galleryMedium}>WebGL · Three.js · live · 2026</p>
-          <p className={styles.galleryNote}>
-            Dots that merge, shatter, and play a note every time they
-            collide. A nod to Kusama and Conway.
-          </p>
-          <Link href="/code" className={styles.galleryLink}>
-            See my code projects
-            <span className={styles.linkArrow}>&rarr;</span>
-          </Link>
-        </aside>
-      </section>
-
-      {/* ── § II — Music (dark surface, single chapter) ─────── */}
-      <section
-        ref={musicRef}
-        className={styles.gallery}
-        data-tone="dark"
-        style={{ '--accent': '#FFC34A' } as React.CSSProperties}
-      >
-        <div className={styles.galleryStage}>
-          <span
-            className={styles.galleryNum}
-            data-num="02"
-            aria-hidden="true"
-          />
-          <article className={styles.releasePlate}>
-            <p className={styles.releaseAlias}>9CUPS · UKG · 2026</p>
-            {/* Styled as a display title but not a heading: the section's
+        {/* ── § II — Music (dark surface, single chapter) ─────── */}
+        <section
+          ref={musicRef}
+          className={styles.gallery}
+          data-tone="dark"
+          style={{ '--accent': '#FFC34A' } as React.CSSProperties}
+        >
+          <div className={styles.galleryStage}>
+            <span
+              className={styles.galleryNum}
+              data-num="02"
+              aria-hidden="true"
+            />
+            <article className={styles.releasePlate}>
+              <p className={styles.releaseAlias}>9CUPS · UKG · 2026</p>
+              {/* Styled as a display title but not a heading: the section's
                 semantic h2 is "Five aliases…" in the aside, so this stays a
                 <p> to keep the heading outline valid (h1 → h2 → h2 → h2). */}
-            <p className={styles.releaseTitle}>
-              Catching
-              {' '}
-              <br />
-              a Feeling.
-            </p>
-            <p className={styles.releaseMedium}>
-              Single · 138&nbsp;bpm · 2026
-            </p>
-            <div className={styles.releaseEmbed}>
-              <MusicEmbed
-                alias="9cups"
-                title="Catching a Feeling"
-                soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
-                big
-                loadOn="click"
-                facade="player"
-              />
-            </div>
-          </article>
-        </div>
-        <aside className={styles.galleryLabel}>
-          <div className={styles.plateRow}>
-            <p className={styles.plate}>II</p>
-            <PixelStamp pattern={STAMP_MUSIC} />
-            <span className={styles.accentDot} aria-hidden="true" />
+              <p className={styles.releaseTitle}>
+                Catching <br />a Feeling.
+              </p>
+              <p className={styles.releaseMedium}>
+                Single · 138&nbsp;bpm · 2026
+              </p>
+              <div className={styles.releaseEmbed}>
+                <MusicEmbed
+                  alias="9cups"
+                  title="Catching a Feeling"
+                  soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
+                  big
+                  loadOn="click"
+                  facade="player"
+                />
+              </div>
+            </article>
           </div>
-          <p className={styles.galleryEyebrow}>§ 02 · MUSIC</p>
-          <h2 className={styles.galleryTitle}>
-            Five aliases, several records.
-          </h2>
-          <p className={styles.galleryMedium}>
-            Featured: 9cups &middot; Wellington house &amp; UKG
-          </p>
-          <p className={styles.galleryNote}>
-            <strong>9cups</strong> is where my house and UKG lives now. Before
-            that: shed beats as <strong>Mazroy</strong>, a Wellington band
-            (<strong>Roy&nbsp;G &amp; the BIVinators</strong>,
-            2007&ndash;2012), quiet folk songs as{' '}
-            <strong>Felix Fielding</strong>, and live-synth jams with Tim
-            Gittos as <strong>Western Dip</strong>.
-          </p>
-          <Link href="/music" className={styles.galleryLink}>
-            See all music projects
-            <span className={styles.linkArrow}>&rarr;</span>
-          </Link>
-        </aside>
-      </section>
-
-      {/* ── § III — Mazmatics (bone surface) ────────────────── */}
-      <section
-        className={styles.gallery}
-        data-tone="bone"
-        style={{ '--accent': '#6B4FBB' } as React.CSSProperties}
-      >
-        <div className={styles.galleryStage}>
-          <span
-            className={styles.galleryNum}
-            data-num="03"
-            aria-hidden="true"
-          />
-          <figure className={styles.bookStage}>
-            <div className={styles.bookPile}>
-              <Image
-                src="/img/mazmatics/mazmatics-book-inside.webp"
-                alt="Kids working through the Lindy's Quest map page inside the Mazmatics book, pencils on the table"
-                width={1200}
-                height={1200}
-                sizes="(max-width: 720px) 70vw, 380px"
-                className={styles.bookInside}
-              />
-              <Image
-                src="/img/mazmatics/mazmatics-fun-math-for-kids-vol-1-cover.webp"
-                alt="Cover of Fun Math 4 Kids with Mazmatics, Volume 1: Good Foundations, a yellow cover covered in drawn characters"
-                width={900}
-                height={1350}
-                sizes="(max-width: 720px) 52vw, 300px"
-                className={styles.bookCover}
-              />
+          <aside className={styles.galleryLabel}>
+            <div className={styles.plateRow}>
+              <p className={styles.plate}>II</p>
+              <PixelStamp pattern={STAMP_MUSIC} />
+              <span className={styles.accentDot} aria-hidden="true" />
             </div>
-            <figcaption className={styles.bookLinks}>
-              <a
-                href="https://mazmatics.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.releaseInlineLink}
-              >
-                mazmatics.com {'↗'}
-              </a>
-              <a
-                href="https://nzstats.mazmatics.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.releaseInlineLink}
-              >
-                nzstats.mazmatics.com {'↗'}
-              </a>
-            </figcaption>
-          </figure>
-        </div>
-        <aside className={styles.galleryLabel}>
-          <div className={styles.plateRow}>
-            <p className={styles.plate}>III</p>
-            <PixelStamp pattern={STAMP_MAZMATICS} />
-            <span className={styles.accentDot} aria-hidden="true" />
-          </div>
-          <p className={styles.galleryEyebrow}>§ 03 · MAZMATICS</p>
-          <h2 className={styles.galleryTitle}>Past the wobble.</h2>
-          <p className={styles.galleryMedium}>
-            Book · mazmatics.com · out now
-          </p>
-          <p className={styles.galleryNote}>
-            A story-led, drawing-heavy maths book for kids aged
-            7&ndash;10+. I made it with my own kids, as practice between
-            lessons, to help kids get along better with maths.
-          </p>
-          <Link href="/mazmatics" className={styles.galleryLink}>
-            Open the project
-            <span className={styles.linkArrow}>&rarr;</span>
-          </Link>
-        </aside>
-      </section>
+            <p className={styles.galleryEyebrow}>§ 02 · MUSIC</p>
+            <h2 className={styles.galleryTitle}>
+              Five aliases, several records.
+            </h2>
+            <p className={styles.galleryMedium}>
+              Featured: 9cups &middot; Wellington house &amp; UKG
+            </p>
+            <p className={styles.galleryNote}>
+              <strong>9cups</strong> is where my house and UKG lives now. Before
+              that: shed beats as <strong>Mazroy</strong>, a Wellington band (
+              <strong>Roy&nbsp;G &amp; the BIVinators</strong>,
+              2007&ndash;2012), quiet folk songs as{' '}
+              <strong>Felix Fielding</strong>, and live-synth jams with Tim
+              Gittos as <strong>Western Dip</strong>.
+            </p>
+            <Link href="/music" className={styles.galleryLink}>
+              See all music projects
+              <span className={styles.linkArrow}>&rarr;</span>
+            </Link>
+          </aside>
+        </section>
 
-      {/* ── § IV — Drawing (paper) ───────────────────────────── */}
-      <section
-        className={`${styles.gallery} ${styles.galleryFlip}`}
-        data-tone="paper"
-        style={{ '--accent': '#B82A1E' } as React.CSSProperties}
-      >
-        <div className={styles.galleryStage}>
-          <span
-            className={styles.galleryNum}
-            data-num="04"
-            aria-hidden="true"
-          />
-          {featuredDrawing ? (
-            <figure className={styles.paperFrame}>
-              <Image
-                src={featuredDrawing}
-                alt={drawingText(featuredDrawing).alt}
-                width={1400}
-                height={1400}
-                preload
-                className={styles.paperImage}
-                sizes="(min-width: 880px) 56vmin, 88vw"
-              />
+        {/* ── § III — Mazmatics (bone surface) ────────────────── */}
+        <section
+          className={styles.gallery}
+          data-tone="bone"
+          style={{ '--accent': '#6B4FBB' } as React.CSSProperties}
+        >
+          <div className={styles.galleryStage}>
+            <span
+              className={styles.galleryNum}
+              data-num="03"
+              aria-hidden="true"
+            />
+            <figure className={styles.bookStage}>
+              <div className={styles.bookPile}>
+                <Image
+                  src="/img/mazmatics/mazmatics-book-inside.webp"
+                  alt="Kids working through the Lindy's Quest map page inside the Mazmatics book, pencils on the table"
+                  width={1200}
+                  height={1200}
+                  sizes="(max-width: 720px) 70vw, 380px"
+                  className={styles.bookInside}
+                />
+                <Image
+                  src="/img/mazmatics/mazmatics-fun-math-for-kids-vol-1-cover.webp"
+                  alt="Cover of Fun Math 4 Kids with Mazmatics, Volume 1: Good Foundations, a yellow cover covered in drawn characters"
+                  width={900}
+                  height={1350}
+                  sizes="(max-width: 720px) 52vw, 300px"
+                  className={styles.bookCover}
+                />
+              </div>
+              <figcaption className={styles.bookLinks}>
+                <a
+                  href="https://mazmatics.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.releaseInlineLink}
+                >
+                  mazmatics.com {'↗'}
+                </a>
+                <a
+                  href="https://nzstats.mazmatics.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.releaseInlineLink}
+                >
+                  nzstats.mazmatics.com {'↗'}
+                </a>
+              </figcaption>
             </figure>
-          ) : (
-            <div className={styles.paperFrame} aria-hidden="true">
-              <span className={styles.paperEmpty}>
-                drop drawings into{' '}
-                <code>/public/img/drawing-table/large/</code>
-              </span>
-            </div>
-          )}
-        </div>
-        <aside className={styles.galleryLabel}>
-          <div className={styles.plateRow}>
-            <p className={styles.plate}>IV</p>
-            <PixelStamp pattern={STAMP_DRAWING} />
-            <span className={styles.accentDot} aria-hidden="true" />
           </div>
-          <p className={styles.galleryEyebrow}>§ 04 · DRAWING</p>
-          <h2 className={styles.galleryTitle}>Loose Sheets.</h2>
-          <p className={styles.galleryMedium}>Pen · paper · ongoing</p>
-          <p className={styles.galleryNote}>
-            Fantasy characters and imaginary creatures, drawn for fun.
-            I&apos;ve drawn since I was a kid, and it&apos;s how Mazmatics
-            started.
-          </p>
-          <Link href="/drawing" className={styles.galleryLink}>
-            Open the sketchbook
-            <span className={styles.linkArrow}>&rarr;</span>
-          </Link>
-        </aside>
-      </section>
+          <aside className={styles.galleryLabel}>
+            <div className={styles.plateRow}>
+              <p className={styles.plate}>III</p>
+              <PixelStamp pattern={STAMP_MAZMATICS} />
+              <span className={styles.accentDot} aria-hidden="true" />
+            </div>
+            <p className={styles.galleryEyebrow}>§ 03 · MAZMATICS</p>
+            <h2 className={styles.galleryTitle}>Past the wobble.</h2>
+            <p className={styles.galleryMedium}>
+              Book · mazmatics.com · out now
+            </p>
+            <p className={styles.galleryNote}>
+              A story-led, drawing-heavy maths book for kids aged 7&ndash;10+. I
+              made it with my own kids, as practice between lessons, to help
+              kids get along better with maths.
+            </p>
+            <Link href="/mazmatics" className={styles.galleryLink}>
+              Open the project
+              <span className={styles.linkArrow}>&rarr;</span>
+            </Link>
+          </aside>
+        </section>
+
+        {/* ── § IV — Drawing (paper) ───────────────────────────── */}
+        <section
+          className={`${styles.gallery} ${styles.galleryFlip}`}
+          data-tone="paper"
+          style={{ '--accent': '#B82A1E' } as React.CSSProperties}
+        >
+          <div className={styles.galleryStage}>
+            <span
+              className={styles.galleryNum}
+              data-num="04"
+              aria-hidden="true"
+            />
+            {featuredDrawing ? (
+              <figure className={styles.paperFrame}>
+                <Image
+                  src={featuredDrawing}
+                  alt={drawingText(featuredDrawing).alt}
+                  width={1400}
+                  height={1400}
+                  preload
+                  className={styles.paperImage}
+                  sizes="(min-width: 880px) 56vmin, 88vw"
+                />
+              </figure>
+            ) : (
+              <div className={styles.paperFrame} aria-hidden="true">
+                <span className={styles.paperEmpty}>
+                  drop drawings into{' '}
+                  <code>/public/img/drawing-table/large/</code>
+                </span>
+              </div>
+            )}
+          </div>
+          <aside className={styles.galleryLabel}>
+            <div className={styles.plateRow}>
+              <p className={styles.plate}>IV</p>
+              <PixelStamp pattern={STAMP_DRAWING} />
+              <span className={styles.accentDot} aria-hidden="true" />
+            </div>
+            <p className={styles.galleryEyebrow}>§ 04 · DRAWING</p>
+            <h2 className={styles.galleryTitle}>Loose Sheets.</h2>
+            <p className={styles.galleryMedium}>Pen · paper · ongoing</p>
+            <p className={styles.galleryNote}>
+              Fantasy characters and imaginary creatures, drawn for fun.
+              I&apos;ve drawn since I was a kid, and it&apos;s how Mazmatics
+              started.
+            </p>
+            <Link href="/drawing" className={styles.galleryLink}>
+              Open the sketchbook
+              <span className={styles.linkArrow}>&rarr;</span>
+            </Link>
+          </aside>
+        </section>
       </main>
 
       {/* ── Foot ─────────────────────────────────────────────── */}

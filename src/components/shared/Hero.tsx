@@ -96,7 +96,11 @@ export default function Hero({
             />
           )}
           {view === 'particles3d' && (
-            <DustControls threeD={true} value={dust3D} onChange={onDust3DChange} />
+            <DustControls
+              threeD={true}
+              value={dust3D}
+              onChange={onDust3DChange}
+            />
           )}
         </div>
       )}

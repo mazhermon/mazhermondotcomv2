@@ -1,12 +1,6 @@
 'use client'
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
@@ -78,7 +72,10 @@ function buildTorusKnotShape(): ShapeData {
     edges.push([a, b])
   })
 
-  const adjacency: number[][] = Array.from({ length: uniqueVerts.length }, () => [])
+  const adjacency: number[][] = Array.from(
+    { length: uniqueVerts.length },
+    () => [],
+  )
   for (const [a, b] of edges) {
     adjacency[a].push(b)
     adjacency[b].push(a)
@@ -196,7 +193,8 @@ function makeDot(
 ): Dot {
   const current = Math.floor(Math.random() * vertexCount)
   const neighbors = adjacency[current]
-  const next = neighbors[Math.floor(Math.random() * neighbors.length)] ?? current
+  const next =
+    neighbors[Math.floor(Math.random() * neighbors.length)] ?? current
   return {
     id: DOT_ID++,
     alive: true,
@@ -232,9 +230,9 @@ class LifeAudio {
     if (this.ctx) return this.ctx
     const AC =
       typeof window !== 'undefined'
-        ? (window.AudioContext ||
-            (window as unknown as { webkitAudioContext?: typeof AudioContext })
-              .webkitAudioContext)
+        ? window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext
         : null
     if (!AC) return null
     this.ctx = new AC()
@@ -578,8 +576,7 @@ function Sim({
             b.baseIdx !== null ? themeFreqs[b.baseIdx] : 220 + b.gen * 60
           a.alive = false
           b.alive = false
-          const baseIdx =
-            a.baseIdx === b.baseIdx ? a.baseIdx : null
+          const baseIdx = a.baseIdx === b.baseIdx ? a.baseIdx : null
           const merged = makeDot(
             baseIdx,
             newRgb,
@@ -624,9 +621,8 @@ function Sim({
     // 5. Map dots → instance slots; write directly to instanceMatrix/Color.
     const mesh = meshRef.current
     if (!mesh) return
-    const colorAttrOnce = mesh.geometry.getAttribute(
-      'aDotColor',
-    ) as THREE.InstancedBufferAttribute | undefined
+    const colorAttrOnce = mesh.geometry.getAttribute('aDotColor') as
+      THREE.InstancedBufferAttribute | undefined
     if (!colorAttrOnce) return // useEffect hasn't allocated colours yet
     const tt = state.clock.elapsedTime
     const liveCount = Math.min(dots.length, MAX_DOTS)
@@ -809,7 +805,8 @@ function CameraRig({ targetRef }: { targetRef: { current: number } }) {
   // oversight (same as the Sim useFrame mutating group/mesh state below).
   /* eslint-disable react-hooks/immutability */
   useFrame((_, delta) => {
-    camera.position.z += (targetRef.current - camera.position.z) * Math.min(1, delta * 6)
+    camera.position.z +=
+      (targetRef.current - camera.position.z) * Math.min(1, delta * 6)
   })
   /* eslint-enable react-hooks/immutability */
   return null
@@ -881,10 +878,12 @@ export default function LifeFigure({
   showZoom = false,
 }: LifeFigureProps) {
   const shape = useMemo(() => buildTorusKnotShape(), [])
-  const audio = useMemo(() => (muted ? new SilentAudio() : new LifeAudio()), [muted])
+  const audio = useMemo(
+    () => (muted ? new SilentAudio() : new LifeAudio()),
+    [muted],
+  )
   const themeFreqs = useMemo(
-    () =>
-      (SOUND_THEMES.find((t) => t.id === themeId) ?? SOUND_THEMES[0]).freqs,
+    () => (SOUND_THEMES.find((t) => t.id === themeId) ?? SOUND_THEMES[0]).freqs,
     [themeId],
   )
   const [, setPop] = useState(initialDotCount)
@@ -958,22 +957,19 @@ export default function LifeFigure({
     lastDy: 0,
   })
 
-  const handlePointerDown = useCallback(
-    () => {
-      audio.resume()
-      // Do NOT call setPointerCapture here — capturing on the wrapper div
-      // redirects pointerup away from the canvas, so R3F's raycaster never
-      // fires onClick on the instancedMesh and dot-break stops working.
-      const drag = dragRef.current
-      drag.active = true
-      drag.bonusVelX = 0
-      drag.bonusVelY = 0
-      drag.lastMoveTime = performance.now()
-      drag.lastDx = 0
-      drag.lastDy = 0
-    },
-    [audio],
-  )
+  const handlePointerDown = useCallback(() => {
+    audio.resume()
+    // Do NOT call setPointerCapture here — capturing on the wrapper div
+    // redirects pointerup away from the canvas, so R3F's raycaster never
+    // fires onClick on the instancedMesh and dot-break stops working.
+    const drag = dragRef.current
+    drag.active = true
+    drag.bonusVelX = 0
+    drag.bonusVelY = 0
+    drag.lastMoveTime = performance.now()
+    drag.lastDx = 0
+    drag.lastDy = 0
+  }, [audio])
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -988,29 +984,26 @@ export default function LifeFigure({
     [],
   )
 
-  const handlePointerEnd = useCallback(
-    () => {
-      const drag = dragRef.current
-      const elapsed = performance.now() - drag.lastMoveTime
-      if (elapsed < 80) {
-        const seconds = Math.max(elapsed / 1000, 0.016)
-        const vy = (drag.lastDx * DRAG_RAD_PER_PX) / seconds
-        const vx = (drag.lastDy * DRAG_RAD_PER_PX) / seconds
-        drag.bonusVelY = Math.max(
-          -THROW_MAX,
-          Math.min(THROW_MAX, vy * THROW_GAIN),
-        )
-        drag.bonusVelX = Math.max(
-          -THROW_MAX,
-          Math.min(THROW_MAX, vx * THROW_GAIN),
-        )
-      }
-      drag.active = false
-      drag.lastDx = 0
-      drag.lastDy = 0
-    },
-    [],
-  )
+  const handlePointerEnd = useCallback(() => {
+    const drag = dragRef.current
+    const elapsed = performance.now() - drag.lastMoveTime
+    if (elapsed < 80) {
+      const seconds = Math.max(elapsed / 1000, 0.016)
+      const vy = (drag.lastDx * DRAG_RAD_PER_PX) / seconds
+      const vx = (drag.lastDy * DRAG_RAD_PER_PX) / seconds
+      drag.bonusVelY = Math.max(
+        -THROW_MAX,
+        Math.min(THROW_MAX, vy * THROW_GAIN),
+      )
+      drag.bonusVelX = Math.max(
+        -THROW_MAX,
+        Math.min(THROW_MAX, vx * THROW_GAIN),
+      )
+    }
+    drag.active = false
+    drag.lastDx = 0
+    drag.lastDy = 0
+  }, [])
 
   return (
     <div
@@ -1029,7 +1022,11 @@ export default function LifeFigure({
         <CameraRig targetRef={camZRef} />
         <ambientLight intensity={0.55} />
         <directionalLight position={[2, 3, 4]} intensity={0.7} />
-        <directionalLight position={[-3, -2, -1]} intensity={0.25} color="#88aaff" />
+        <directionalLight
+          position={[-3, -2, -1]}
+          intensity={0.25}
+          color="#88aaff"
+        />
         <Sim
           key={resetSignal}
           shape={shape}
@@ -1045,7 +1042,9 @@ export default function LifeFigure({
 
       {showZoom && (
         <div className={styles.zoomRail} aria-label="Zoom level">
-          <span className={styles.zoomLabel} aria-hidden="true">+</span>
+          <span className={styles.zoomLabel} aria-hidden="true">
+            +
+          </span>
           <input
             type="range"
             className={styles.zoomSlider}
@@ -1056,7 +1055,9 @@ export default function LifeFigure({
             onChange={handleZoom}
             aria-label="Camera zoom"
           />
-          <span className={styles.zoomLabel} aria-hidden="true">−</span>
+          <span className={styles.zoomLabel} aria-hidden="true">
+            −
+          </span>
         </div>
       )}
     </div>

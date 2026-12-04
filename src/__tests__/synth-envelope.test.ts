@@ -35,7 +35,11 @@ function fakeParam() {
     }
     return v
   }
-  return { param: param as unknown as AudioParam, valueAt, events: () => events }
+  return {
+    param: param as unknown as AudioParam,
+    valueAt,
+    events: () => events,
+  }
 }
 
 const ADSR = { attack: 0.04, decay: 0.22, sustain: 0.6, release: 0.55 }
@@ -92,6 +96,8 @@ describe('scheduleEnvelope', () => {
 
 describe('noteGate', () => {
   it('always lets a one-shot note play its full attack + decay', () => {
-    expect(noteGate({ ...ADSR, attack: 1.5 }, 0.1)).toBeGreaterThanOrEqual(1.5 + 0.22)
+    expect(noteGate({ ...ADSR, attack: 1.5 }, 0.1)).toBeGreaterThanOrEqual(
+      1.5 + 0.22,
+    )
   })
 })

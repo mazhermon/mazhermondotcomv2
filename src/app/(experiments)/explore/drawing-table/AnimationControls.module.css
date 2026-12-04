@@ -100,7 +100,9 @@
   padding: 0.5rem 0.6rem;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn {
@@ -109,7 +111,9 @@
   border: 0;
 }
 
-.btn:hover { background: #ffffff; }
+.btn:hover {
+  background: #ffffff;
+}
 
 .btnGhost {
   background: transparent;

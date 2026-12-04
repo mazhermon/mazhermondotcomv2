@@ -18,15 +18,13 @@ const GROUPS = [
         href: '/',
         num: 'V3',
         name: 'Atelier · live',
-        body:
-          'The current home page. Click to view the shipped version with mood-driven monochrome face, live music synth and drawings.',
+        body: 'The current home page. Click to view the shipped version with mood-driven monochrome face, live music synth and drawings.',
       },
       {
         href: '/explore/home-modernist',
         num: 'V2',
         name: 'Modernist · sketch',
-        body:
-          'Swiss grid sketch. Twelve columns, hairline rules, variable Bricolage at heavy weight. Reference only.',
+        body: 'Swiss grid sketch. Twelve columns, hairline rules, variable Bricolage at heavy weight. Reference only.',
       },
     ],
   },
@@ -44,8 +42,8 @@ export default function Page() {
             <span className={styles.titleEm}>Open prototypes.</span>
           </h1>
           <p className={styles.lede}>
-            Spaces to try out design directions, components and ideas before
-            (or instead of) shipping them to the main site.
+            Spaces to try out design directions, components and ideas before (or
+            instead of) shipping them to the main site.
           </p>
         </header>
 

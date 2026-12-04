@@ -55,5 +55,7 @@ test('experiment routes are not public', async ({ page }) => {
 test('unknown routes get the branded 404 with a way back', async ({ page }) => {
   const res = await page.goto('/definitely-not-a-page')
   expect(res?.status()).toBe(404)
-  await expect(page.getByRole('link', { name: /Back to the folio/ })).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: /Back to the folio/ }),
+  ).toBeVisible()
 })

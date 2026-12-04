@@ -37,9 +37,7 @@ describe('MusicEmbed', () => {
     )
     const wrapper = container.firstElementChild as Element
     act(() => globalThis.__triggerIntersect(wrapper, true))
-    expect(
-      screen.getByTitle(/9cups — Catching a Feeling/),
-    ).toBeInTheDocument()
+    expect(screen.getByTitle(/9cups — Catching a Feeling/)).toBeInTheDocument()
   })
 
   it("loadOn='click' ignores scroll and loads + autoplays only when pressed", () => {

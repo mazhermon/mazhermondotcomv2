@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AudioGateProvider } from '@/components/audio/AudioGate'
 import CodePage from '@/app/code/CodePage'
@@ -11,7 +17,9 @@ vi.mock('@/components/layout/SiteNav', () => ({
 vi.mock('@/components/shared/LazyLifeFigure', () => ({
   default: () => <div data-testid="life-figure-stub" />,
 }))
-vi.mock('next/dynamic', () => ({ default: () => () => <div data-testid="music-grid-stub" /> }))
+vi.mock('next/dynamic', () => ({
+  default: () => () => <div data-testid="music-grid-stub" />,
+}))
 
 function renderPage() {
   return render(
@@ -49,8 +57,14 @@ describe('CodePage', () => {
     renderPage()
     const filters = within(screen.getByRole('group', { name: 'Filter by tag' }))
     fireEvent.click(filters.getByRole('button', { name: 'education' }))
-    expect(filters.getByRole('button', { name: 'education' })).toHaveAttribute('aria-pressed', 'true')
-    expect(listedTitles().sort()).toEqual(['Mazmatics Stats Playground', 'Mazmatics website'])
+    expect(filters.getByRole('button', { name: 'education' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(listedTitles().sort()).toEqual([
+      'Mazmatics Stats Playground',
+      'Mazmatics website',
+    ])
 
     fireEvent.click(filters.getByRole('button', { name: 'All' }))
     expect(listedTitles()[0]).toBe('HitMe chord suggester')
@@ -61,6 +75,9 @@ describe('CodePage', () => {
     const button = screen.getByRole('button', { name: 'BETTER WITH SOUND' })
     expect(button).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(button)
-    expect(screen.getByRole('button', { name: 'SOUND ON' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'SOUND ON' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })

@@ -19,15 +19,13 @@ export default function AudioToggle({ className }: AudioToggleProps) {
       onClick={toggle}
       aria-pressed={enabled}
       aria-label="Sound"
-      title={enabled ? 'Sound on — click to mute' : 'Sound off — click to enable'}
+      title={
+        enabled ? 'Sound on — click to mute' : 'Sound off — click to enable'
+      }
       className={`${styles.button}${className ? ` ${className}` : ''}`}
       data-active={enabled || undefined}
     >
-      <svg
-        viewBox="0 0 22 14"
-        className={styles.icon}
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 22 14" className={styles.icon} aria-hidden="true">
         <rect x="0" y="6" width="2" height="2" />
         <rect x="3" y="5" width="2" height="4" />
         <rect x="6" y="3" width="2" height="8" />
@@ -38,7 +36,9 @@ export default function AudioToggle({ className }: AudioToggleProps) {
       </svg>
       <span className={styles.label}>
         SOUND{' '}
-        <span className={styles.state} aria-hidden="true">{enabled ? 'ON' : 'OFF'}</span>
+        <span className={styles.state} aria-hidden="true">
+          {enabled ? 'ON' : 'OFF'}
+        </span>
       </span>
     </button>
   )

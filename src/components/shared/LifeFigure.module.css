@@ -3,8 +3,16 @@
   width: 100%;
   aspect-ratio: 1;
   background:
-    radial-gradient(circle at 50% 45%, rgba(60, 95, 160, 0.32), transparent 60%),
-    radial-gradient(circle at 80% 18%, rgba(140, 90, 200, 0.18), transparent 55%),
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(60, 95, 160, 0.32),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 80% 18%,
+      rgba(140, 90, 200, 0.18),
+      transparent 55%
+    ),
     #04060f;
   border-radius: 4px;
   overflow: hidden;

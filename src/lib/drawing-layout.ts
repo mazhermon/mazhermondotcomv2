@@ -7,7 +7,12 @@ export type Drawing = { src: string; size: Size; caption: string; alt: string }
 
 export type DecorType = 'vase' | 'coffee' | 'cookie' | 'art-supplies'
 
-export const DECOR_CYCLE: DecorType[] = ['vase', 'coffee', 'art-supplies', 'cookie']
+export const DECOR_CYCLE: DecorType[] = [
+  'vase',
+  'coffee',
+  'art-supplies',
+  'cookie',
+]
 
 /* ── Composition templates ─────────────────────────────────────
    Each composition is a self-contained Swiss-poster slab: a 12-col
@@ -41,7 +46,13 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'heroLeft',
     rows: 1,
     slots: [
-      { gridColumn: '1 / span 6', gridRow: '1', rotate: -3, size: 'lg', animation: 'left' },
+      {
+        gridColumn: '1 / span 6',
+        gridRow: '1',
+        rotate: -3,
+        size: 'lg',
+        animation: 'left',
+      },
     ],
   },
   // 2 — Asymmetric pair. Big left (on a drawing pad), mid bottom-right.
@@ -49,8 +60,21 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'pairAsym',
     rows: 2,
     slots: [
-      { gridColumn: '1 / span 5', gridRow: '1', rotate: -2, size: 'lg', animation: 'left', surface: 'pad' },
-      { gridColumn: '8 / span 4', gridRow: '2', rotate: 4, size: 'md', animation: 'right' },
+      {
+        gridColumn: '1 / span 5',
+        gridRow: '1',
+        rotate: -2,
+        size: 'lg',
+        animation: 'left',
+        surface: 'pad',
+      },
+      {
+        gridColumn: '8 / span 4',
+        gridRow: '2',
+        rotate: 4,
+        size: 'md',
+        animation: 'right',
+      },
     ],
   },
   // 3 — Tiny pair, far edges. Two small studies at the sides.
@@ -58,8 +82,20 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'tinyPair',
     rows: 1,
     slots: [
-      { gridColumn: '1 / span 3', gridRow: '1', rotate: -5, size: 'sm', animation: 'left' },
-      { gridColumn: '10 / span 3', gridRow: '1', rotate: 5, size: 'sm', animation: 'right' },
+      {
+        gridColumn: '1 / span 3',
+        gridRow: '1',
+        rotate: -5,
+        size: 'sm',
+        animation: 'left',
+      },
+      {
+        gridColumn: '10 / span 3',
+        gridRow: '1',
+        rotate: 5,
+        size: 'sm',
+        animation: 'right',
+      },
     ],
   },
   // 4 — Centerpiece, one big sheet dead-centre.
@@ -67,7 +103,13 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'centerpiece',
     rows: 1,
     slots: [
-      { gridColumn: '4 / span 6', gridRow: '1', rotate: 1, size: 'lg', animation: 'rise' },
+      {
+        gridColumn: '4 / span 6',
+        gridRow: '1',
+        rotate: 1,
+        size: 'lg',
+        animation: 'rise',
+      },
     ],
   },
   // 5 — Diagonal cascade. Three sheets stepping across.
@@ -75,9 +117,27 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'diagonalCascade',
     rows: 3,
     slots: [
-      { gridColumn: '1 / span 4', gridRow: '1', rotate: -4, size: 'md', animation: 'left' },
-      { gridColumn: '5 / span 4', gridRow: '2', rotate: 2, size: 'sm', animation: 'rise' },
-      { gridColumn: '9 / span 4', gridRow: '3', rotate: -2, size: 'md', animation: 'right' },
+      {
+        gridColumn: '1 / span 4',
+        gridRow: '1',
+        rotate: -4,
+        size: 'md',
+        animation: 'left',
+      },
+      {
+        gridColumn: '5 / span 4',
+        gridRow: '2',
+        rotate: 2,
+        size: 'sm',
+        animation: 'rise',
+      },
+      {
+        gridColumn: '9 / span 4',
+        gridRow: '3',
+        rotate: -2,
+        size: 'md',
+        animation: 'right',
+      },
     ],
   },
   // 6 — Right edge bleed. A big sheet that runs off the right side.
@@ -85,7 +145,14 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'edgeRight',
     rows: 1,
     slots: [
-      { gridColumn: '7 / span 6', gridRow: '1', rotate: 4, nudgeX: 80, size: 'lg', animation: 'right' },
+      {
+        gridColumn: '7 / span 6',
+        gridRow: '1',
+        rotate: 4,
+        nudgeX: 80,
+        size: 'lg',
+        animation: 'right',
+      },
     ],
   },
   // 7 — Side pair right. Medium on a pad + small stacked on the right.
@@ -93,8 +160,21 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'sidePairRight',
     rows: 2,
     slots: [
-      { gridColumn: '8 / span 5', gridRow: '1', rotate: 3, size: 'md', animation: 'right', surface: 'pad' },
-      { gridColumn: '9 / span 3', gridRow: '2', rotate: -3, size: 'sm', animation: 'right' },
+      {
+        gridColumn: '8 / span 5',
+        gridRow: '1',
+        rotate: 3,
+        size: 'md',
+        animation: 'right',
+        surface: 'pad',
+      },
+      {
+        gridColumn: '9 / span 3',
+        gridRow: '2',
+        rotate: -3,
+        size: 'sm',
+        animation: 'right',
+      },
     ],
   },
   // 8 — Lone left. A single small piece floating far left.
@@ -102,7 +182,13 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'loneLeft',
     rows: 1,
     slots: [
-      { gridColumn: '1 / span 3', gridRow: '1', rotate: -4, size: 'sm', animation: 'left' },
+      {
+        gridColumn: '1 / span 3',
+        gridRow: '1',
+        rotate: -4,
+        size: 'sm',
+        animation: 'left',
+      },
     ],
   },
   // 9 — Asymmetric pair (mirror). Big right, mid bottom-left.
@@ -110,8 +196,20 @@ export const COMP_TEMPLATES: CompTemplate[] = [
     name: 'pairAsymR',
     rows: 2,
     slots: [
-      { gridColumn: '8 / span 5', gridRow: '1', rotate: 3, size: 'lg', animation: 'right' },
-      { gridColumn: '1 / span 4', gridRow: '2', rotate: -4, size: 'md', animation: 'left' },
+      {
+        gridColumn: '8 / span 5',
+        gridRow: '1',
+        rotate: 3,
+        size: 'lg',
+        animation: 'right',
+      },
+      {
+        gridColumn: '1 / span 4',
+        gridRow: '2',
+        rotate: -4,
+        size: 'md',
+        animation: 'left',
+      },
     ],
   },
 ]
@@ -122,7 +220,12 @@ export interface PlacedDrawing {
 }
 
 export type PageBlock =
-  | { kind: 'comp'; template: CompTemplate; items: PlacedDrawing[]; idx: number }
+  | {
+      kind: 'comp'
+      template: CompTemplate
+      items: PlacedDrawing[]
+      idx: number
+    }
   | { kind: 'interlude'; decor: DecorType; side: 'left' | 'right' }
 
 /* Which drawings get an entry animation. Picked from a non-obvious

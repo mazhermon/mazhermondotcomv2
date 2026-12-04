@@ -38,7 +38,11 @@ describe('MoodWord', () => {
     const { container } = render(<MoodWord mood="happy" />)
     const letters = container.querySelectorAll('[data-letter]')
     expect(letters).toHaveLength('happy.'.length)
-    expect(Array.from(letters).map((el) => el.textContent).join('')).toBe('happy.')
+    expect(
+      Array.from(letters)
+        .map((el) => el.textContent)
+        .join(''),
+    ).toBe('happy.')
   })
 
   it('exposes the displayed word as the aria-label for screen readers', () => {
@@ -56,8 +60,12 @@ describe('MoodWord', () => {
 
   it('updates the mood word when the mood prop changes', () => {
     const { container, rerender } = render(<MoodWord mood="happy" />)
-    expect(container.querySelector('[data-mood-word]')?.textContent).toBe('happy.')
+    expect(container.querySelector('[data-mood-word]')?.textContent).toBe(
+      'happy.',
+    )
     rerender(<MoodWord mood="thinking" />)
-    expect(container.querySelector('[data-mood-word]')?.textContent).toBe('thinking.')
+    expect(container.querySelector('[data-mood-word]')?.textContent).toBe(
+      'thinking.',
+    )
   })
 })

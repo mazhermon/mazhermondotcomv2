@@ -46,7 +46,9 @@
   font-size: 0.62rem;
   letter-spacing: 0.04em;
   color: transparent;
-  transition: transform 0.12s ease, color 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    color 0.12s ease;
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
@@ -204,7 +206,9 @@
   text-transform: uppercase;
   cursor: pointer;
   border: 2px solid var(--brut-ink, #0a0a0a);
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .playButton {

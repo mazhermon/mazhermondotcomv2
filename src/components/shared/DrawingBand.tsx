@@ -12,8 +12,8 @@ import styles from './DrawingBand.module.css'
  * into the same shapes.                                          */
 const LAYOUT = [
   { cls: 'tileLarge', rot: -2 },
-  { cls: 'tileMedA',  rot: 3 },
-  { cls: 'tileMedB',  rot: -3 },
+  { cls: 'tileMedA', rot: 3 },
+  { cls: 'tileMedB', rot: -3 },
   { cls: 'tileWide1', rot: 2 },
   { cls: 'tileWide2', rot: -1 },
 ] as const
@@ -25,7 +25,10 @@ interface DrawingBandProps {
   drawings?: string[]
 }
 
-export default function DrawingBand({ theme, drawings = [] }: DrawingBandProps) {
+export default function DrawingBand({
+  theme,
+  drawings = [],
+}: DrawingBandProps) {
   const featured = drawings.slice(0, LAYOUT.length)
 
   return (

@@ -43,7 +43,14 @@ function FaceBlock() {
           fill="var(--face-shirt)"
         />
         {/* neck */}
-        <rect x="100" y="178" width="40" height="22" fill="var(--face-skin)" opacity="0.85" />
+        <rect
+          x="100"
+          y="178"
+          width="40"
+          height="22"
+          fill="var(--face-skin)"
+          opacity="0.85"
+        />
         {/* head */}
         <ellipse cx="120" cy="118" rx="68" ry="80" fill="var(--face-skin)" />
         {/* hair indication */}
@@ -52,7 +59,14 @@ function FaceBlock() {
           fill="rgba(28, 27, 28, 0.6)"
         />
         {/* glasses bar */}
-        <rect x="74" y="112" width="92" height="20" fill="var(--face-glasses)" rx="3" />
+        <rect
+          x="74"
+          y="112"
+          width="92"
+          height="20"
+          fill="var(--face-glasses)"
+          rx="3"
+        />
         {/* eyes */}
         <circle cx="98" cy="122" r="3" fill="var(--face-pupil)" />
         <circle cx="142" cy="122" r="3" fill="var(--face-pupil)" />
@@ -339,15 +353,17 @@ export default function WithFaceExplorer() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <span className={styles.kicker}>hero lockup · with face · 10 contextual variations</span>
+        <span className={styles.kicker}>
+          hero lockup · with face · 10 contextual variations
+        </span>
         <h1 className={styles.title}>
           Type <em>beside</em> the face
         </h1>
         <p className={styles.intro}>
-          Each canvas mirrors the real hero proportions — abstract face block on the left,
-          composition on the right, single warm cream background. Variation lives in
-          composition, hierarchy, and breathing room. Mood-font follows mood. Editorial
-          throughout. Pick your direction.
+          Each canvas mirrors the real hero proportions — abstract face block on
+          the left, composition on the right, single warm cream background.
+          Variation lives in composition, hierarchy, and breathing room.
+          Mood-font follows mood. Editorial throughout. Pick your direction.
         </p>
       </header>
 

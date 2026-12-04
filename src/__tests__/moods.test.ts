@@ -58,6 +58,9 @@ describe('MOOD_TRANSFORMS', () => {
   })
 
   it('thinking pupils look straight up', () => {
-    expect(MOOD_TRANSFORMS.thinking.pupils).toEqual({ translateX: 0, translateY: -4 })
+    expect(MOOD_TRANSFORMS.thinking.pupils).toEqual({
+      translateX: 0,
+      translateY: -4,
+    })
   })
 })

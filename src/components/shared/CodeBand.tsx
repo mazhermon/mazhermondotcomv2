@@ -31,8 +31,9 @@ export default function CodeBand({ theme }: CodeBandProps) {
             Code
           </h2>
           <p className={styles.blurb}>
-            Front-end experiments, shipped tools, and conference talks. Things I built
-            because the question &ldquo;what happens if&hellip;&rdquo; wouldn&rsquo;t leave me alone.
+            Front-end experiments, shipped tools, and conference talks. Things I
+            built because the question &ldquo;what happens if&hellip;&rdquo;
+            wouldn&rsquo;t leave me alone.
           </p>
           <a className={styles.cta} href="/code">
             See all code <span aria-hidden="true">→</span>

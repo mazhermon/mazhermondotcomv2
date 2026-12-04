@@ -143,7 +143,13 @@ function Paper({
   )
 }
 
-function Interlude({ decor, side }: { decor: DecorType; side: 'left' | 'right' }) {
+function Interlude({
+  decor,
+  side,
+}: {
+  decor: DecorType
+  side: 'left' | 'right'
+}) {
   return (
     <div
       className={`${styles.interlude} ${styles[`interlude-${side}`]}`}
@@ -175,71 +181,78 @@ export default function DrawingPage() {
     <div className={styles.shell}>
       <SiteNav />
       <main id="main" className={styles.main}>
-      <div className={styles.tableSurface}>
-        <div className={styles.windowLight} aria-hidden="true" />
-        <div className={styles.windowSill} aria-hidden="true" />
+        <div className={styles.tableSurface}>
+          <div className={styles.windowLight} aria-hidden="true" />
+          <div className={styles.windowSill} aria-hidden="true" />
 
-        <header className={styles.intro}>
-          <div className={styles.plateRow}>
-            <p className={styles.plate}>§ 04 — drawing</p>
-            <span className={styles.accentDot} aria-hidden="true" />
-          </div>
-          <h1 className={styles.title}>Loose sheets.</h1>
-          <p className={styles.lede}>
-            I&apos;ve drawn since I was a kid. Very young me wanted to be a
-            Disney animator. Drawing led to some animation work, which led to
-            an interactive design diploma, which led to the web. These days it
-            comes in phases: fantasy characters, odd creatures, whatever my
-            imagination turns up. My kids are excellent drawers too, so the
-            bar at home is high.
-          </p>
-        </header>
-
-        {blocks.length === 0 && (
-          <section className={styles.empty}>
-            <p>
-              No drawings yet — drop image files into one of the size folders
-              under <code>public/img/drawing-table/</code> to start the gallery.
+          <header className={styles.intro}>
+            <div className={styles.plateRow}>
+              <p className={styles.plate}>§ 04 — drawing</p>
+              <span className={styles.accentDot} aria-hidden="true" />
+            </div>
+            <h1 className={styles.title}>Loose sheets.</h1>
+            <p className={styles.lede}>
+              I&apos;ve drawn since I was a kid. Very young me wanted to be a
+              Disney animator. Drawing led to some animation work, which led to
+              an interactive design diploma, which led to the web. These days it
+              comes in phases: fantasy characters, odd creatures, whatever my
+              imagination turns up. My kids are excellent drawers too, so the
+              bar at home is high.
             </p>
-          </section>
-        )}
+          </header>
 
-        <ScrollGallery>
-          {blocks.map((block, i) => {
-            if (block.kind === 'interlude') {
-              return <Interlude key={`int-${i}`} decor={block.decor} side={block.side} />
-            }
-            return (
-              <section
-                key={`comp-${i}`}
-                className={styles.composition}
-                data-animate
-                data-comp={block.template.name}
-              >
-                {block.template.slots.map((slot, slotIdx) => {
-                  const placed = block.items[slotIdx]
-                  if (!placed) return null
-                  return (
-                    <Paper
-                      key={placed.drawing.src}
-                      drawing={placed.drawing}
-                      slot={slot}
-                      stagger={slotIdx}
-                      animate={shouldAnimate(placed.globalIndex)}
-                      extraSheets={extraSheetsFor(placed.globalIndex)}
-                      eager={placed.globalIndex === 0}
-                    />
-                  )
-                })}
-              </section>
-            )
-          })}
-        </ScrollGallery>
+          {blocks.length === 0 && (
+            <section className={styles.empty}>
+              <p>
+                No drawings yet — drop image files into one of the size folders
+                under <code>public/img/drawing-table/</code> to start the
+                gallery.
+              </p>
+            </section>
+          )}
 
-        <footer className={styles.outro}>
-          <p>More sheets turn up whenever a drawing phase hits.</p>
-        </footer>
-      </div>
+          <ScrollGallery>
+            {blocks.map((block, i) => {
+              if (block.kind === 'interlude') {
+                return (
+                  <Interlude
+                    key={`int-${i}`}
+                    decor={block.decor}
+                    side={block.side}
+                  />
+                )
+              }
+              return (
+                <section
+                  key={`comp-${i}`}
+                  className={styles.composition}
+                  data-animate
+                  data-comp={block.template.name}
+                >
+                  {block.template.slots.map((slot, slotIdx) => {
+                    const placed = block.items[slotIdx]
+                    if (!placed) return null
+                    return (
+                      <Paper
+                        key={placed.drawing.src}
+                        drawing={placed.drawing}
+                        slot={slot}
+                        stagger={slotIdx}
+                        animate={shouldAnimate(placed.globalIndex)}
+                        extraSheets={extraSheetsFor(placed.globalIndex)}
+                        eager={placed.globalIndex === 0}
+                      />
+                    )
+                  })}
+                </section>
+              )
+            })}
+          </ScrollGallery>
+
+          <footer className={styles.outro}>
+            <p>More sheets turn up whenever a drawing phase hits.</p>
+          </footer>
+        </div>
       </main>
 
       <nav aria-label="Back to the folio" className={styles.back}>

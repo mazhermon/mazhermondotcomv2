@@ -7,7 +7,9 @@ import { PROFILE_PAGE } from '@/lib/structured-data'
 export const metadata = {
   // `absolute` opts the home title out of the layout's `%s — Maz Hermon`
   // template so it isn't doubled.
-  title: { absolute: 'Maz Hermon — Digital creative, music maker, web developer' },
+  title: {
+    absolute: 'Maz Hermon — Digital creative, music maker, web developer',
+  },
   description:
     'Maz Hermon is a Wellington web developer and music maker. Code, house music, a maths book for kids and drawings, all in one place.',
   alternates: { canonical: '/' },

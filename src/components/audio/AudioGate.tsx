@@ -34,10 +34,7 @@ interface AudioGateValue {
   setEnabled: (next: boolean) => void
   /** Section currently "in focus" — highest viewport intersection ratio. */
   activeSectionId: string | null
-  registerSection: (
-    id: string,
-    el: Element | null,
-  ) => () => void
+  registerSection: (id: string, el: Element | null) => () => void
   /** Whether a given section can produce audio right now. */
   canPlay: (sectionId: string) => boolean
   /** Convenience for the mute toggle button. */
@@ -63,47 +60,44 @@ export function AudioGateProvider({
   )
   const observersRef = useRef<Map<string, IntersectionObserver>>(new Map())
 
-  const registerSection = useCallback(
-    (id: string, el: Element | null) => {
-      if (!el) return () => undefined
-      // Tear down any prior observer for this id (re-registration is fine).
-      observersRef.current.get(id)?.disconnect()
+  const registerSection = useCallback((id: string, el: Element | null) => {
+    if (!el) return () => undefined
+    // Tear down any prior observer for this id (re-registration is fine).
+    observersRef.current.get(id)?.disconnect()
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            setSections((prev) => {
-              const next = new Map(prev)
-              next.set(id, {
-                visible: entry.isIntersecting,
-                ratio: entry.intersectionRatio,
-              })
-              return next
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setSections((prev) => {
+            const next = new Map(prev)
+            next.set(id, {
+              visible: entry.isIntersecting,
+              ratio: entry.intersectionRatio,
             })
-          }
-        },
-        {
-          threshold: [0, 0.25, 0.5, 0.75, 1],
-          // 30% from top, 30% from bottom — so a section in the centre of
-          // the viewport scores highest.
-          rootMargin: '-25% 0px -25% 0px',
-        },
-      )
-      observer.observe(el)
-      observersRef.current.set(id, observer)
+            return next
+          })
+        }
+      },
+      {
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+        // 30% from top, 30% from bottom — so a section in the centre of
+        // the viewport scores highest.
+        rootMargin: '-25% 0px -25% 0px',
+      },
+    )
+    observer.observe(el)
+    observersRef.current.set(id, observer)
 
-      return () => {
-        observer.disconnect()
-        observersRef.current.delete(id)
-        setSections((prev) => {
-          const next = new Map(prev)
-          next.delete(id)
-          return next
-        })
-      }
-    },
-    [],
-  )
+    return () => {
+      observer.disconnect()
+      observersRef.current.delete(id)
+      setSections((prev) => {
+        const next = new Map(prev)
+        next.delete(id)
+        return next
+      })
+    }
+  }, [])
 
   /* The currently-active section is whichever has the highest
    * intersection ratio. Ties are broken by registration order. */

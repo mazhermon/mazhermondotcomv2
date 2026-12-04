@@ -8,7 +8,12 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
+  --ink-soft: rgba(
+    26,
+    24,
+    20,
+    0.68
+  ); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -23,8 +28,8 @@
   background: var(--bone);
   color: var(--ink);
   min-height: 100dvh;
-  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui,
-    sans-serif;
+  font-family:
+    var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
   display: flex;
   flex-direction: column;
 }
@@ -153,9 +158,15 @@
   }
 }
 
-.alias[data-tone='bone'] { background: var(--bone-warm); }
-.alias[data-tone='stone'] { background: var(--stone); }
-.alias[data-tone='paper'] { background: var(--paper); }
+.alias[data-tone='bone'] {
+  background: var(--bone-warm);
+}
+.alias[data-tone='stone'] {
+  background: var(--stone);
+}
+.alias[data-tone='paper'] {
+  background: var(--paper);
+}
 .alias[data-tone='dark'] {
   background: var(--ink-deep);
   color: #ecebe6;
@@ -224,7 +235,10 @@
   text-decoration: none;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--rule);
-  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
   background: transparent;
 }
 
@@ -388,13 +402,23 @@
       '. format'
       '. links';
   }
-  .catalogueYear { grid-area: year; }
-  .catalogueTitle { grid-area: title; }
-  .catalogueFormat { grid-area: format; }
-  .catalogueLinks { grid-area: links; }
+  .catalogueYear {
+    grid-area: year;
+  }
+  .catalogueTitle {
+    grid-area: title;
+  }
+  .catalogueFormat {
+    grid-area: format;
+  }
+  .catalogueLinks {
+    grid-area: links;
+  }
 }
 
-.catalogueYear { color: var(--ink-soft); }
+.catalogueYear {
+  color: var(--ink-soft);
+}
 .catalogueTitle {
   color: var(--ink);
   font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
@@ -444,7 +468,9 @@
   display: inline-flex;
   gap: 0.6rem;
   align-items: center;
-  transition: color 0.18s ease, gap 0.18s ease;
+  transition:
+    color 0.18s ease,
+    gap 0.18s ease;
 }
 
 .backLink:hover,

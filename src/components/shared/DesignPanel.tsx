@@ -85,13 +85,18 @@ export default function DesignPanel({
               >
                 <span>{s.label}</span>
                 {state.preferred[s.id] && (
-                  <span className={styles.tabStar} aria-hidden="true">★</span>
+                  <span className={styles.tabStar} aria-hidden="true">
+                    ★
+                  </span>
                 )}
               </button>
             ))}
           </nav>
 
-          <div className={styles.masterStrip} aria-label="Current master family">
+          <div
+            className={styles.masterStrip}
+            aria-label="Current master family"
+          >
             <span className={styles.masterLabel}>family</span>
             {SECTIONS.map((s) => {
               const palette = getPalette(s.id, state.selected[s.id])
@@ -118,7 +123,9 @@ export default function DesignPanel({
                   <span className={styles.masterChipLabel}>
                     {s.label}
                     {state.preferred[s.id] && (
-                      <span className={styles.masterStar} aria-hidden="true">★</span>
+                      <span className={styles.masterStar} aria-hidden="true">
+                        ★
+                      </span>
                     )}
                   </span>
                 </button>
@@ -130,7 +137,8 @@ export default function DesignPanel({
             <ul className={styles.paletteList}>
               {SECTION_PALETTES[activeSection].map((palette) => {
                 const isSelected = state.selected[activeSection] === palette.id
-                const isPreferred = state.preferred[activeSection] === palette.id
+                const isPreferred =
+                  state.preferred[activeSection] === palette.id
                 return (
                   <li
                     key={palette.id}
@@ -144,7 +152,10 @@ export default function DesignPanel({
                       onClick={() => onSelect(activeSection, palette.id)}
                       aria-pressed={isSelected}
                     >
-                      <span className={styles.paletteSwatches} aria-hidden="true">
+                      <span
+                        className={styles.paletteSwatches}
+                        aria-hidden="true"
+                      >
                         {palette.swatches.map((c, i) => (
                           <span
                             key={i}
@@ -157,7 +168,10 @@ export default function DesignPanel({
                         <span className={styles.paletteName}>
                           {palette.name}
                           {isSelected && (
-                            <span className={styles.activeMark} aria-hidden="true">
+                            <span
+                              className={styles.activeMark}
+                              aria-hidden="true"
+                            >
                               · live
                             </span>
                           )}
@@ -172,7 +186,9 @@ export default function DesignPanel({
                       className={`${styles.starButton} ${
                         isPreferred ? styles.starButtonOn : ''
                       }`}
-                      onClick={() => onTogglePreferred(activeSection, palette.id)}
+                      onClick={() =>
+                        onTogglePreferred(activeSection, palette.id)
+                      }
                       aria-pressed={isPreferred}
                       aria-label={
                         isPreferred

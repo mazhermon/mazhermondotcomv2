@@ -49,9 +49,18 @@ export default function Nav() {
         aria-controls="nav-drawer"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className={`${styles.bar} ${open ? styles.barTop : ''}`} aria-hidden="true" />
-        <span className={`${styles.bar} ${open ? styles.barMid : ''}`} aria-hidden="true" />
-        <span className={`${styles.bar} ${open ? styles.barBot : ''}`} aria-hidden="true" />
+        <span
+          className={`${styles.bar} ${open ? styles.barTop : ''}`}
+          aria-hidden="true"
+        />
+        <span
+          className={`${styles.bar} ${open ? styles.barMid : ''}`}
+          aria-hidden="true"
+        />
+        <span
+          className={`${styles.bar} ${open ? styles.barBot : ''}`}
+          aria-hidden="true"
+        />
       </button>
 
       <div

@@ -78,7 +78,10 @@
   margin-right: 0.5rem;
 }
 
-.moodBarRow { display: flex; gap: 0.4rem; }
+.moodBarRow {
+  display: flex;
+  gap: 0.4rem;
+}
 
 .moodBarBtn {
   background: transparent;
@@ -90,10 +93,14 @@
   cursor: pointer;
   padding: 0.45em 0.95em;
   border-radius: 999px;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.moodBarBtn:hover { background: rgba(27, 27, 31, 0.05); }
+.moodBarBtn:hover {
+  background: rgba(27, 27, 31, 0.05);
+}
 
 .moodBarBtn[aria-pressed='true'] {
   background: var(--ink);
@@ -176,7 +183,11 @@
   display: block;
 }
 
-@media (max-width: 800px) { .faceArt { max-width: 220px; } }
+@media (max-width: 800px) {
+  .faceArt {
+    max-width: 220px;
+  }
+}
 
 /* Subtle "face here" caption visible at small scale only */
 .faceLabel {
@@ -194,7 +205,8 @@
 .comp {
   display: flex;
   flex-direction: column;
-  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 3vw, 2.75rem);
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 3rem)
+    clamp(1.5rem, 3vw, 2.75rem);
   position: relative;
 }
 
@@ -237,9 +249,15 @@
   font-size: clamp(0.95rem, 1.4vw, 1.1rem);
 }
 
-.c1Dash { color: rgba(27, 27, 31, 0.55); }
-.c1Name { font-weight: 700; }
-.c1Pre { color: rgba(27, 27, 31, 0.65); }
+.c1Dash {
+  color: rgba(27, 27, 31, 0.55);
+}
+.c1Name {
+  font-weight: 700;
+}
+.c1Pre {
+  color: rgba(27, 27, 31, 0.65);
+}
 
 .c1Word {
   font-size: clamp(1.3rem, 2vw, 1.6rem);
@@ -249,7 +267,10 @@
 
 /* ── 02 · Standfirst (kicker → mood → standfirst) ── */
 
-.c2 { justify-content: center; gap: 0.6rem; }
+.c2 {
+  justify-content: center;
+  gap: 0.6rem;
+}
 
 .c2Kicker {
   font-family: var(--font-special-elite), monospace;
@@ -495,7 +516,10 @@
 
 /* ── 08 · Statement-led (mood as label) ───────── */
 
-.c8 { justify-content: center; gap: 1.25rem; }
+.c8 {
+  justify-content: center;
+  gap: 1.25rem;
+}
 
 .c8Today {
   display: flex;

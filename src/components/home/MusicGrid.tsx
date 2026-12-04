@@ -33,7 +33,18 @@ const LOOKAHEAD_S = 0.12
    `${row}-${col}`, row 0 at the top: 7 = A3, 6 = C4, 5 = D4, 4 = E4,
    3 = G4, 2 = A4, 1 = C5, 0 = D5. A low root + fifth, then a little
    riff that climbs and falls back. */
-const STARTER_PATTERN = ['7-0', '4-0', '3-1', '2-2', '4-3', '6-4', '3-4', '2-5', '1-6', '3-7']
+const STARTER_PATTERN = [
+  '7-0',
+  '4-0',
+  '3-1',
+  '2-2',
+  '4-3',
+  '6-4',
+  '3-4',
+  '2-5',
+  '1-6',
+  '3-7',
+]
 
 interface MusicGridProps {
   /** Audio gate section id. If provided, the grid only plays sound
@@ -258,7 +269,11 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
                     onKeyDown={(e) => handleKey(e, r, c)}
                   >
                     {hit ? (
-                      <span key={hit} className={styles.hit} aria-hidden="true" />
+                      <span
+                        key={hit}
+                        className={styles.hit}
+                        aria-hidden="true"
+                      />
                     ) : null}
                     <span className={styles.cellLabel}>{cell.name}</span>
                   </button>
@@ -398,8 +413,8 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
         </div>
 
         <p className={styles.controlsHint}>
-          Hover to hear a square, click to add it to the loop, then press
-          Play. Columns are steps, played left to right.
+          Hover to hear a square, click to add it to the loop, then press Play.
+          Columns are steps, played left to right.
         </p>
       </div>
     </div>
@@ -440,7 +455,8 @@ function Slider({
   const inputStep = scale === 'log' ? 0.001 : step
 
   const handle = (raw: number) => {
-    const next = scale === 'log' ? Math.exp(logMin + raw * (logMax - logMin)) : raw
+    const next =
+      scale === 'log' ? Math.exp(logMin + raw * (logMax - logMin)) : raw
     onChange(next)
   }
 

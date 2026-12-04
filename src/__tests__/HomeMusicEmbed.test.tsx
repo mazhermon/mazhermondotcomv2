@@ -9,7 +9,10 @@ import Home from '@/app/Home'
  *  - it re-renders once the browser goes idle (a 1.2 s timer in jsdom);
  *  - real GSAP ticks on requestAnimationFrame. */
 const chain = (): Record<string, unknown> =>
-  new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : vi.fn(() => chain())) })
+  new Proxy(
+    {},
+    { get: (_, key) => (key === 'then' ? undefined : vi.fn(() => chain())) },
+  )
 
 vi.mock('gsap', () => ({
   default: {

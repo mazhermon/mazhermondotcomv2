@@ -66,7 +66,9 @@
   color: var(--brut-ink);
 }
 
-.outro p { margin: 0; }
+.outro p {
+  margin: 0;
+}
 
 /* ── Prototype block (shared chrome) ─────────────────────── */
 
@@ -391,9 +393,18 @@
     gap: 1.5rem clamp(2rem, 4vw, 4rem);
   }
 
-  .portraitFaceCell { grid-column: 1; grid-row: 1; }
-  .portraitCorner   { grid-column: 2; grid-row: 1; }
-  .portraitFootRow  { grid-column: 1 / -1; grid-row: 2; }
+  .portraitFaceCell {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .portraitCorner {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .portraitFootRow {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .portraitFaceCell {
@@ -609,8 +620,9 @@
 }
 
 .manifestoTitle {
-  font-family: 'Helvetica Neue Condensed', 'Arial Narrow',
-    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family:
+    'Helvetica Neue Condensed', 'Arial Narrow', 'Helvetica Neue', Helvetica,
+    Arial, sans-serif;
   font-weight: 900;
   font-stretch: condensed;
   font-size: clamp(2.6rem, 6vw, 4.5rem);
@@ -740,8 +752,9 @@
 }
 
 .hazardTitle {
-  font-family: 'Helvetica Neue Condensed', 'Arial Narrow',
-    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family:
+    'Helvetica Neue Condensed', 'Arial Narrow', 'Helvetica Neue', Helvetica,
+    Arial, sans-serif;
   font-weight: 900;
   font-stretch: condensed;
   font-size: clamp(2.6rem, 6vw, 4.5rem);
@@ -814,9 +827,18 @@
     gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
   }
 
-  .overlayFaceCell { grid-column: 1; grid-row: 1; }
-  .overlayMeta     { grid-column: 2; grid-row: 1; }
-  .overlayFootRow  { grid-column: 1 / -1; grid-row: 2; }
+  .overlayFaceCell {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .overlayMeta {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .overlayFootRow {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .overlayFaceCell {
@@ -845,8 +867,9 @@
   background: var(--brut-red);
   color: #fff;
   align-self: flex-start;
-  font-family: 'Helvetica Neue Condensed', 'Arial Narrow',
-    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family:
+    'Helvetica Neue Condensed', 'Arial Narrow', 'Helvetica Neue', Helvetica,
+    Arial, sans-serif;
   font-weight: 900;
   font-stretch: condensed;
   font-size: clamp(1.8rem, 5vw, 3.6rem);

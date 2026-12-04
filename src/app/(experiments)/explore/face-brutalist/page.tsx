@@ -20,8 +20,8 @@ export default function Page() {
         </h1>
         <p className={styles.introLede}>
           Each block uses the real face SVG and the real mood buttons / word /
-          lockup so you can see how the components actually sit. Animations
-          are off for the mocks — pick a direction and we&apos;ll wire them
+          lockup so you can see how the components actually sit. Animations are
+          off for the mocks — pick a direction and we&apos;ll wire them
           properly. The face is the feature in all three.
         </p>
       </header>
@@ -30,9 +30,9 @@ export default function Page() {
 
       <footer className={styles.outro}>
         <p>
-          Which direction reads truest? Attributes can mix — e.g. Monolith&apos;s
-          type with Tabloid&apos;s accent band, or Schematic&apos;s grid with
-          Monolith&apos;s face palette.
+          Which direction reads truest? Attributes can mix — e.g.
+          Monolith&apos;s type with Tabloid&apos;s accent band, or
+          Schematic&apos;s grid with Monolith&apos;s face palette.
         </p>
       </footer>
     </main>

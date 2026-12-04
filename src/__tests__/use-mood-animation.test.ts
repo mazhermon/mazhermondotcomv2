@@ -47,7 +47,9 @@ describe('useMoodAnimation', () => {
   it('calls gsap.to on the rest_brows group with browGroupTranslateY for grumpy', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }),
+    )
 
     const browGroup = container.querySelector('.rest_brows')!
     expect(mockTo).toHaveBeenCalledWith(
@@ -59,34 +61,50 @@ describe('useMoodAnimation', () => {
   it('calls gsap.to on left brow paths with correct rotation for grumpy', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }),
+    )
 
     // paths at nth-child(1) and nth-child(3) are left brows
     const paths = container.querySelectorAll('.rest_brows path')
     const leftBrow1 = paths[0]
     expect(mockTo).toHaveBeenCalledWith(
       leftBrow1,
-      expect.objectContaining({ rotation: 10, y: 5, transformOrigin: '50% 50%', duration: 0.3 }),
+      expect.objectContaining({
+        rotation: 10,
+        y: 5,
+        transformOrigin: '50% 50%',
+        duration: 0.3,
+      }),
     )
   })
 
   it('calls gsap.to on right brow paths with correct rotation for grumpy', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }),
+    )
 
     const paths = container.querySelectorAll('.rest_brows path')
     const rightBrow1 = paths[1]
     expect(mockTo).toHaveBeenCalledWith(
       rightBrow1,
-      expect.objectContaining({ rotation: -10, y: 5, transformOrigin: '50% 50%', duration: 0.3 }),
+      expect.objectContaining({
+        rotation: -10,
+        y: 5,
+        transformOrigin: '50% 50%',
+        duration: 0.3,
+      }),
     )
   })
 
   it('uses gsap.set instead of gsap.to when reducedMotion is true', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: true }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: true }),
+    )
 
     expect(mockSet).toHaveBeenCalled()
     expect(mockTo).not.toHaveBeenCalled()
@@ -95,7 +113,13 @@ describe('useMoodAnimation', () => {
   it('raises brow group by -10 for thinking mood', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'thinking', reducedMotion: false }))
+    renderHook(() =>
+      useMoodAnimation({
+        containerRef,
+        mood: 'thinking',
+        reducedMotion: false,
+      }),
+    )
 
     const browGroup = container.querySelector('.rest_brows')!
     expect(mockTo).toHaveBeenCalledWith(
@@ -107,7 +131,9 @@ describe('useMoodAnimation', () => {
   it('does nothing when containerRef.current is null', () => {
     const containerRef = { current: null }
     expect(() =>
-      renderHook(() => useMoodAnimation({ containerRef, mood: 'happy', reducedMotion: false })),
+      renderHook(() =>
+        useMoodAnimation({ containerRef, mood: 'happy', reducedMotion: false }),
+      ),
     ).not.toThrow()
     expect(mockTo).not.toHaveBeenCalled()
   })
@@ -115,7 +141,9 @@ describe('useMoodAnimation', () => {
   it('flips the resting mouth upside down for sad mood', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: false }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: false }),
+    )
 
     const mouth = container.querySelector('.rest_mouth_default')!
 
@@ -132,7 +160,9 @@ describe('useMoodAnimation', () => {
   it('keeps the resting mouth upright for non-sad mood', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'grumpy', reducedMotion: false }),
+    )
 
     const mouth = container.querySelector('.rest_mouth_default')!
 
@@ -149,7 +179,9 @@ describe('useMoodAnimation', () => {
   it('uses gsap.set to flip the mouth when reducedMotion is true', () => {
     const container = makeContainer()
     const containerRef = { current: container }
-    renderHook(() => useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: true }))
+    renderHook(() =>
+      useMoodAnimation({ containerRef, mood: 'sad', reducedMotion: true }),
+    )
 
     const mouth = container.querySelector('.rest_mouth_default')!
 

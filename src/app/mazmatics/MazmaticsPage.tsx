@@ -14,7 +14,6 @@ export default function MazmaticsPage() {
       <SiteNav />
 
       <main id="main" className={styles.main}>
-
         {/* ── Main project: the book ────────────────────────── */}
         <section className={styles.intro}>
           <div className={styles.plateRow}>
@@ -23,18 +22,15 @@ export default function MazmaticsPage() {
           </div>
 
           <h1 className={styles.title}>
-            A book that nudges kids
-            {' '}
-            <br />
+            A book that nudges kids <br />
             <span className={styles.titleEm}>past the wobble.</span>
           </h1>
 
           <p className={styles.lede}>
-            Mazmatics started at our kitchen table, as maths practice for my
-            own kids between lessons. I&apos;m no maths expert. I just like
-            maths, and I want more kids to feel that way.{' '}
-            <em>Fun Math for Kids, Vol.&nbsp;1</em>{' '}
-            is 145 pages of fantasy
+            Mazmatics started at our kitchen table, as maths practice for my own
+            kids between lessons. I&apos;m no maths expert. I just like maths,
+            and I want more kids to feel that way.{' '}
+            <em>Fun Math for Kids, Vol.&nbsp;1</em> is 145 pages of fantasy
             stories, drawing and maths practice for kids aged around
             7&ndash;10+: addition, subtraction, multiplication and division,
             with a few fractions thrown in.

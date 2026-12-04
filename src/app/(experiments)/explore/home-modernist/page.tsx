@@ -44,8 +44,7 @@ const SECTIONS = [
     num: '03',
     nav: '/mazmatics',
     title: 'MAZMATICS',
-    statement:
-      'Workshops, conference talks, the deep practice of going first.',
+    statement: 'Workshops, conference talks, the deep practice of going first.',
     stats: [
       { label: 'Talks', value: '12' },
       { label: 'Featured', value: 'PRACTICE / PUBLIC' },
@@ -97,8 +96,8 @@ export default function Page() {
           </h1>
 
           <p className={`${styles.heroLede} ${styles.col1to6}`}>
-            A folio of code, music, talks and drawings. Built and maintained
-            by one person in a small studio in Auckland.
+            A folio of code, music, talks and drawings. Built and maintained by
+            one person in a small studio in Auckland.
           </p>
 
           <p className={`${styles.heroIndex} ${styles.col9to12}`}>

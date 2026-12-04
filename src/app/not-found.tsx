@@ -15,9 +15,7 @@ export default function NotFound() {
       <main id="main" className={styles.main}>
         <p className={styles.plate}>§ 404</p>
         <h1 className={styles.title}>
-          Nothing hung
-          {' '}
-          <br />
+          Nothing hung <br />
           <span className={styles.titleEm}>on this wall.</span>
         </h1>
         <Link href="/" className={styles.backLink}>

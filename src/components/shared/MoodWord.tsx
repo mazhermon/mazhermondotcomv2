@@ -81,7 +81,14 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
     })
   },
   grumpy: (letters, playNote) => {
-    gsap.set(letters, { y: -32, opacity: 0, scaleY: 1.08, scaleX: 0.95, rotate: 0, x: 0 })
+    gsap.set(letters, {
+      y: -32,
+      opacity: 0,
+      scaleY: 1.08,
+      scaleX: 0.95,
+      rotate: 0,
+      x: 0,
+    })
 
     const tl = gsap.timeline()
     const stride = 0.13
@@ -117,7 +124,12 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
         )
         tl.to(
           other,
-          { y: -dy * 0.55, rotate: dir * -drot * 0.5, duration: 0.05, ease: 'power2.inOut' },
+          {
+            y: -dy * 0.55,
+            rotate: dir * -drot * 0.5,
+            duration: 0.05,
+            ease: 'power2.inOut',
+          },
           t + 0.17,
         )
         tl.to(
@@ -150,7 +162,11 @@ const MOOD_ANIM: Record<Mood, MoodAnimRunner> = {
   },
 }
 
-export default function MoodWord({ mood, displayWord, playNote }: MoodWordProps) {
+export default function MoodWord({
+  mood,
+  displayWord,
+  playNote,
+}: MoodWordProps) {
   const wordRef = useRef<HTMLSpanElement>(null)
   const playNoteRef = useRef(playNote)
   useEffect(() => {
@@ -159,7 +175,8 @@ export default function MoodWord({ mood, displayWord, playNote }: MoodWordProps)
 
   useGSAP(
     () => {
-      const letters = wordRef.current?.querySelectorAll<HTMLElement>('[data-letter]')
+      const letters =
+        wordRef.current?.querySelectorAll<HTMLElement>('[data-letter]')
       if (!letters || letters.length === 0) return
       const reduced =
         typeof window !== 'undefined' &&
@@ -189,7 +206,9 @@ export default function MoodWord({ mood, displayWord, playNote }: MoodWordProps)
   return (
     <div className={styles.wordBlock}>
       <p className={styles.currently}>
-        <span className={styles.dash} aria-hidden="true">— </span>
+        <span className={styles.dash} aria-hidden="true">
+          —{' '}
+        </span>
         <span className={styles.name}>Maz</span>
         <span className={styles.pre}>, currently:</span>
       </p>

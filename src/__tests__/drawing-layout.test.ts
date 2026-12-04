@@ -9,7 +9,12 @@ import {
 } from '@/lib/drawing-layout'
 
 const drawings = (n: number): Drawing[] =>
-  Array.from({ length: n }, (_, i) => ({ src: `/d/${i}.webp`, size: 'md', caption: '', alt: `d${i}` }))
+  Array.from({ length: n }, (_, i) => ({
+    src: `/d/${i}.webp`,
+    size: 'md',
+    caption: '',
+    alt: `d${i}`,
+  }))
 
 const placed = (blocks: ReturnType<typeof buildPage>) =>
   blocks.flatMap((b) => (b.kind === 'comp' ? b.items : []))
@@ -19,11 +24,16 @@ describe('buildPage()', () => {
     expect(buildPage([])).toEqual([])
   })
 
-  it.each([1, 2, 7, 16, 40])('places all %i drawings exactly once, in order', (n) => {
-    const items = placed(buildPage(drawings(n)))
-    expect(items.map((p) => p.globalIndex)).toEqual([...Array(n).keys()])
-    expect(items.map((p) => p.drawing.alt)).toEqual(drawings(n).map((d) => d.alt))
-  })
+  it.each([1, 2, 7, 16, 40])(
+    'places all %i drawings exactly once, in order',
+    (n) => {
+      const items = placed(buildPage(drawings(n)))
+      expect(items.map((p) => p.globalIndex)).toEqual([...Array(n).keys()])
+      expect(items.map((p) => p.drawing.alt)).toEqual(
+        drawings(n).map((d) => d.alt),
+      )
+    },
+  )
 
   it('cycles through the composition templates in order', () => {
     const comps = buildPage(drawings(40)).filter((b) => b.kind === 'comp')
@@ -34,7 +44,8 @@ describe('buildPage()', () => {
 
   it('never puts more drawings in a composition than it has slots', () => {
     for (const b of buildPage(drawings(40))) {
-      if (b.kind === 'comp') expect(b.items.length).toBeLessThanOrEqual(b.template.slots.length)
+      if (b.kind === 'comp')
+        expect(b.items.length).toBeLessThanOrEqual(b.template.slots.length)
     }
   })
 

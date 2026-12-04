@@ -39,7 +39,9 @@
   color: var(--scheme-ink);
   opacity: 0.62;
   cursor: pointer;
-  transition: opacity 0.15s ease, color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
   text-transform: lowercase;
 }
 

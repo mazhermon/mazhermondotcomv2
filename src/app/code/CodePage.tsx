@@ -75,12 +75,8 @@ export default function CodePage() {
               <span className={styles.accentDot} aria-hidden="true" />
             </div>
             <h1 className={styles.heroTitle}>
-              Code that
-              {' '}
-              <br />
-              <span className={styles.heroTitleEm}>asks itself</span>
-              {' '}
-              <br />
+              Code that <br />
+              <span className={styles.heroTitleEm}>asks itself</span> <br />
               <span className={styles.heroTitleLine}>a question.</span>
             </h1>
             <p className={styles.heroLede}>
@@ -89,10 +85,10 @@ export default function CodePage() {
             </p>
             <p className={styles.heroLede}>
               I came to the web through drawing and animation, via an
-              interactive design diploma, and I still love the playful end of
-              it best: interaction, animation and sound, built to be fast and
-              accessible. Outside work I build smaller things: music tools,
-              data playgrounds, and this site.
+              interactive design diploma, and I still love the playful end of it
+              best: interaction, animation and sound, built to be fast and
+              accessible. Outside work I build smaller things: music tools, data
+              playgrounds, and this site.
             </p>
             <p className={styles.heroNote}>
               I used to give conference talks on accessibility.
@@ -140,7 +136,11 @@ export default function CodePage() {
                 className={styles.soundToggle}
                 data-active={gate.enabled || undefined}
               >
-                <svg viewBox="0 0 22 14" className={styles.soundIcon} aria-hidden="true">
+                <svg
+                  viewBox="0 0 22 14"
+                  className={styles.soundIcon}
+                  aria-hidden="true"
+                >
                   <rect x="0" y="6" width="2" height="2" />
                   <rect x="3" y="5" width="2" height="4" />
                   <rect x="6" y="3" width="2" height="8" />
@@ -168,14 +168,12 @@ export default function CodePage() {
               <span className={styles.accentDot} aria-hidden="true" />
             </div>
             <h2 id="rules-heading" className={styles.sectionTitle}>
-              Different sizes merge.
-              {' '}
-              <br />
+              Different sizes merge. <br />
               <span className={styles.sectionTitleEm}>Same sizes shatter.</span>
             </h2>
             <p className={styles.sectionLede}>
-              Dots travel a 3D graph and meet at random — every collision
-              plays a note. With a nod to{' '}
+              Dots travel a 3D graph and meet at random — every collision plays
+              a note. With a nod to{' '}
               <a
                 className={styles.inlineLink}
                 href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life"
@@ -194,8 +192,7 @@ export default function CodePage() {
               <ol className={styles.detailsList}>
                 <li>
                   <strong>Different sizes merge.</strong> They fuse into one
-                  bigger, slower dot whose colour is the average of its
-                  parents.
+                  bigger, slower dot whose colour is the average of its parents.
                 </li>
                 <li>
                   <strong>Same sizes shatter.</strong> The impact breaks both
@@ -206,8 +203,8 @@ export default function CodePage() {
                   merge — without that floor, the cascade would never stop.
                 </li>
                 <li>
-                  <strong>Bigger means slower.</strong> The biggest merged
-                  dots crawl; the babies bolt.
+                  <strong>Bigger means slower.</strong> The biggest merged dots
+                  crawl; the babies bolt.
                 </li>
                 <li>
                   <strong>Click breaks a dot.</strong> Drag spins the figure.
@@ -230,7 +227,9 @@ export default function CodePage() {
         >
           <div className={styles.synthLabel}>
             <div className={styles.plateRow}>
-              <p className={styles.plate}>§ 01.2 — experiment / in&nbsp;progress</p>
+              <p className={styles.plate}>
+                § 01.2 — experiment / in&nbsp;progress
+              </p>
               <span className={styles.accentDot} aria-hidden="true" />
             </div>
             <h2 id="synth-heading" className={styles.sectionTitle}>
@@ -248,8 +247,8 @@ export default function CodePage() {
             <p className={styles.sectionLede}>
               It&apos;s a stripped-back version of how I make loops on my
               Deluge, my main machine alongside a few synths and the computer:
-              build a short pattern one step at a time, then play with the
-              sound while it runs.
+              build a short pattern one step at a time, then play with the sound
+              while it runs.
             </p>
           </div>
           <div className={styles.synthFrame}>
@@ -408,9 +407,7 @@ function CodeProjectRow({ project }: { project: CodeProject }) {
           target="_blank"
           rel="noreferrer"
         >
-          <span className="visually-hidden">
-            Open {project.title}
-          </span>
+          <span className="visually-hidden">Open {project.title}</span>
           <span aria-hidden="true">↗</span>
         </a>
       ) : (

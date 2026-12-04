@@ -1,7 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { rasteriseFaceTargets, FACE_VIEWBOX, type FacePixelTarget } from './rasterize-face'
+import {
+  rasteriseFaceTargets,
+  FACE_VIEWBOX,
+  type FacePixelTarget,
+} from './rasterize-face'
 
 interface Particle {
   x: number

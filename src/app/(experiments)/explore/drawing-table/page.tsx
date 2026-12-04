@@ -34,10 +34,7 @@ function readBucket(folder: string, size: Size): Drawing[] {
     .map((file) => ({
       src: `/img/drawing-table/${folder}/${file}`,
       size,
-      caption: file
-        .replace(IMG_EXT, '')
-        .replace(/[-_]+/g, ' ')
-        .trim(),
+      caption: file.replace(IMG_EXT, '').replace(/[-_]+/g, ' ').trim(),
     }))
 }
 
@@ -85,7 +82,13 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'heroLeft',
     rows: 1,
     slots: [
-      { gridColumn: '1 / span 6', gridRow: '1', rotate: -3, size: 'lg', animation: 'left' },
+      {
+        gridColumn: '1 / span 6',
+        gridRow: '1',
+        rotate: -3,
+        size: 'lg',
+        animation: 'left',
+      },
     ],
   },
   // 2 — Asymmetric pair. Big left, mid bottom-right.
@@ -93,8 +96,20 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'pairAsym',
     rows: 2,
     slots: [
-      { gridColumn: '1 / span 5', gridRow: '1', rotate: -2, size: 'lg', animation: 'left' },
-      { gridColumn: '8 / span 4', gridRow: '2', rotate: 4, size: 'md', animation: 'right' },
+      {
+        gridColumn: '1 / span 5',
+        gridRow: '1',
+        rotate: -2,
+        size: 'lg',
+        animation: 'left',
+      },
+      {
+        gridColumn: '8 / span 4',
+        gridRow: '2',
+        rotate: 4,
+        size: 'md',
+        animation: 'right',
+      },
     ],
   },
   // 3 — Tiny pair, far edges. Two small studies at the sides with empty middle.
@@ -102,8 +117,20 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'tinyPair',
     rows: 1,
     slots: [
-      { gridColumn: '1 / span 3', gridRow: '1', rotate: -5, size: 'sm', animation: 'left' },
-      { gridColumn: '10 / span 3', gridRow: '1', rotate: 5, size: 'sm', animation: 'right' },
+      {
+        gridColumn: '1 / span 3',
+        gridRow: '1',
+        rotate: -5,
+        size: 'sm',
+        animation: 'left',
+      },
+      {
+        gridColumn: '10 / span 3',
+        gridRow: '1',
+        rotate: 5,
+        size: 'sm',
+        animation: 'right',
+      },
     ],
   },
   // 4 — Centerpiece. One large dead-center, generous whitespace.
@@ -111,7 +138,13 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'centerpiece',
     rows: 1,
     slots: [
-      { gridColumn: '4 / span 6', gridRow: '1', rotate: 1, size: 'lg', animation: 'rise' },
+      {
+        gridColumn: '4 / span 6',
+        gridRow: '1',
+        rotate: 1,
+        size: 'lg',
+        animation: 'rise',
+      },
     ],
   },
   // 5 — Diagonal cascade. Three sheets stepping across.
@@ -119,9 +152,27 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'diagonalCascade',
     rows: 3,
     slots: [
-      { gridColumn: '1 / span 4', gridRow: '1', rotate: -4, size: 'md', animation: 'left' },
-      { gridColumn: '5 / span 4', gridRow: '2', rotate: 2, size: 'sm', animation: 'rise' },
-      { gridColumn: '9 / span 4', gridRow: '3', rotate: -2, size: 'md', animation: 'right' },
+      {
+        gridColumn: '1 / span 4',
+        gridRow: '1',
+        rotate: -4,
+        size: 'md',
+        animation: 'left',
+      },
+      {
+        gridColumn: '5 / span 4',
+        gridRow: '2',
+        rotate: 2,
+        size: 'sm',
+        animation: 'rise',
+      },
+      {
+        gridColumn: '9 / span 4',
+        gridRow: '3',
+        rotate: -2,
+        size: 'md',
+        animation: 'right',
+      },
     ],
   },
   // 6 — Right edge bleed. A big sheet that runs off the right side.
@@ -129,7 +180,14 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'edgeRight',
     rows: 1,
     slots: [
-      { gridColumn: '7 / span 6', gridRow: '1', rotate: 4, nudgeX: 80, size: 'lg', animation: 'right' },
+      {
+        gridColumn: '7 / span 6',
+        gridRow: '1',
+        rotate: 4,
+        nudgeX: 80,
+        size: 'lg',
+        animation: 'right',
+      },
     ],
   },
   // 7 — Side pair right. Medium + small stacked on the right.
@@ -137,8 +195,20 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'sidePairRight',
     rows: 2,
     slots: [
-      { gridColumn: '8 / span 5', gridRow: '1', rotate: 3, size: 'md', animation: 'right' },
-      { gridColumn: '9 / span 3', gridRow: '2', rotate: -3, size: 'sm', animation: 'right' },
+      {
+        gridColumn: '8 / span 5',
+        gridRow: '1',
+        rotate: 3,
+        size: 'md',
+        animation: 'right',
+      },
+      {
+        gridColumn: '9 / span 3',
+        gridRow: '2',
+        rotate: -3,
+        size: 'sm',
+        animation: 'right',
+      },
     ],
   },
   // 8 — Lone left. A single small piece floating far left with vast emptiness.
@@ -146,7 +216,13 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'loneLeft',
     rows: 1,
     slots: [
-      { gridColumn: '1 / span 3', gridRow: '1', rotate: -4, size: 'sm', animation: 'left' },
+      {
+        gridColumn: '1 / span 3',
+        gridRow: '1',
+        rotate: -4,
+        size: 'sm',
+        animation: 'left',
+      },
     ],
   },
   // 9 — Asymmetric pair (mirror). Big right, mid bottom-left.
@@ -154,8 +230,20 @@ const COMP_TEMPLATES: CompTemplate[] = [
     name: 'pairAsymR',
     rows: 2,
     slots: [
-      { gridColumn: '8 / span 5', gridRow: '1', rotate: 3, size: 'lg', animation: 'right' },
-      { gridColumn: '1 / span 4', gridRow: '2', rotate: -4, size: 'md', animation: 'left' },
+      {
+        gridColumn: '8 / span 5',
+        gridRow: '1',
+        rotate: 3,
+        size: 'lg',
+        animation: 'right',
+      },
+      {
+        gridColumn: '1 / span 4',
+        gridRow: '2',
+        rotate: -4,
+        size: 'md',
+        animation: 'left',
+      },
     ],
   },
 ]
@@ -171,7 +259,12 @@ interface PlacedDrawing {
 }
 
 type PageBlock =
-  | { kind: 'comp'; template: CompTemplate; items: PlacedDrawing[]; idx: number }
+  | {
+      kind: 'comp'
+      template: CompTemplate
+      items: PlacedDrawing[]
+      idx: number
+    }
   | { kind: 'interlude'; decor: DecorType; side: 'left' | 'right' }
 
 /* Which drawings get an entry animation. Picked from a non-obvious
@@ -258,7 +351,13 @@ function Paper({
   )
 }
 
-function Interlude({ decor, side }: { decor: DecorType; side: 'left' | 'right' }) {
+function Interlude({
+  decor,
+  side,
+}: {
+  decor: DecorType
+  side: 'left' | 'right'
+}) {
   return (
     <div
       className={`${styles.interlude} ${styles[`interlude-${side}`]}`}
@@ -298,8 +397,8 @@ export default function DrawingTablePage() {
         <h1 className={styles.title}>Loose sheets.</h1>
         <p className={styles.lede}>
           A table-top view of the sketchbook. Drop new drawings into{' '}
-          <code>/public/img/drawing-table/&#123;large,medium,small&#125;/</code>
-          {' '}and they&rsquo;ll appear here.
+          <code>/public/img/drawing-table/&#123;large,medium,small&#125;/</code>{' '}
+          and they&rsquo;ll appear here.
         </p>
         <p className={styles.navHint}>
           <Link href="/drawing">↩ back to the proper drawing page</Link>
@@ -318,7 +417,13 @@ export default function DrawingTablePage() {
       <ScrollGallery>
         {blocks.map((block, i) => {
           if (block.kind === 'interlude') {
-            return <Interlude key={`int-${i}`} decor={block.decor} side={block.side} />
+            return (
+              <Interlude
+                key={`int-${i}`}
+                decor={block.decor}
+                side={block.side}
+              />
+            )
           }
           return (
             <section

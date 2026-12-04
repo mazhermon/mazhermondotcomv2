@@ -201,8 +201,19 @@
   position: relative;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #181818 0%, #181818 32%, #0a0a0a 33%, #181818 34%, #0a0a0a 60%, #181818 61%, #0a0a0a 82%);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(0, 0, 0, 0.7);
+  background: radial-gradient(
+    circle at 50% 50%,
+    #181818 0%,
+    #181818 32%,
+    #0a0a0a 33%,
+    #181818 34%,
+    #0a0a0a 60%,
+    #181818 61%,
+    #0a0a0a 82%
+  );
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    inset 0 0 22px rgba(0, 0, 0, 0.7);
 }
 
 .musicVinyl .disc::before {
@@ -309,11 +320,21 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 
-.musicMarquee .strip > div:nth-child(1) { transform: rotate(-1.6deg); }
-.musicMarquee .strip > div:nth-child(2) { transform: translateY(-6px) rotate(0.8deg); }
-.musicMarquee .strip > div:nth-child(3) { transform: translateY(4px) rotate(-0.4deg); }
-.musicMarquee .strip > div:nth-child(4) { transform: translateY(-2px) rotate(1.2deg); }
-.musicMarquee .strip > div:nth-child(5) { transform: translateY(8px) rotate(-1deg); }
+.musicMarquee .strip > div:nth-child(1) {
+  transform: rotate(-1.6deg);
+}
+.musicMarquee .strip > div:nth-child(2) {
+  transform: translateY(-6px) rotate(0.8deg);
+}
+.musicMarquee .strip > div:nth-child(3) {
+  transform: translateY(4px) rotate(-0.4deg);
+}
+.musicMarquee .strip > div:nth-child(4) {
+  transform: translateY(-2px) rotate(1.2deg);
+}
+.musicMarquee .strip > div:nth-child(5) {
+  transform: translateY(8px) rotate(-1deg);
+}
 
 .musicMarquee .strip img {
   width: 100%;
@@ -592,11 +613,27 @@
   display: block;
 }
 
-.mazGrid .equations span:nth-child(1) { color: rgba(244, 239, 226, 0.4); transform: translateX(2rem); }
-.mazGrid .equations span:nth-child(2) { color: rgba(244, 239, 226, 0.7); transform: translateX(0); }
-.mazGrid .equations span:nth-child(3) { color: #f4a93a; transform: translateX(-1rem); font-weight: 700; }
-.mazGrid .equations span:nth-child(4) { color: rgba(244, 239, 226, 0.55); transform: translateX(1.5rem); }
-.mazGrid .equations span:nth-child(5) { color: rgba(244, 239, 226, 0.3); transform: translateX(0.5rem); }
+.mazGrid .equations span:nth-child(1) {
+  color: rgba(244, 239, 226, 0.4);
+  transform: translateX(2rem);
+}
+.mazGrid .equations span:nth-child(2) {
+  color: rgba(244, 239, 226, 0.7);
+  transform: translateX(0);
+}
+.mazGrid .equations span:nth-child(3) {
+  color: #f4a93a;
+  transform: translateX(-1rem);
+  font-weight: 700;
+}
+.mazGrid .equations span:nth-child(4) {
+  color: rgba(244, 239, 226, 0.55);
+  transform: translateX(1.5rem);
+}
+.mazGrid .equations span:nth-child(5) {
+  color: rgba(244, 239, 226, 0.3);
+  transform: translateX(0.5rem);
+}
 
 .mazGrid .blurb {
   position: relative;
@@ -648,9 +685,24 @@
   color: #2a2620;
 }
 
-.drawPolaroid .f1 { top: 5%;  left: 8%;  transform: rotate(-7deg); z-index: 2; }
-.drawPolaroid .f2 { top: 32%; right: 6%; transform: rotate(5deg);  z-index: 1; }
-.drawPolaroid .f3 { bottom: 4%; left: 38%; transform: rotate(-2deg); z-index: 3; }
+.drawPolaroid .f1 {
+  top: 5%;
+  left: 8%;
+  transform: rotate(-7deg);
+  z-index: 2;
+}
+.drawPolaroid .f2 {
+  top: 32%;
+  right: 6%;
+  transform: rotate(5deg);
+  z-index: 1;
+}
+.drawPolaroid .f3 {
+  bottom: 4%;
+  left: 38%;
+  transform: rotate(-2deg);
+  z-index: 3;
+}
 
 .drawStream {
   background: #fbf6e9;
@@ -670,7 +722,10 @@
   padding-bottom: 1.2rem;
 }
 
-.drawStream .item:last-child { border-bottom: none; padding-bottom: 0; }
+.drawStream .item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
 
 .drawStream .date {
   font-family: 'Special Elite', monospace;
@@ -725,8 +780,23 @@
   filter: grayscale(0.2) contrast(1.05);
 }
 
-.drawWall .w1 { grid-column: span 4; grid-row: span 4; }
-.drawWall .w2 { grid-column: span 2; grid-row: span 2; }
-.drawWall .w3 { grid-column: span 2; grid-row: span 2; }
-.drawWall .w4 { grid-column: span 3; grid-row: span 2; }
-.drawWall .w5 { grid-column: span 3; grid-row: span 2; }
+.drawWall .w1 {
+  grid-column: span 4;
+  grid-row: span 4;
+}
+.drawWall .w2 {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.drawWall .w3 {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.drawWall .w4 {
+  grid-column: span 3;
+  grid-row: span 2;
+}
+.drawWall .w5 {
+  grid-column: span 3;
+  grid-row: span 2;
+}

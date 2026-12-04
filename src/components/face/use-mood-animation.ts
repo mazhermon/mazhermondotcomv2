@@ -14,7 +14,11 @@ interface UseMoodAnimationOptions {
   reducedMotion: boolean
 }
 
-export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodAnimationOptions) {
+export function useMoodAnimation({
+  containerRef,
+  mood,
+  reducedMotion,
+}: UseMoodAnimationOptions) {
   useGSAP(
     () => {
       const container = containerRef.current
@@ -50,12 +54,21 @@ export function useMoodAnimation({ containerRef, mood, reducedMotion }: UseMoodA
       if (reducedMotion) {
         if (browGroup) gsap.set(browGroup, { y: t.browGroupTranslateY })
         leftPaths.forEach((el) =>
-          gsap.set(el, { rotation: t.left.rotate, y: t.left.translateY, transformOrigin: '50% 50%' }),
+          gsap.set(el, {
+            rotation: t.left.rotate,
+            y: t.left.translateY,
+            transformOrigin: '50% 50%',
+          }),
         )
         rightPaths.forEach((el) =>
-          gsap.set(el, { rotation: t.right.rotate, y: t.right.translateY, transformOrigin: '50% 50%' }),
+          gsap.set(el, {
+            rotation: t.right.rotate,
+            y: t.right.translateY,
+            transformOrigin: '50% 50%',
+          }),
         )
-        if (mouth) gsap.set(mouth, { scaleY: mouthScaleY, transformOrigin: '50% 50%' })
+        if (mouth)
+          gsap.set(mouth, { scaleY: mouthScaleY, transformOrigin: '50% 50%' })
       } else {
         if (browGroup) {
           gsap.to(browGroup, {

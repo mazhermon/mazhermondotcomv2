@@ -43,7 +43,10 @@ describe('security headers', () => {
   it('only allows the two music players to be framed', async () => {
     const p = csp((await headersFor())['Content-Security-Policy'])
     expect(p['frame-src']).toEqual(
-      expect.arrayContaining(['https://w.soundcloud.com', 'https://bandcamp.com']),
+      expect.arrayContaining([
+        'https://w.soundcloud.com',
+        'https://bandcamp.com',
+      ]),
     )
     expect(p['frame-src']).not.toContain('*')
   })

@@ -15,7 +15,8 @@ describe('buildGrid', () => {
 
   it('keeps every note in one scale, so any combination is consonant', () => {
     for (const row of grid) {
-      for (const cell of row) expect(A_MINOR_PENT.has(cell.midi % 12)).toBe(true)
+      for (const cell of row)
+        expect(A_MINOR_PENT.has(cell.midi % 12)).toBe(true)
     }
   })
 

@@ -12,7 +12,9 @@ function Harness() {
   )
 }
 function GateProbe() {
-  return <span data-testid="gate-enabled">{String(useAudioGate().enabled)}</span>
+  return (
+    <span data-testid="gate-enabled">{String(useAudioGate().enabled)}</span>
+  )
 }
 
 describe('SoundNudge', () => {
@@ -30,7 +32,10 @@ describe('SoundNudge', () => {
     act(() => vi.advanceTimersByTime(3000))
     expect(screen.queryByRole('dialog')).toBeNull()
     act(() => {
-      Object.defineProperty(window, 'scrollY', { value: 400, configurable: true })
+      Object.defineProperty(window, 'scrollY', {
+        value: 400,
+        configurable: true,
+      })
       window.dispatchEvent(new Event('scroll'))
     })
     expect(screen.getByRole('dialog')).toBeInTheDocument()

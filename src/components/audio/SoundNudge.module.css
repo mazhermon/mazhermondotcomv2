@@ -9,7 +9,8 @@
   border: 2px solid var(--ink, #1a1814);
   box-shadow: 6px 6px 0 rgba(26, 24, 20, 0.16);
   padding: 1rem 1.1rem 1.1rem;
-  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
+  font-family:
+    var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
   animation: nudgeIn 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 

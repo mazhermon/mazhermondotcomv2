@@ -37,18 +37,19 @@ class MockIntersectionObserver {
     this.elements.clear()
   }
 }
-;(globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver =
+;(
+  globalThis as unknown as { IntersectionObserver: unknown }
+).IntersectionObserver =
   MockIntersectionObserver as unknown as typeof IntersectionObserver
-;(globalThis as unknown as { __triggerIntersect: unknown }).__triggerIntersect = (
-  el: Element,
-  isIntersecting: boolean,
-) => {
-  for (const inst of MockIntersectionObserver.instances) {
-    if (inst.elements.has(el)) {
-      inst.callback([{ target: el, isIntersecting }])
+;(globalThis as unknown as { __triggerIntersect: unknown }).__triggerIntersect =
+  (el: Element, isIntersecting: boolean) => {
+    for (const inst of MockIntersectionObserver.instances) {
+      if (inst.elements.has(el)) {
+        inst.callback([{ target: el, isIntersecting }])
+      }
     }
   }
-}
-;(globalThis as unknown as { __resetIntersect: unknown }).__resetIntersect = () => {
-  MockIntersectionObserver.instances = []
-}
+;(globalThis as unknown as { __resetIntersect: unknown }).__resetIntersect =
+  () => {
+    MockIntersectionObserver.instances = []
+  }

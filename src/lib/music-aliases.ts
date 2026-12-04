@@ -59,22 +59,61 @@ export const ALIAS_LINKS: Partial<Record<AliasName, AliasLinks>> = {
 
 /** URL fragment for an alias panel on /music, e.g. "roy-g-and-the-bivinators". */
 export function aliasSlug(alias: AliasName): string {
-  return alias.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return alias
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
 }
 
 /** Release artwork shown in the /music header, newest first within each
  *  alias. Files live in /public/img/music/covers (from each Bandcamp page). */
 export const COVERS: { file: string; title: string; alias: AliasName }[] = [
-  { file: '9cups-catching-a-feeling', title: 'Catching a Feeling', alias: '9cups' },
-  { file: '9cups-work-set-you-free', title: 'Work (Set You Free)', alias: '9cups' },
+  {
+    file: '9cups-catching-a-feeling',
+    title: 'Catching a Feeling',
+    alias: '9cups',
+  },
+  {
+    file: '9cups-work-set-you-free',
+    title: 'Work (Set You Free)',
+    alias: '9cups',
+  },
   { file: '9cups-your-love', title: 'Your Love', alias: '9cups' },
   { file: '9cups-and-it-goes-like', title: 'And It Goes Like', alias: '9cups' },
   { file: 'western-dip-warm-ups', title: 'Warm Ups', alias: 'Western Dip' },
-  { file: 'felix-fielding-golden-line', title: 'Golden Line', alias: 'Felix Fielding' },
-  { file: 'felix-fielding-not-fly-but', title: 'Not Fly But', alias: 'Felix Fielding' },
-  { file: 'royg-how-many-ways', title: 'How Many Ways', alias: 'Roy G and the BIVinators' },
-  { file: 'royg-golden-fresh-one', title: 'Golden Fresh One', alias: 'Roy G and the BIVinators' },
-  { file: 'royg-the-rainbow-throw', title: 'The Rainbow Throw', alias: 'Roy G and the BIVinators' },
-  { file: 'royg-save-the-whale', title: 'Save The Whale', alias: 'Roy G and the BIVinators' },
-  { file: 'royg-for-the-people', title: 'For The People', alias: 'Roy G and the BIVinators' },
+  {
+    file: 'felix-fielding-golden-line',
+    title: 'Golden Line',
+    alias: 'Felix Fielding',
+  },
+  {
+    file: 'felix-fielding-not-fly-but',
+    title: 'Not Fly But',
+    alias: 'Felix Fielding',
+  },
+  {
+    file: 'royg-how-many-ways',
+    title: 'How Many Ways',
+    alias: 'Roy G and the BIVinators',
+  },
+  {
+    file: 'royg-golden-fresh-one',
+    title: 'Golden Fresh One',
+    alias: 'Roy G and the BIVinators',
+  },
+  {
+    file: 'royg-the-rainbow-throw',
+    title: 'The Rainbow Throw',
+    alias: 'Roy G and the BIVinators',
+  },
+  {
+    file: 'royg-save-the-whale',
+    title: 'Save The Whale',
+    alias: 'Roy G and the BIVinators',
+  },
+  {
+    file: 'royg-for-the-people',
+    title: 'For The People',
+    alias: 'Roy G and the BIVinators',
+  },
 ]

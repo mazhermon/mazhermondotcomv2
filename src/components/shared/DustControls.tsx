@@ -14,9 +14,18 @@ interface DustControlsProps {
   onChange: (next: DustSettings) => void
 }
 
-export default function DustControls({ threeD, value, onChange }: DustControlsProps) {
+export default function DustControls({
+  threeD,
+  value,
+  onChange,
+}: DustControlsProps) {
   const radiusBounds = threeD
-    ? { min: 0.006, max: 0.04, step: 0.001, format: (n: number) => n.toFixed(3) }
+    ? {
+        min: 0.006,
+        max: 0.04,
+        step: 0.001,
+        format: (n: number) => n.toFixed(3),
+      }
     : { min: 0.4, max: 3, step: 0.1, format: (n: number) => n.toFixed(1) }
 
   return (
@@ -29,7 +38,9 @@ export default function DustControls({ threeD, value, onChange }: DustControlsPr
           max={12000}
           step={250}
           value={value.count}
-          onChange={(e) => onChange({ ...value, count: Number(e.target.value) })}
+          onChange={(e) =>
+            onChange({ ...value, count: Number(e.target.value) })
+          }
         />
         <span className={styles.value}>{value.count.toLocaleString()}</span>
       </label>
@@ -41,9 +52,13 @@ export default function DustControls({ threeD, value, onChange }: DustControlsPr
           max={radiusBounds.max}
           step={radiusBounds.step}
           value={value.radius}
-          onChange={(e) => onChange({ ...value, radius: Number(e.target.value) })}
+          onChange={(e) =>
+            onChange({ ...value, radius: Number(e.target.value) })
+          }
         />
-        <span className={styles.value}>{radiusBounds.format(value.radius)}</span>
+        <span className={styles.value}>
+          {radiusBounds.format(value.radius)}
+        </span>
       </label>
     </div>
   )

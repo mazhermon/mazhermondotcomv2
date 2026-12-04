@@ -21,7 +21,11 @@ describe('MazmaticsPage', () => {
 
   it('still names both Mazmatics projects distinctly', () => {
     const { getAllByText } = render(<MazmaticsPage />)
-    expect(getAllByText(/Visit mazmatics\.com/).length).toBeGreaterThanOrEqual(1)
-    expect(getAllByText(/nzstats\.mazmatics\.com/).length).toBeGreaterThanOrEqual(1)
+    expect(getAllByText(/Visit mazmatics\.com/).length).toBeGreaterThanOrEqual(
+      1,
+    )
+    expect(
+      getAllByText(/nzstats\.mazmatics\.com/).length,
+    ).toBeGreaterThanOrEqual(1)
   })
 })

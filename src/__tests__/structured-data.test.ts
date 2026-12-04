@@ -55,7 +55,8 @@ describe('page entities all point back to the one Person', () => {
 
   it('omits sameAs rather than emitting an empty list', () => {
     for (const g of graphOf(MUSIC_GROUPS)) {
-      if ('sameAs' in g) expect((g.sameAs as string[]).length).toBeGreaterThan(0)
+      if ('sameAs' in g)
+        expect((g.sameAs as string[]).length).toBeGreaterThan(0)
     }
   })
 
@@ -66,9 +67,11 @@ describe('page entities all point back to the one Person', () => {
     for (const a of apps) {
       expect(a['@type']).toBe('WebApplication')
       expect(a.author).toEqual({ '@id': PERSON_ID })
-      expect(['EducationalApplication', 'MultimediaApplication', 'WebApplication']).toContain(
-        a.applicationCategory,
-      )
+      expect([
+        'EducationalApplication',
+        'MultimediaApplication',
+        'WebApplication',
+      ]).toContain(a.applicationCategory)
     }
   })
 })

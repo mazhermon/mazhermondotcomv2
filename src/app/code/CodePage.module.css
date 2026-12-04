@@ -7,7 +7,12 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
+  --ink-soft: rgba(
+    26,
+    24,
+    20,
+    0.68
+  ); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -21,8 +26,8 @@
   background: var(--bone);
   color: var(--ink);
   min-height: 100dvh;
-  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui,
-    sans-serif;
+  font-family:
+    var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
   display: flex;
   flex-direction: column;
 }
@@ -217,7 +222,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .soundToggle:hover,
@@ -488,7 +496,10 @@
   text-transform: uppercase;
   color: var(--ink-soft);
   cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
 }
 
 .filterChip:hover,
@@ -526,10 +537,19 @@
       'year body link'
       '. status .';
   }
-  .projectYear { grid-area: year; }
-  .projectBody { grid-area: body; }
-  .projectStatus { grid-area: status; }
-  .projectLink, .projectLinkPlaceholder { grid-area: link; }
+  .projectYear {
+    grid-area: year;
+  }
+  .projectBody {
+    grid-area: body;
+  }
+  .projectStatus {
+    grid-area: status;
+  }
+  .projectLink,
+  .projectLinkPlaceholder {
+    grid-area: link;
+  }
 }
 
 .projectYear {
@@ -595,10 +615,18 @@
   padding-top: 0.3rem;
 }
 
-.status-wip { color: var(--ink-soft); }
-.status-live { color: #157a40; } /* darkened green ~5:1 on paper (was #1a8a4a/4.2:1) */
-.status-archive { color: var(--ink-soft); }
-.status-upcoming { color: var(--ink-soft); }
+.status-wip {
+  color: var(--ink-soft);
+}
+.status-live {
+  color: #157a40;
+} /* darkened green ~5:1 on paper (was #1a8a4a/4.2:1) */
+.status-archive {
+  color: var(--ink-soft);
+}
+.status-upcoming {
+  color: var(--ink-soft);
+}
 
 .projectLink {
   display: inline-flex;
@@ -611,7 +639,10 @@
   color: var(--ink);
   text-decoration: none;
   border: 1px solid var(--ink);
-  transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .projectLink:hover,
@@ -653,7 +684,9 @@
   display: inline-flex;
   gap: 0.6rem;
   align-items: center;
-  transition: color 0.18s ease, gap 0.18s ease;
+  transition:
+    color 0.18s ease,
+    gap 0.18s ease;
 }
 
 .backLink:hover,

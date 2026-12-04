@@ -16,12 +16,11 @@ export default function FaceParticles3DExplorer() {
         <span className={styles.eyebrow}>§ explore — face particles · 3d</span>
         <h1 className={styles.title}>Face from particles, in space.</h1>
         <p className={styles.lede}>
-          Same rasterised target pool as the 2D version. Each particle is
-          an instanced sphere coloured by its source pixel. Depth is
-          assigned per region by looking at the pixel colour — hair and
-          shirt sit back, glasses pull forward — so the face has real
-          thickness. Drag to rotate (clamped to ±30°). Click inside the
-          canvas to push particles away.
+          Same rasterised target pool as the 2D version. Each particle is an
+          instanced sphere coloured by its source pixel. Depth is assigned per
+          region by looking at the pixel colour — hair and shirt sit back,
+          glasses pull forward — so the face has real thickness. Drag to rotate
+          (clamped to ±30°). Click inside the canvas to push particles away.
         </p>
       </header>
 

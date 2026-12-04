@@ -29,8 +29,8 @@ export default function MusicBand({ theme }: MusicBandProps) {
         </h2>
         <div className={styles.bottom}>
           <p className={styles.blurb}>
-            Aliases I record under and the projects behind each name. Mostly slow,
-            often loud — sometimes both at once.
+            Aliases I record under and the projects behind each name. Mostly
+            slow, often loud — sometimes both at once.
           </p>
           <dl className={styles.credits}>
             <dt>Now</dt>

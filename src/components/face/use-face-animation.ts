@@ -8,7 +8,6 @@ import type { ColourScheme } from '@/lib/types'
 
 gsap.registerPlugin(useGSAP)
 
-
 /* Palette stagger groups — each step pops one face group and tweens a
  * slice of the palette CSS variables. Mood-preset path uses this sequence
  * so the recolour reads as a ripple of "pops" rather than a snap. */
@@ -22,7 +21,10 @@ const STAGGER_GROUPS: {
   },
   {
     group: 'rest_face',
-    vars: (s) => ({ '--face-shadow-1': s.shadow[0], '--face-shadow-3': s.shadow[2] }),
+    vars: (s) => ({
+      '--face-shadow-1': s.shadow[0],
+      '--face-shadow-3': s.shadow[2],
+    }),
   },
   {
     group: 'hair',
@@ -156,9 +158,19 @@ export function useFaceAnimation({
       const hero = heroRef?.current
       if (hero) {
         const heroCs = getComputedStyle(hero)
-        const heroBg = hero.style.getPropertyValue('--hero-bg').trim() || heroCs.getPropertyValue('--hero-bg').trim()
+        const heroBg =
+          hero.style.getPropertyValue('--hero-bg').trim() ||
+          heroCs.getPropertyValue('--hero-bg').trim()
         if (heroBg) hero.style.setProperty('--hero-bg', heroBg)
-        tl.to(hero, { '--hero-bg': scheme.background, duration: tweenDur, ease: 'power2.inOut' }, 0)
+        tl.to(
+          hero,
+          {
+            '--hero-bg': scheme.background,
+            duration: tweenDur,
+            ease: 'power2.inOut',
+          },
+          0,
+        )
       }
 
       return STAGGER_GROUPS.length * stride + tweenDur
@@ -167,29 +179,32 @@ export function useFaceAnimation({
   )
 
   // contextSafe wraps an event handler, not render-time code — refs are only read on invocation
-  // eslint-disable-next-line react-hooks/refs
-  const triggerFlip = contextSafe((targetIndex?: number, options?: TriggerSchemeOptions) => {
-    if (isAnimatingRef.current) return
-    isAnimatingRef.current = true
+  const triggerFlip = contextSafe(
+    // eslint-disable-next-line react-hooks/refs
+    (targetIndex?: number, options?: TriggerSchemeOptions) => {
+      if (isAnimatingRef.current) return
+      isAnimatingRef.current = true
 
-    const nextIndex = targetIndex ?? getNextSchemeIndex(colourIndexRef.current)
-    const nextScheme = COLOUR_SCHEMES[nextIndex]
-    const snap = options?.snap ?? false
+      const nextIndex =
+        targetIndex ?? getNextSchemeIndex(colourIndexRef.current)
+      const nextScheme = COLOUR_SCHEMES[nextIndex]
+      const snap = options?.snap ?? false
 
-    if (reducedMotion || snap) {
-      applyColourScheme(nextScheme)
+      if (reducedMotion || snap) {
+        applyColourScheme(nextScheme)
+        colourIndexRef.current = nextIndex
+        isAnimatingRef.current = false
+        return 0
+      }
+
+      const totalDur = applyColourSchemeAnimated(nextScheme)
       colourIndexRef.current = nextIndex
-      isAnimatingRef.current = false
-      return 0
-    }
-
-    const totalDur = applyColourSchemeAnimated(nextScheme)
-    colourIndexRef.current = nextIndex
-    gsap.delayedCall(totalDur, () => {
-      isAnimatingRef.current = false
-    })
-    return totalDur
-  })
+      gsap.delayedCall(totalDur, () => {
+        isAnimatingRef.current = false
+      })
+      return totalDur
+    },
+  )
 
   return {
     triggerFlip,

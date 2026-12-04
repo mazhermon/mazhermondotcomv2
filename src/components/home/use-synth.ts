@@ -278,7 +278,18 @@ export interface GridCell {
 }
 
 const NOTE_NAMES = [
-  'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B',
+  'C',
+  'C#',
+  'D',
+  'D#',
+  'E',
+  'F',
+  'F#',
+  'G',
+  'G#',
+  'A',
+  'A#',
+  'B',
 ]
 
 function midiToFreq(midi: number): number {
@@ -294,7 +305,9 @@ function midiToName(midi: number): string {
 /** MIDI note of the nth step up a minor-pentatonic scale from `rootMidi`. */
 export function pentatonicStep(rootMidi: number, step: number): number {
   const n = PENTATONIC_MINOR_DEGREES.length
-  return rootMidi + PENTATONIC_MINOR_DEGREES[step % n] + Math.floor(step / n) * 12
+  return (
+    rootMidi + PENTATONIC_MINOR_DEGREES[step % n] + Math.floor(step / n) * 12
+  )
 }
 
 export function buildGrid({

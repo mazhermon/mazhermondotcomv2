@@ -148,7 +148,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
   margin-top: 0.5rem;
   box-shadow: 0 6px 0 var(--maz-accent-deep);
 }

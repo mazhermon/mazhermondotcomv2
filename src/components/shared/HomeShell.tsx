@@ -62,7 +62,11 @@ export default function HomeShell({ drawings = [] }: HomeShellProps = {}) {
     (next: 'sketch' | 'particles2d' | 'particles3d') => {
       setView(next)
       const label =
-        next === 'sketch' ? 'sketch face' : next === 'particles2d' ? 'dotty face' : 'spacey face'
+        next === 'sketch'
+          ? 'sketch face'
+          : next === 'particles2d'
+            ? 'dotty face'
+            : 'spacey face'
       announce(`Face switched to ${label}`)
     },
     [announce],

@@ -13,7 +13,12 @@
   --paper: #fafaf6;
   --ink: #1a1814;
   --ink-deep: #0f0d09;
-  --ink-soft: rgba(26, 24, 20, 0.68); /* a11y AA: ~5.3:1 on stone (worst light tone) */
+  --ink-soft: rgba(
+    26,
+    24,
+    20,
+    0.68
+  ); /* a11y AA: ~5.3:1 on stone (worst light tone) */
   --ink-faint: rgba(26, 24, 20, 0.18);
   --rule: rgba(26, 24, 20, 0.14);
 
@@ -32,8 +37,8 @@
   background: var(--bone);
   color: var(--ink);
   min-height: 100dvh;
-  font-family: var(--font-bricolage), 'Bricolage Grotesque', system-ui,
-    sans-serif;
+  font-family:
+    var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
 }
 
 /* ── Shared primitives ───────────────────────────────────── */
@@ -322,7 +327,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .moodButton:hover {

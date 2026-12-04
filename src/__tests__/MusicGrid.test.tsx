@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AudioGateProvider, useAudioGate } from '@/components/audio/AudioGate'
 import MusicGrid from '@/components/home/MusicGrid'
@@ -38,7 +45,14 @@ class FakeAudioContext {
     return { ...node(), buffer: null }
   }
   createDynamicsCompressor() {
-    return { ...node(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }
+    return {
+      ...node(),
+      threshold: param(),
+      knee: param(),
+      ratio: param(),
+      attack: param(),
+      release: param(),
+    }
   }
   createBuffer(_ch: number, length: number) {
     return { getChannelData: () => new Float32Array(length) }
@@ -48,7 +62,8 @@ class FakeAudioContext {
       ...node(),
       type: '',
       frequency: param(),
-      start: (t: number) => played.push({ freq: osc.frequency.value, start: t }),
+      start: (t: number) =>
+        played.push({ freq: osc.frequency.value, start: t }),
       stop: vi.fn(),
     }
     return osc
@@ -155,7 +170,9 @@ describe('MusicGrid interaction', () => {
     renderGrid()
     const clear = screen.getByRole('button', { name: 'Clear' })
     fireEvent.click(clear)
-    expect(screen.queryAllByRole('gridcell', { selected: true })).toHaveLength(0)
+    expect(screen.queryAllByRole('gridcell', { selected: true })).toHaveLength(
+      0,
+    )
     expect(clear).toBeDisabled()
   })
 })
@@ -165,7 +182,10 @@ describe('MusicGrid sequencer', () => {
     renderGrid(false)
     fireEvent.click(screen.getByRole('button', { name: /play loop/i }))
     expect(screen.getByTestId('sound').textContent).toBe('true')
-    expect(screen.getByRole('button', { name: /stop/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /stop/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
 
     // Run the audio clock for one bar (8 eighth notes at 104 bpm ≈ 2.3 s).
     for (let i = 0; i < 100; i++) {
@@ -173,10 +193,14 @@ describe('MusicGrid sequencer', () => {
       act(() => vi.advanceTimersByTime(25))
     }
     // The starter loop has 10 squares; one pass through the bar plays each once.
-    const firstBar = notesPlayed().filter((n) => n.start < 0.05 + (60 / 104 / 2) * 8 - 1e-6)
+    const firstBar = notesPlayed().filter(
+      (n) => n.start < 0.05 + (60 / 104 / 2) * 8 - 1e-6,
+    )
     expect(firstBar).toHaveLength(10)
     // Column 1 is a root + fifth: A3 and E4, together on the first step.
-    const step1 = firstBar.filter((n) => n.start === firstBar[0].start).map((n) => Math.round(n.freq))
+    const step1 = firstBar
+      .filter((n) => n.start === firstBar[0].start)
+      .map((n) => Math.round(n.freq))
     expect(step1.sort((a, b) => a - b)).toEqual([220, 330])
   })
 
@@ -194,22 +218,34 @@ describe('MusicGrid sequencer', () => {
 describe('MusicGrid synth controls', () => {
   it('labels each slider with its current value', () => {
     renderGrid()
-    expect(screen.getByRole('slider', { name: 'TEMPO: 104 bpm' })).toBeInTheDocument()
-    expect(screen.getByRole('slider', { name: 'CUTOFF: 1.4kHz' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('slider', { name: 'TEMPO: 104 bpm' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('slider', { name: 'CUTOFF: 1.4kHz' }),
+    ).toBeInTheDocument()
   })
 
   it('maps the log-scale cutoff slider back to Hz', () => {
     renderGrid()
     const cutoff = screen.getByRole('slider', { name: /^CUTOFF/ })
     fireEvent.change(cutoff, { target: { value: '0' } })
-    expect(screen.getByRole('slider', { name: 'CUTOFF: 80Hz' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('slider', { name: 'CUTOFF: 80Hz' }),
+    ).toBeInTheDocument()
     fireEvent.change(cutoff, { target: { value: '1' } })
-    expect(screen.getByRole('slider', { name: 'CUTOFF: 18.0kHz' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('slider', { name: 'CUTOFF: 18.0kHz' }),
+    ).toBeInTheDocument()
   })
 
   it('changes tempo', () => {
     renderGrid()
-    fireEvent.change(screen.getByRole('slider', { name: /^TEMPO/ }), { target: { value: '120' } })
-    expect(screen.getByRole('slider', { name: 'TEMPO: 120 bpm' })).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('slider', { name: /^TEMPO/ }), {
+      target: { value: '120' },
+    })
+    expect(
+      screen.getByRole('slider', { name: 'TEMPO: 120 bpm' }),
+    ).toBeInTheDocument()
   })
 })

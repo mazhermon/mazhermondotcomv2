@@ -83,10 +83,14 @@
   cursor: pointer;
   padding: 0.45em 0.95em;
   border-radius: 999px;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.moodBarBtn:hover { background: rgba(27, 27, 31, 0.05); }
+.moodBarBtn:hover {
+  background: rgba(27, 27, 31, 0.05);
+}
 
 .moodBarBtn[aria-pressed='true'] {
   background: var(--ink);
@@ -140,7 +144,12 @@
   border: 1px solid rgba(27, 27, 31, 0.1);
 }
 
-@media (max-width: 800px) { .canvas { aspect-ratio: 4 / 5; min-height: 0; } }
+@media (max-width: 800px) {
+  .canvas {
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+  }
+}
 
 /* ════════════ shared editorial primitives ════════════ */
 
@@ -187,8 +196,12 @@
   font-size: 0.7rem;
 }
 
-.e1Ornament::before { left: -1.4em; }
-.e1Ornament::after { right: -1.4em; }
+.e1Ornament::before {
+  left: -1.4em;
+}
+.e1Ornament::after {
+  right: -1.4em;
+}
 
 .e1Preamble {
   font-family: var(--font-dm-serif), serif;
@@ -254,7 +267,9 @@
   padding-left: 1.1rem;
 }
 
-.e2HeaderRight { opacity: 0.6; }
+.e2HeaderRight {
+  opacity: 0.6;
+}
 
 .e2Body {
   padding-left: 1.1rem;
@@ -419,11 +434,17 @@
   font-size: clamp(1rem, 1.5vw, 1.2rem);
 }
 
-.e4AttrDash { color: rgba(28, 27, 28, 0.5); }
+.e4AttrDash {
+  color: rgba(28, 27, 28, 0.5);
+}
 
-.e4AttrName { font-weight: 700; }
+.e4AttrName {
+  font-weight: 700;
+}
 
-.e4AttrPrefix { color: rgba(28, 27, 28, 0.65); }
+.e4AttrPrefix {
+  color: rgba(28, 27, 28, 0.65);
+}
 
 .e4Word {
   font-size: clamp(1.4rem, 2.5vw, 2rem);
@@ -526,7 +547,11 @@
   text-transform: uppercase;
 }
 
-.e6CellLabel { opacity: 0.55; font-size: 0.55rem; letter-spacing: 0.32em; }
+.e6CellLabel {
+  opacity: 0.55;
+  font-size: 0.55rem;
+  letter-spacing: 0.32em;
+}
 
 .e6Feature {
   grid-column: 1 / -1;
@@ -742,12 +767,27 @@
   align-items: center;
 }
 
-.e9Date { opacity: 0.65; font-size: 0.7rem; letter-spacing: 0.28em; }
-.e9RowFeature .e9Date { opacity: 0.85; }
-.e9Time { font-size: 0.7rem; letter-spacing: 0.28em; opacity: 0.5; }
-.e9RowFeature .e9Time { opacity: 0.8; }
+.e9Date {
+  opacity: 0.65;
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+}
+.e9RowFeature .e9Date {
+  opacity: 0.85;
+}
+.e9Time {
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  opacity: 0.5;
+}
+.e9RowFeature .e9Time {
+  opacity: 0.8;
+}
 
-.e9Slug { font-size: 0.75rem; letter-spacing: 0.06em; }
+.e9Slug {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
 
 .e9Word {
   font-size: clamp(1.5rem, 3vw, 2.25rem);
@@ -833,9 +873,15 @@
   align-items: baseline;
 }
 
-.e10Asterisk { font-family: var(--font-dm-serif), serif; color: var(--accent); }
+.e10Asterisk {
+  font-family: var(--font-dm-serif), serif;
+  color: var(--accent);
+}
 
-.e10FootnoteLabel { font-style: italic; opacity: 0.65; }
+.e10FootnoteLabel {
+  font-style: italic;
+  opacity: 0.65;
+}
 
 .e10Word {
   font-size: 1rem;

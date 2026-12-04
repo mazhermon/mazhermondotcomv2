@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { clampPupilOffset, useMouseTracking } from '@/components/face/use-mouse-tracking'
+import {
+  clampPupilOffset,
+  useMouseTracking,
+} from '@/components/face/use-mouse-tracking'
 
 describe('clampPupilOffset', () => {
   it('returns zero offset when cursor is at eye centre', () => {
@@ -56,8 +59,14 @@ describe('useMouseTracking — lockPupils', () => {
       }),
     )
 
-    const leftCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-    const rightCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    const leftCircle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    )
+    const rightCircle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    )
     result.current.leftPupilRef.current = leftCircle as unknown as SVGElement
     result.current.rightPupilRef.current = rightCircle as unknown as SVGElement
 
@@ -86,16 +95,23 @@ describe('useMouseTracking — lockPupils', () => {
       }),
     )
 
-    const leftCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    const leftCircle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    )
     result.current.leftPupilRef.current = leftCircle as unknown as SVGElement
 
     // Lock pupils to position (2, -3)
-    act(() => { result.current.lockPupils(2, -3, 5000) })
+    act(() => {
+      result.current.lockPupils(2, -3, 5000)
+    })
     expect(leftCircle.getAttribute('transform')).toBe('translate(2, -3)')
 
     // Simulate a mousemove — should be ignored while locked
     act(() => {
-      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 0, clientY: 0, bubbles: true }))
+      document.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: 0, clientY: 0, bubbles: true }),
+      )
     })
     // Transform should still be the locked position, not reset to 0,0
     expect(leftCircle.getAttribute('transform')).toBe('translate(2, -3)')
@@ -117,8 +133,14 @@ describe('useMouseTracking — lockPupils', () => {
       }),
     )
 
-    const leftCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-    const rightCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    const leftCircle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    )
+    const rightCircle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    )
     result.current.leftPupilRef.current = leftCircle as unknown as SVGElement
     result.current.rightPupilRef.current = rightCircle as unknown as SVGElement
 
@@ -147,23 +169,38 @@ describe('useMouseTracking — lockPupils', () => {
       }),
     )
 
-    const leftCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    const leftCircle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle',
+    )
     result.current.leftPupilRef.current = leftCircle as unknown as SVGElement
 
-    act(() => { result.current.lockPupils(2, -3, 5000) })
+    act(() => {
+      result.current.lockPupils(2, -3, 5000)
+    })
 
     // Advance past the lock duration
-    act(() => { vi.advanceTimersByTime(5001) })
+    act(() => {
+      vi.advanceTimersByTime(5001)
+    })
 
     // Now a mousemove should update the position
     act(() => {
-      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 172, clientY: 169, bubbles: true }))
+      document.dispatchEvent(
+        new MouseEvent('mousemove', {
+          clientX: 172,
+          clientY: 169,
+          bubbles: true,
+        }),
+      )
     })
     // After mouse event the transform should no longer be the locked value
     // (exact value depends on RAF which isn't real, so just verify the lock is released)
     // We can't easily assert the new transform without a real RAF; assert lock was cleared instead
     // by calling lockPupils again and then immediately locking to a different position
-    act(() => { result.current.lockPupils(0, 0, 5000) })
+    act(() => {
+      result.current.lockPupils(0, 0, 5000)
+    })
     expect(leftCircle.getAttribute('transform')).toBe('translate(0, 0)')
 
     document.body.removeChild(svgEl)

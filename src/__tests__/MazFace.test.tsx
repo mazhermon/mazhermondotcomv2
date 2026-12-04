@@ -16,7 +16,11 @@ vi.mock('@/components/face/use-face-animation', () => ({
   }),
 }))
 vi.mock('@/components/face/use-mouse-tracking', () => ({
-  useMouseTracking: () => ({ leftPupilRef: { current: null }, rightPupilRef: { current: null }, lockPupils: vi.fn() }),
+  useMouseTracking: () => ({
+    leftPupilRef: { current: null },
+    rightPupilRef: { current: null },
+    lockPupils: vi.fn(),
+  }),
 }))
 vi.mock('@/components/face/use-mood-animation', () => ({
   useMoodAnimation: vi.fn(),

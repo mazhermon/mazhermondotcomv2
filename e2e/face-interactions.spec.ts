@@ -8,9 +8,12 @@ const MOODS = ['happy', 'sad', 'grumpy', 'thinking'] as const
 type Mood = (typeof MOODS)[number]
 const next = (m: Mood): Mood => MOODS[(MOODS.indexOf(m) + 1) % MOODS.length]
 
-const face = (page: Page) => page.getByRole('group', { name: /Interactive face illustration/ })
-const eyes = (page: Page) => page.getByRole('button', { name: 'Change face expression' })
-const cheeks = (page: Page) => page.getByRole('button', { name: 'Change colour scheme' })
+const face = (page: Page) =>
+  page.getByRole('group', { name: /Interactive face illustration/ })
+const eyes = (page: Page) =>
+  page.getByRole('button', { name: 'Change face expression' })
+const cheeks = (page: Page) =>
+  page.getByRole('button', { name: 'Change colour scheme' })
 const announcer = (page: Page) => page.locator('#face-announcer')
 
 async function currentMood(page: Page): Promise<Mood> {
@@ -28,16 +31,22 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Face interactions', () => {
-  test('clicking the eyes moves to the next expression and announces it', async ({ page }) => {
+  test('clicking the eyes moves to the next expression and announces it', async ({
+    page,
+  }) => {
     const start = await currentMood(page)
     // SVG <g> elements don't take Playwright's centre-point click reliably;
     // dispatch a bubbling click straight to the region.
     await eyes(page).dispatchEvent('click')
     await expect(face(page)).toHaveAttribute('data-mood', next(start))
-    await expect(announcer(page)).toHaveText(`Expression changed to ${next(start)}`)
+    await expect(announcer(page)).toHaveText(
+      `Expression changed to ${next(start)}`,
+    )
   })
 
-  test('cycles through every expression and back to the start', async ({ page }) => {
+  test('cycles through every expression and back to the start', async ({
+    page,
+  }) => {
     const start = await currentMood(page)
     let mood = start
     for (let i = 0; i < MOODS.length; i++) {
@@ -48,7 +57,9 @@ test.describe('Face interactions', () => {
     expect(mood).toBe(start)
   })
 
-  test('clicking a cheek changes the colour scheme and announces it', async ({ page }) => {
+  test('clicking a cheek changes the colour scheme and announces it', async ({
+    page,
+  }) => {
     await cheeks(page).dispatchEvent('click')
     await expect(announcer(page)).toHaveText('Colour scheme changed')
   })
@@ -76,7 +87,11 @@ test.describe('Reduced motion', () => {
   test('face controls still work', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.reload()
-    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+    expect(
+      await page.evaluate(
+        () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+      ),
+    ).toBe(true)
     const start = await currentMood(page)
     await cheeks(page).dispatchEvent('click')
     await expect(announcer(page)).toHaveText('Colour scheme changed')
