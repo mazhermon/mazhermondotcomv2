@@ -1,3 +1,20 @@
+# Generated / build output
 .next
-node_modules
+coverage
+playwright-report
+test-results
+next-env.d.ts
+yarn.lock
+
+# Static assets (SVG drawings, llms.txt, fonts)
 public
+
+# Local tooling and scratch, not part of the app
+node_modules
+.agents
+.claude
+.superpowers
+.design-archive
+.playwright-mcp
+.vercel
+maztemp
