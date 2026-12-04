@@ -5,7 +5,10 @@ import { useAudioGate } from './AudioGate'
 import styles from './SoundNudge.module.css'
 
 const STORAGE_KEY = 'mh:sound-nudge'
-const SHOW_DELAY_MS = 1500
+/* Don't cover the hero on arrival: appear once the visitor starts scrolling,
+ * or after a pause if they stay put playing with the face. */
+const SHOW_DELAY_MS = 9000
+const SHOW_SCROLL_PX = 160
 
 /* A one-per-session nudge inviting the visitor to turn on sound. Dismissing it
  * (or enabling sound through it) writes a sessionStorage flag so it never
@@ -23,8 +26,16 @@ export default function SoundNudge() {
     if (typeof window === 'undefined') return
     if (enabled) return
     if (sessionStorage.getItem(STORAGE_KEY) === 'dismissed') return
-    const t = window.setTimeout(() => setVisible(true), SHOW_DELAY_MS)
-    return () => window.clearTimeout(t)
+    const show = () => setVisible(true)
+    const onScroll = () => {
+      if (window.scrollY > SHOW_SCROLL_PX) show()
+    }
+    const t = window.setTimeout(show, SHOW_DELAY_MS)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [enabled])
 
   const dismiss = () => {

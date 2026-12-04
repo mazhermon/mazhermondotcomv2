@@ -7,6 +7,8 @@ import {
 import './globals.css'
 import { AudioGateProvider } from '@/components/audio/AudioGate'
 import SoundNudge from '@/components/audio/SoundNudge'
+import JsonLd from '@/components/JsonLd'
+import { SITE_GRAPH, SITE_URL } from '@/lib/structured-data'
 
 const quicksand = Quicksand({
   subsets: ['latin'],
@@ -36,7 +38,6 @@ const dmSerif = DM_Serif_Display({
   display: 'swap',
 })
 
-const SITE_URL = 'https://mazhermon.com'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -67,45 +68,6 @@ export const viewport: Viewport = {
   themeColor: '#ecebe6',
 }
 
-/** Person + WebSite structured data for rich results. */
-const JSON_LD = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Person',
-      '@id': `${SITE_URL}/#person`,
-      name: 'Maz Hermon',
-      url: SITE_URL,
-      jobTitle: 'Front-end engineer',
-      worksFor: { '@type': 'Organization', name: 'Atlassian' },
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Wellington',
-        addressCountry: 'NZ',
-      },
-      knowsAbout: [
-        'Front-end development',
-        'Web animation',
-        'Web Audio',
-        'Accessibility',
-        'Music production',
-      ],
-      // `sameAs` links this Person entity to Maz's other profiles.
-      sameAs: [
-        'https://github.com/mazhermon',
-        'https://www.linkedin.com/in/maz-hermon',
-      ],
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: 'Maz Hermon',
-      publisher: { '@id': `${SITE_URL}/#person` },
-    },
-  ],
-}
-
 export default function RootLayout({
   children,
 }: {
@@ -113,15 +75,11 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="en-NZ"
       className={`${quicksand.variable} ${bricolage.variable} ${dmSerif.variable}`}
     >
       <body>
-        {/* eslint-disable-next-line react/no-danger */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
-        />
+        <JsonLd data={SITE_GRAPH} />
         {/* No <main> wrapper here: each page owns its own landmarks
             (SiteNav <header> + a single page <main>), so wrapping would
             create a duplicate/nested main landmark. */}

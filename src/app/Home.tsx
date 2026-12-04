@@ -589,6 +589,7 @@ export default function Home({ drawings = [] }: HomeProps) {
 
           <h1 className={styles.heroTitle}>
             Maz Hermon,
+            {' '}
             <br />
             <span className={styles.heroTitleSub}>at home.</span>
           </h1>
@@ -698,6 +699,7 @@ export default function Home({ drawings = [] }: HomeProps) {
                 <p> to keep the heading outline valid (h1 → h2 → h2 → h2). */}
             <p className={styles.releaseTitle}>
               Catching
+              {' '}
               <br />
               a Feeling.
             </p>
@@ -756,21 +758,26 @@ export default function Home({ drawings = [] }: HomeProps) {
             data-num="03"
             aria-hidden="true"
           />
-          <article className={styles.bookPlate}>
-            <p className={styles.bookLabel}>MAZMATICS · VOL. 1</p>
-            <p className={styles.bookTitle}>
-              Fun Math
-              <br />
-              <em>for Kids.</em>
-            </p>
-            <p className={styles.bookMedium}>
-              145 PAGES · AGES 7&ndash;10+
-            </p>
-            <p className={styles.bookBlurb}>
-              Fantasy stories, doodling and lots of maths practice, for kids
-              who&apos;d rather draw than drill.
-            </p>
-            <div className={styles.bookLinks}>
+          <figure className={styles.bookStage}>
+            <div className={styles.bookPile}>
+              <Image
+                src="/img/mazmatics/mazmatics-book-inside.webp"
+                alt="Kids working through the Lindy's Quest map page inside the Mazmatics book, pencils on the table"
+                width={1200}
+                height={1200}
+                sizes="(max-width: 720px) 70vw, 380px"
+                className={styles.bookInside}
+              />
+              <Image
+                src="/img/mazmatics/mazmatics-fun-math-for-kids-vol-1-cover.webp"
+                alt="Cover of Fun Math 4 Kids with Mazmatics, Volume 1: Good Foundations, a yellow cover covered in drawn characters"
+                width={900}
+                height={1350}
+                sizes="(max-width: 720px) 52vw, 300px"
+                className={styles.bookCover}
+              />
+            </div>
+            <figcaption className={styles.bookLinks}>
               <a
                 href="https://mazmatics.com"
                 target="_blank"
@@ -787,8 +794,8 @@ export default function Home({ drawings = [] }: HomeProps) {
               >
                 nzstats.mazmatics.com {'↗'}
               </a>
-            </div>
-          </article>
+            </figcaption>
+          </figure>
         </div>
         <aside className={styles.galleryLabel}>
           <div className={styles.plateRow}>

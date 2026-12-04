@@ -235,12 +235,15 @@ function Paper({
   stagger,
   animate,
   extraSheets,
+  eager = false,
 }: {
   drawing: Drawing
   slot: CompSlot
   stagger: number
   animate: boolean
   extraSheets: 0 | 1 | 3
+  /** The first sheet is the LCP element: load it eagerly at high priority. */
+  eager?: boolean
 }) {
   const isPad = slot.surface === 'pad'
   /* Pads never slide in — they're too heavy for that read — and they
@@ -290,6 +293,8 @@ function Paper({
           className={styles.paperImg}
           fill
           sizes={IMG_SIZES[slot.size]}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'auto'}
         />
       </div>
       {drawing.caption && (
@@ -383,6 +388,7 @@ export default function DrawingPage() {
                       stagger={slotIdx}
                       animate={shouldAnimate(placed.globalIndex)}
                       extraSheets={extraSheetsFor(placed.globalIndex)}
+                      eager={placed.globalIndex === 0}
                     />
                   )
                 })}

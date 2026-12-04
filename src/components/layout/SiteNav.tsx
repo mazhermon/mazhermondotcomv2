@@ -128,6 +128,7 @@ export default function SiteNav({ sectionLabel }: SiteNavProps) {
         </ul>
         <p className={styles.drawerFoot}>
           MAZ HERMON
+          {' '}
           <br />
           WELLINGTON · 2026
         </p>

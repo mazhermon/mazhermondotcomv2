@@ -262,11 +262,12 @@ export function useSynth() {
 }
 
 /* ── Note grid utility ──────────────────────────────────────
-   8 rows up in fourths (perfect fourth = 5 semitones).
-   8 columns walking a minor-pentatonic scale starting from the
-   row's tonic, wrapping into the next octave once we exhaust
-   the five degrees. Returned as MIDI numbers so the UI layer
-   can format names + frequencies however it likes. */
+   Classic step-sequencer layout: every row is one pitch, columns are
+   time steps. All rows come from a single minor-pentatonic scale
+   (A C D E G from an A root, the same notes as C major pentatonic),
+   so any combination of lit squares is consonant. Pitch rises from
+   the bottom row to the top. Returned as MIDI numbers so the UI
+   layer can format names + frequencies however it likes. */
 
 const PENTATONIC_MINOR_DEGREES = [0, 3, 5, 7, 10] // semitones from tonic
 
@@ -290,24 +291,23 @@ function midiToName(midi: number): string {
   return `${name}${octave}`
 }
 
+/** MIDI note of the nth step up a minor-pentatonic scale from `rootMidi`. */
+export function pentatonicStep(rootMidi: number, step: number): number {
+  const n = PENTATONIC_MINOR_DEGREES.length
+  return rootMidi + PENTATONIC_MINOR_DEGREES[step % n] + Math.floor(step / n) * 12
+}
+
 export function buildGrid({
-  rootMidi = 60,
+  rootMidi = 57,
   rows = 8,
   cols = 8,
 }: { rootMidi?: number; rows?: number; cols?: number } = {}): GridCell[][] {
   const grid: GridCell[][] = []
-  // Build bottom-row-first then reverse so the visual top row is the
-  // highest tonic — easier to reason about when reading the grid.
+  // Visual row 0 is the top, so it gets the highest pitch.
   for (let r = 0; r < rows; r++) {
-    const rowTonic = rootMidi + r * 5
-    const row: GridCell[] = []
-    for (let c = 0; c < cols; c++) {
-      const degreeIdx = c % PENTATONIC_MINOR_DEGREES.length
-      const octaveShift = Math.floor(c / PENTATONIC_MINOR_DEGREES.length) * 12
-      const midi = rowTonic + PENTATONIC_MINOR_DEGREES[degreeIdx] + octaveShift
-      row.push({ midi, freq: midiToFreq(midi), name: midiToName(midi) })
-    }
-    grid.push(row)
+    const midi = pentatonicStep(rootMidi, rows - 1 - r)
+    const cell = { midi, freq: midiToFreq(midi), name: midiToName(midi) }
+    grid.push(Array.from({ length: cols }, () => ({ ...cell })))
   }
-  return grid.reverse()
+  return grid
 }

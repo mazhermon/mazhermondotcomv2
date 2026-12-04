@@ -24,6 +24,7 @@ export default function MazmaticsPage() {
 
           <h1 className={styles.title}>
             A book that nudges kids
+            {' '}
             <br />
             <span className={styles.titleEm}>past the wobble.</span>
           </h1>

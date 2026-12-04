@@ -2,21 +2,21 @@ import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
 import MusicEmbed from '@/components/music/MusicEmbed'
 import { MUSIC_PROJECTS, type MusicProject } from '@/lib/projects'
+import Image from 'next/image'
+import {
+  ALIAS_ORDER,
+  ALIAS_LINKS,
+  COVERS,
+  aliasSlug,
+  type AliasName,
+  type AliasLinks,
+} from '@/lib/music-aliases'
 import styles from './MusicPage.module.css'
 
 /* ── /music — atelier longform ─────────────────────────────
    Five aliases, several records. Each alias gets its own panel
    with a featured embed and a tight catalogue line. */
 
-const ALIAS_ORDER = [
-  '9cups',
-  'Mazroy',
-  'Roy G and the BIVinators',
-  'Felix Fielding',
-  'Western Dip',
-] as const
-
-type AliasName = (typeof ALIAS_ORDER)[number]
 
 /* Content-specific eyebrow per alias — replaces a generic "§ alias"
  * placeholder so each panel reads as its own chapter. */
@@ -39,52 +39,6 @@ const ALIAS_BLURB: Record<AliasName, string> = {
     "My quieter side: indie folk and pop songs, released when they're finished, under Creative Commons.",
   'Western Dip':
     'Wellington duo with Tim Gittos. Live-synth Chicago house and Detroit techno jams over a hip-hop chassis. Our first album, Warm Ups, archives the 2021 sessions.',
-}
-
-/* Per-alias platform links rendered as a tight row of pill-buttons
- * under the alias header. Order matters — primary listening platforms
- * (Bandcamp / SoundCloud) come first, social last. */
-interface AliasLinks {
-  /** The alias's own website. */
-  website?: string
-  bandcamp?: string
-  soundcloud?: string
-  spotify?: string
-  tidal?: string
-  youtube?: string
-  instagram?: string
-  tiktok?: string
-  /** Press / writeup. */
-  press?: string
-}
-
-const ALIAS_LINKS: Partial<Record<AliasName, AliasLinks>> = {
-  '9cups': {
-    website: 'https://9cups.mazhermon.com/',
-    bandcamp: 'https://9cups.bandcamp.com/',
-    soundcloud: 'https://soundcloud.com/dj9cups',
-    spotify: 'https://open.spotify.com/artist/1VExMsPShzwuXk7zMDHbDJ',
-    tidal: 'https://tidal.com/artist/55881504',
-    youtube: 'https://www.youtube.com/@DJ9Cups',
-    instagram: 'https://www.instagram.com/dj9cups',
-    tiktok: 'https://www.tiktok.com/@dj9cups',
-    press: 'https://www.emptyspaces.co.nz/9cups-tee-time-9pm/',
-  },
-  Mazroy: {
-    soundcloud: 'https://soundcloud.com/mazroy',
-  },
-  'Roy G and the BIVinators': {
-    website: 'https://royg.co.nz',
-    bandcamp: 'https://royg.bandcamp.com/',
-  },
-  'Felix Fielding': {
-    bandcamp: 'https://felixfielding.bandcamp.com/',
-  },
-  'Western Dip': {
-    bandcamp: 'https://westerndip.bandcamp.com/',
-    soundcloud: 'https://soundcloud.com/westerndip',
-    instagram: 'https://www.instagram.com/westerndip/',
-  },
 }
 
 function byYearDesc(a: MusicProject, b: MusicProject) {
@@ -161,6 +115,7 @@ function AliasPanel({ alias, projects, tone, accent }: AliasPanelProps) {
 
   return (
     <section
+      id={aliasSlug(alias)}
       className={styles.alias}
       data-tone={tone}
       style={{ '--accent': accent } as React.CSSProperties}
@@ -287,6 +242,7 @@ export default function MusicPage() {
             <p className={styles.plate}>§ 02 — music</p>
             <h1 className={styles.heroTitle}>
               Five aliases,
+              {' '}
               <br />
               <span className={styles.heroTitleEm}>several records.</span>
             </h1>
@@ -315,6 +271,26 @@ export default function MusicPage() {
               </div>
             </dl>
           </div>
+
+          {/* The record crate: real sleeves from each alias, linking down
+              to that alias's panel. */}
+          <ul className={styles.crate} aria-label="Release artwork">
+            {COVERS.map((c, i) => (
+              <li key={c.file} style={{ '--i': i } as React.CSSProperties}>
+                <a href={`#${aliasSlug(c.alias)}`} className={styles.sleeve}>
+                  <Image
+                    src={`/img/music/covers/${c.file}.webp`}
+                    alt={`${c.title} by ${c.alias}`}
+                    width={440}
+                    height={440}
+                    sizes="(max-width: 720px) 25vw, 150px"
+                    className={styles.sleeveImg}
+                    loading={i < 4 ? 'eager' : 'lazy'}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
 

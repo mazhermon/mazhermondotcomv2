@@ -16,7 +16,7 @@ const MusicGrid = dynamic(() => import('@/components/home/MusicGrid'), {
 })
 import {
   CODE_PROJECTS,
-  featuredProject,
+  featuredCodeProject,
   type CodeProject,
   type ProjectStatus,
 } from '@/lib/projects'
@@ -38,7 +38,7 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
 
 const ACCENT = '#C25A1A'
 
-const FEATURED = featuredProject('code')
+const FEATURED = featuredCodeProject()
 const OTHERS = CODE_PROJECTS.filter((p) => p.id !== FEATURED?.id)
 
 /* Only the listed projects feed the filter — the featured case study sits
@@ -76,8 +76,10 @@ export default function CodePage() {
             </div>
             <h1 className={styles.heroTitle}>
               Code that
+              {' '}
               <br />
               <span className={styles.heroTitleEm}>asks itself</span>
+              {' '}
               <br />
               <span className={styles.heroTitleLine}>a question.</span>
             </h1>
@@ -135,7 +137,6 @@ export default function CodePage() {
                 type="button"
                 onClick={gate.toggle}
                 aria-pressed={gate.enabled}
-                aria-label={gate.enabled ? 'Sound on — click to mute' : 'Enable sound for the figure'}
                 className={styles.soundToggle}
                 data-active={gate.enabled || undefined}
               >
@@ -168,6 +169,7 @@ export default function CodePage() {
             </div>
             <h2 id="rules-heading" className={styles.sectionTitle}>
               Different sizes merge.
+              {' '}
               <br />
               <span className={styles.sectionTitleEm}>Same sizes shatter.</span>
             </h2>
@@ -235,8 +237,8 @@ export default function CodePage() {
               An eight-by-eight.
             </h2>
             <p className={styles.sectionLede}>
-              An 8&times;8 grid of notes from the minor pentatonic scale: rows
-              climb in fourths and columns walk up the scale, so almost
+              An 8&times;8 grid where each row is a note from the A minor
+              pentatonic scale, low at the bottom and high at the top, so
               anything you press sounds good together. Hover to play a note,
               click to light up a square, then press Play and it loops left to
               right, playing every lit square in each column like steps in a

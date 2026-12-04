@@ -1,4 +1,6 @@
 import CodePage from './CodePage'
+import JsonLd from '@/components/JsonLd'
+import { CODE_APPS } from '@/lib/structured-data'
 
 export const metadata = {
   title: 'Front-end engineering & side projects',
@@ -8,5 +10,10 @@ export const metadata = {
 }
 
 export default function Page() {
-  return <CodePage />
+  return (
+    <>
+      <JsonLd data={CODE_APPS} />
+      <CodePage />
+    </>
+  )
 }

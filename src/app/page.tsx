@@ -1,6 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import Home from './Home'
+import JsonLd from '@/components/JsonLd'
+import { PROFILE_PAGE } from '@/lib/structured-data'
 
 export const metadata = {
   // `absolute` opts the home title out of the layout's `%s — Maz Hermon`
@@ -30,5 +32,10 @@ export default function Page() {
     ...readBucket('medium'),
     ...readBucket('small'),
   ]
-  return <Home drawings={drawings} />
+  return (
+    <>
+      <JsonLd data={PROFILE_PAGE} />
+      <Home drawings={drawings} />
+    </>
+  )
 }

@@ -24,7 +24,7 @@ describe('MusicEmbed', () => {
     )
     expect(screen.queryByTitle(/9cups — Catching a Feeling/)).toBeNull()
     expect(
-      screen.getByRole('button', { name: /Play Catching a Feeling by 9cups/ }),
+      screen.getByRole('button', { name: /9cups\s*Catching a Feeling\s*Play/ }),
     ).toBeInTheDocument()
   })
 
@@ -61,7 +61,7 @@ describe('MusicEmbed', () => {
     expect(view.queryByTitle(/9cups — Catching a Feeling/)).toBeNull()
 
     fireEvent.click(
-      view.getByRole('button', { name: /Play Catching a Feeling by 9cups/ }),
+      view.getByRole('button', { name: /Catching a Feeling by 9cups/ }),
     )
     const iframe = view.getByTitle(/9cups — Catching a Feeling/)
     expect(iframe.getAttribute('src')).toContain('auto_play=true')

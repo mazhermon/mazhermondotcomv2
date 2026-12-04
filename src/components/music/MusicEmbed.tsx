@@ -143,7 +143,14 @@ export default function MusicEmbed({
             type="button"
             className={`${styles.facade} ${facade === 'player' ? styles.facadePlayer : ''}`}
             onClick={() => setForced(true)}
-            aria-label={`Play ${title} by ${alias}`}
+            // The plate facade's visible text ("9cups Catching a Feeling
+            // Play") is already a good name; only the waveform player needs
+            // one that starts with its visible "Play · SoundCloud".
+            aria-label={
+              facade === 'player'
+                ? `Play · ${soundcloudUrl ? 'SoundCloud' : 'Bandcamp'}: ${title} by ${alias}`
+                : undefined
+            }
           >
             {facade === 'player' ? (
               <>
@@ -161,12 +168,10 @@ export default function MusicEmbed({
               </>
             ) : (
               <>
-                <span className={styles.facadeLabel}>
-                  {alias.toUpperCase()}
-                </span>
+                <span className={styles.facadeLabel}>{alias}</span>
                 <span className={styles.facadeTitle}>{title}</span>
-                <span className={styles.facadePlay} aria-hidden="true">
-                  ▶ Play
+                <span className={styles.facadePlay}>
+                  <span aria-hidden="true">▶</span> Play
                 </span>
               </>
             )}

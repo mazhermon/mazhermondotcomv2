@@ -5,8 +5,14 @@ describe('drawingText', () => {
   it('numbers maz-hermon-sketch files', () => {
     expect(drawingText('/img/drawing-table/large/maz-hermon-sketch-07.webp')).toEqual({
       caption: 'Sketch 07',
-      alt: 'Sketch of an imaginary character by Maz Hermon (no. 7)',
+      alt: 'Magenta ink-blot creature with long wavy tentacles, by Maz Hermon',
     })
+  })
+
+  it('falls back to a generic alt for an unlisted sketch number', () => {
+    expect(drawingText('maz-hermon-sketch-99.webp').alt).toBe(
+      'Sketch of an imaginary character, by Maz Hermon',
+    )
   })
 
   it('treats camera and UUID names as untitled', () => {

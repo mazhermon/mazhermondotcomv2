@@ -16,6 +16,7 @@ export default function NotFound() {
         <p className={styles.plate}>§ 404</p>
         <h1 className={styles.title}>
           Nothing hung
+          {' '}
           <br />
           <span className={styles.titleEm}>on this wall.</span>
         </h1>

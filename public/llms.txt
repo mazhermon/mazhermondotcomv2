@@ -1,0 +1,33 @@
+# Maz Hermon
+
+> Maz Hermon is a front-end engineer at Atlassian, based in Wellington, New Zealand. Previously at Xero and Trade Me. Maz makes interactive web work (animation, Web Audio, WebGL, accessibility), house and UKG music as 9cups, a maths activity book for kids called Mazmatics, and pen-and-ink drawings. mazhermon.com is Maz's personal site and portfolio.
+
+Key facts:
+- Role: Front-end engineer, Atlassian (large enterprise web apps). Before that: Xero, Trade Me.
+- Location: Wellington, New Zealand.
+- Focus: interaction, animation and sound in the browser, built to be fast and accessible. Has given conference talks on accessibility.
+- Music: about twenty years, under several names. Current alias 9cups (house and UKG). Earlier: Mazroy, Roy G and the BIVinators (Wellington band, 2007–2012), Felix Fielding (indie folk), Western Dip (live-synth duo with Tim Gittos).
+- Book: Mazmatics: Fun Math for Kids, Vol. 1 (Good Foundations), 145 pages, ages 7–10+.
+
+## Pages
+
+- [Home](https://mazhermon.com/): Overview, with an interactive hand-drawn face that makes sounds generated live with the Web Audio API.
+- [Code](https://mazhermon.com/code): Front-end engineering background, a WebGL dot figure where every collision plays a note, an 8×8 step sequencer, and side projects.
+- [Music](https://mazhermon.com/music): All five music aliases, releases and listening links.
+- [Mazmatics](https://mazhermon.com/mazmatics): The kids' maths book and the NZ School Maths Stats Playground.
+- [Drawing](https://mazhermon.com/drawing): Sketchbook of fantasy characters and imaginary creatures.
+
+## Projects
+
+- [HitMe chord suggester](https://hitme.mazhermon.com): Songwriting tool that suggests music-theory-aware chord substitutions (jazz, folk, pop, house), with playback and MIDI export.
+- [9cups website](https://9cups.mazhermon.com/): WebGL landscape that reacts to the music, with a four-stem mixer for the single Catching a Feeling.
+- [NZ School Maths Stats Playground](https://nzstats.mazmatics.com): Interactive charts of public NZ school maths results, primary through NCEA (beta).
+- [Mazmatics](https://mazmatics.com): Home of the kids' maths book.
+
+## Profiles
+
+- [GitHub](https://github.com/mazhermon)
+- [LinkedIn](https://www.linkedin.com/in/maz-hermon)
+- [9cups on Bandcamp](https://9cups.bandcamp.com/)
+- [9cups on SoundCloud](https://soundcloud.com/dj9cups)
+- [9cups on Spotify](https://open.spotify.com/artist/1VExMsPShzwuXk7zMDHbDJ)

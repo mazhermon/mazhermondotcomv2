@@ -1,4 +1,6 @@
 import MusicPage from './MusicPage'
+import JsonLd from '@/components/JsonLd'
+import { MUSIC_GROUPS } from '@/lib/structured-data'
 
 export const metadata = {
   title: 'Music: 9cups, Mazroy & more',
@@ -8,5 +10,10 @@ export const metadata = {
 }
 
 export default function Page() {
-  return <MusicPage />
+  return (
+    <>
+      <JsonLd data={MUSIC_GROUPS} />
+      <MusicPage />
+    </>
+  )
 }

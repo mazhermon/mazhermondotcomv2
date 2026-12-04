@@ -65,7 +65,9 @@
 
 .hero {
   min-height: calc(100dvh - var(--nav-h, 56px));
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4rem);
   align-items: center;
   padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
   background: var(--bone-warm);
@@ -467,4 +469,58 @@
 
 .footFin {
   color: var(--ink);
+}
+
+/* ── Hero record crate ─────────────────────────────────────── */
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  }
+}
+
+.crate {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.2vw, 0.9rem);
+}
+
+.sleeve {
+  display: block;
+  aspect-ratio: 1;
+  /* A slight, deterministic tilt per sleeve so it reads as a crate of
+     records rather than a tidy thumbnail grid. */
+  transform: rotate(calc((mod(var(--i), 3) - 1) * 1.6deg));
+  box-shadow: 0 10px 24px -14px rgba(26, 24, 20, 0.6);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease;
+}
+
+.sleeve:hover,
+.sleeve:focus-visible {
+  transform: rotate(0deg) translateY(-6px) scale(1.04);
+  box-shadow: 0 18px 32px -14px rgba(26, 24, 20, 0.7);
+  position: relative;
+  z-index: 1;
+}
+
+.sleeveImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alias {
+  scroll-margin-top: var(--nav-h, 56px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleeve {
+    transition: none;
+  }
 }

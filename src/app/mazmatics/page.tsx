@@ -1,3 +1,5 @@
+import JsonLd from '@/components/JsonLd'
+import { PERSON_ID } from '@/lib/structured-data'
 import MazmaticsPage from './MazmaticsPage'
 
 export const metadata = {
@@ -13,7 +15,7 @@ const BOOK_LD = {
   '@context': 'https://schema.org',
   '@type': 'Book',
   name: 'Mazmatics: Fun Math for Kids, Vol. 1 — Good Foundations',
-  author: { '@id': 'https://mazhermon.com/#person' },
+  author: { '@id': PERSON_ID },
   numberOfPages: 145,
   inLanguage: 'en',
   audience: {
@@ -27,11 +29,7 @@ const BOOK_LD = {
 export default function Page() {
   return (
     <>
-      {/* eslint-disable-next-line react/no-danger */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(BOOK_LD) }}
-      />
+      <JsonLd data={BOOK_LD} />
       <MazmaticsPage />
     </>
   )

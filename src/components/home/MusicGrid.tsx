@@ -12,14 +12,15 @@ import {
 import styles from './MusicGrid.module.css'
 
 /* ── Music grid ─────────────────────────────────────────────
-   8x8 board of pentatonic-minor notes — rows ascend in fourths,
-   columns walk the scale. Hover plays a quick note; click selects
-   a square. Play loops the columns left → right as steps, sounding
-   every selected square in the current column.                */
+   8x8 step sequencer. Each row is one note of A minor pentatonic
+   (low at the bottom, high at the top); each column is a step in
+   time. Hover plays a quick note; click selects a square. Play loops
+   the columns left → right, sounding every selected square in the
+   current column.                                              */
 
 const ROWS = 8
 const COLS = 8
-const ROOT_MIDI = 48 // C3 — lower & calmer than middle C, less chirpy
+const ROOT_MIDI = 57 // A3: bottom row. Top row lands on D5, warm rather than chirpy.
 const HOVER_THROTTLE_MS = 90
 const DEFAULT_BPM = 104
 /* Sequencer look-ahead: a timer wakes every TICK_MS and schedules any
@@ -28,9 +29,11 @@ const DEFAULT_BPM = 104
 const TICK_MS = 25
 const LOOKAHEAD_S = 0.12
 
-/* A starter loop so Play makes music straight away — a rising C minor
-   pentatonic phrase from the bottom rows (which share that key). */
-const STARTER_PATTERN = ['7-0', '5-0', '6-2', '6-3', '6-4', '6-5', '7-6', '6-7']
+/* A starter loop so Play makes music straight away. Keys are
+   `${row}-${col}`, row 0 at the top: 7 = A3, 6 = C4, 5 = D4, 4 = E4,
+   3 = G4, 2 = A4, 1 = C5, 0 = D5. A low root + fifth, then a little
+   riff that climbs and falls back. */
+const STARTER_PATTERN = ['7-0', '4-0', '3-1', '2-2', '4-3', '6-4', '3-4', '2-5', '1-6', '3-7']
 
 interface MusicGridProps {
   /** Audio gate section id. If provided, the grid only plays sound
@@ -245,7 +248,7 @@ export default function MusicGrid({ audioSectionId }: MusicGridProps = {}) {
                     type="button"
                     aria-rowindex={r + 1}
                     aria-colindex={c + 1}
-                    aria-label={`Row ${r + 1}, step ${c + 1} — ${cell.name}`}
+                    aria-label={`${cell.name}, step ${c + 1}`}
                     aria-selected={isSelected}
                     className={`${styles.cell} ${isDark ? styles.cellDark : styles.cellLight}`}
                     data-selected={isSelected || undefined}
