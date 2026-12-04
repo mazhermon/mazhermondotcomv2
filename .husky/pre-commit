@@ -18,3 +18,19 @@ then
     node scripts/optimize-drawings.mjs || exit $?
     git add -A public/img/drawing-table
 fi
+
+# Quality gate
+# ─────────────────────────────────────────────────────────────
+# Fast checks on every commit: the whole project type-checks, and the
+# staged files lint clean and their related unit tests pass. The full
+# suite with coverage thresholds runs on pre-push.
+echo "[husky] type check…"
+npx tsc --noEmit || exit $?
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|tsx|js|mjs)$' || true)
+if [ -n "$STAGED" ]; then
+    echo "[husky] lint staged files…"
+    echo "$STAGED" | xargs npx eslint --max-warnings=0 --no-warn-ignored || exit $?
+    echo "[husky] unit tests related to staged files…"
+    echo "$STAGED" | xargs npx vitest related --run --passWithNoTests || exit $?
+fi

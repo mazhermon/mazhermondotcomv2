@@ -1,96 +1,86 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+/* The home face: click (or Enter on) the eyes to change expression, the
+ * cheeks to change colour scheme. The page greets with a random mood, so
+ * these tests read the starting mood rather than assume one. */
+
+const MOODS = ['happy', 'sad', 'grumpy', 'thinking'] as const
+type Mood = (typeof MOODS)[number]
+const next = (m: Mood): Mood => MOODS[(MOODS.indexOf(m) + 1) % MOODS.length]
+
+const face = (page: Page) => page.getByRole('group', { name: /Interactive face illustration/ })
+const eyes = (page: Page) => page.getByRole('button', { name: 'Change face expression' })
+const cheeks = (page: Page) => page.getByRole('button', { name: 'Change colour scheme' })
+const announcer = (page: Page) => page.locator('#face-announcer')
+
+async function currentMood(page: Page): Promise<Mood> {
+  // The greeting mood is picked after hydration; the mood word drops
+  // data-pending once it has settled.
+  await expect(page.locator('[data-pending]')).toHaveCount(0)
+  const mood = (await face(page).getAttribute('data-mood')) as Mood
+  expect(MOODS).toContain(mood)
+  return mood
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(face(page)).toBeVisible()
+})
 
 test.describe('Face interactions', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('svg')
+  test('clicking the eyes moves to the next expression and announces it', async ({ page }) => {
+    const start = await currentMood(page)
+    // SVG <g> elements don't take Playwright's centre-point click reliably;
+    // dispatch a bubbling click straight to the region.
+    await eyes(page).dispatchEvent('click')
+    await expect(face(page)).toHaveAttribute('data-mood', next(start))
+    await expect(announcer(page)).toHaveText(`Expression changed to ${next(start)}`)
   })
 
-  test('interaction hint is visible initially', async ({ page }) => {
-    await expect(page.getByText('Click my face to play')).toBeVisible()
-  })
-
-  test('interaction hint disappears after click on face', async ({ page }) => {
-    // Use force:true because SVG child paths intercept pointer events on the group
-    await page.locator('[data-region="cheek"]').first().click({ force: true })
-    await expect(page.getByText('Click my face to play')).not.toBeVisible()
-  })
-
-  test('clicking cheek region triggers colour scheme change', async ({
-    page,
-  }) => {
-    // Use force:true because SVG child paths intercept pointer events on the group
-    await page.locator('[data-region="cheek"]').first().click({ force: true })
-
-    // Wait for animation to complete
-    await page.waitForTimeout(1500)
-
-    // Verify the face-announcer has content about colour change
-    const announcer = page.locator('#face-announcer')
-    await expect(announcer).toContainText('Colour scheme changed to')
-  })
-
-  test('clicking eye region changes mood', async ({ page }) => {
-    const container = page.locator('[data-mood]')
-    await expect(container).toHaveAttribute('data-mood', 'happy')
-
-    // SVG <g> elements may not respond to Playwright's synthetic click at centre;
-    // dispatch a bubbling MouseEvent directly to trigger the React onClick handler
-    await page.locator('[data-region="eye"][tabindex="0"]').dispatchEvent('click')
-    await expect(container).toHaveAttribute('data-mood', 'sad')
-  })
-
-  test('mood cycles through all 5 states', async ({ page }) => {
-    const container = page.locator('[data-mood]')
-    const expectedMoods = ['sad', 'thoughtful', 'grumpy', 'thinking', 'happy']
-
-    for (const expectedMood of expectedMoods) {
-      // SVG <g> elements may not respond to Playwright's synthetic click at centre;
-      // dispatch a bubbling MouseEvent directly to trigger the React onClick handler
-      await page.locator('[data-region="eye"][tabindex="0"]').dispatchEvent('click')
-      await expect(container).toHaveAttribute('data-mood', expectedMood)
+  test('cycles through every expression and back to the start', async ({ page }) => {
+    const start = await currentMood(page)
+    let mood = start
+    for (let i = 0; i < MOODS.length; i++) {
+      mood = next(mood)
+      await eyes(page).dispatchEvent('click')
+      await expect(face(page)).toHaveAttribute('data-mood', mood)
     }
+    expect(mood).toBe(start)
+  })
+
+  test('clicking a cheek changes the colour scheme and announces it', async ({ page }) => {
+    await cheeks(page).dispatchEvent('click')
+    await expect(announcer(page)).toHaveText('Colour scheme changed')
   })
 })
 
-test.describe('Keyboard navigation', () => {
-  test('face regions are focusable via Tab', async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('svg')
-
-    // Tab past nav links (wordmark + About), then reach first face region (cheek)
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
-
-    const focused = page.locator(':focus')
-    await expect(focused).toHaveAttribute('data-region')
+test.describe('Keyboard', () => {
+  test('both face controls are focusable', async ({ page }) => {
+    await cheeks(page).focus()
+    await expect(cheeks(page)).toBeFocused()
+    await eyes(page).focus()
+    await expect(eyes(page)).toBeFocused()
   })
 
-  test('Enter activates face region', async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('svg')
-
-    // Focus the eye region that has tabIndex (smile_eyes_bg) and press Enter
-    await page.locator('[data-region="eye"][tabindex="0"]').focus()
+  test('Enter and Space on the eyes change expression', async ({ page }) => {
+    const start = await currentMood(page)
+    await eyes(page).focus()
     await page.keyboard.press('Enter')
-
-    const container = page.locator('[data-mood]')
-    await expect(container).toHaveAttribute('data-mood', 'sad')
+    await expect(face(page)).toHaveAttribute('data-mood', next(start))
+    await page.keyboard.press('Space')
+    await expect(face(page)).toHaveAttribute('data-mood', next(next(start)))
   })
 })
 
 test.describe('Reduced motion', () => {
-  test('respects prefers-reduced-motion', async ({ page }) => {
+  test('face controls still work', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
-    await page.waitForSelector('svg')
-
-    // Click cheek — should change colour scheme instantly without animation
-    // Use force:true because SVG child paths intercept pointer events on the group
-    await page.locator('[data-region="cheek"]').first().click({ force: true })
-
-    const announcer = page.locator('#face-announcer')
-    await expect(announcer).toContainText('Colour scheme changed to')
+    await page.reload()
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+    const start = await currentMood(page)
+    await cheeks(page).dispatchEvent('click')
+    await expect(announcer(page)).toHaveText('Colour scheme changed')
+    await eyes(page).dispatchEvent('click')
+    await expect(face(page)).toHaveAttribute('data-mood', next(start))
   })
 })

@@ -12,6 +12,15 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // Generated reports and local tooling, not site code.
+    'coverage/**',
+    'playwright-report/**',
+    'test-results/**',
+    '.agents/**',
+    '.claude/**',
+    '.superpowers/**',
+    '.design-archive/**',
+    'maztemp/**',
   ]),
 ])
 

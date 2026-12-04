@@ -3,9 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useInView } from '@/lib/use-in-view'
 
 declare global {
-  // eslint-disable-next-line no-var
   var __triggerIntersect: (el: Element, isIntersecting: boolean) => void
-  // eslint-disable-next-line no-var
   var __resetIntersect: () => void
 }
 

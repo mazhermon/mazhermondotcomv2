@@ -18,7 +18,9 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: 'npm run dev -- -p 3010',
+    // CI tests the production build (built in an earlier step); locally,
+    // the dev server so tests pick up changes without a rebuild.
+    command: process.env.CI ? 'yarn start -p 3010' : 'npm run dev -- -p 3010',
     url: 'http://localhost:3010',
     reuseExistingServer: !process.env.CI,
   },

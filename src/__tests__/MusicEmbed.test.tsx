@@ -3,9 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import MusicEmbed from '@/components/music/MusicEmbed'
 
 declare global {
-  // eslint-disable-next-line no-var
   var __triggerIntersect: (el: Element, isIntersecting: boolean) => void
-  // eslint-disable-next-line no-var
   var __resetIntersect: () => void
 }
 

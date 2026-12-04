@@ -1,0 +1,5 @@
+# Full gate before anything leaves this machine: type check, lint with
+# zero warnings, and the whole unit suite with coverage thresholds.
+# (CI runs the same checks plus the build and the e2e smoke tests.)
+echo "[husky] running full checks before push…"
+yarn -s verify

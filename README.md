@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# mazhermon.com
 
-## Getting Started
+Personal site of Maz Hermon: front-end engineering, music, the Mazmatics maths book, and drawings.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19 and TypeScript. The interactive pieces use GSAP, Three.js / React Three Fiber and the Web Audio API, with no UI framework. Every route is statically prerendered.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+yarn install
+yarn dev -p 3010
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Port 3010 rather than 3000, which is usually taken by another local app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it runs |
+|---|---|
+| `yarn typecheck` | `tsc --noEmit` |
+| `yarn lint` | ESLint (Next core-web-vitals + TypeScript rules) |
+| `yarn test` | Vitest in watch mode |
+| `yarn test:coverage` | The whole unit suite with coverage; fails if coverage drops below the thresholds in `vitest.config.ts` |
+| `yarn e2e` | Playwright: smoke, face interactions and visual regression across Chromium, Firefox and WebKit |
+| `yarn verify` | Type check, lint (zero warnings) and unit tests with coverage |
 
-## Learn More
+These run automatically:
 
-To learn more about Next.js, take a look at the following resources:
+- **pre-commit** (Husky): optimises any new drawing images, type-checks the project, then lints the staged files (zero warnings) and runs the unit tests related to them.
+- **pre-push**: `yarn verify`.
+- **CI** (`.github/workflows/ci.yml`): type check, lint, unit tests with coverage, then a production build and the Playwright smoke and interaction tests on Chromium.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/app/            routes: /, /code, /music, /mazmatics, /drawing, plus metadata (robots, sitemap, OG images)
+src/app/(experiments)/  design explorations; return 404 in production
+src/components/     face, audio gate, sequencer, music embeds, nav
+src/lib/            content data, structured data (JSON-LD), pure helpers
+src/__tests__/      unit tests
+e2e/                Playwright tests
+public/llms.txt     summary for AI search engines
+```
 
-## Deploy on Vercel
+## Deploying
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hosted on Vercel.
