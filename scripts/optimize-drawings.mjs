@@ -4,15 +4,17 @@
  *
  * Walks /public/img/drawing-table/{large,medium,small}/, resizes each
  * raster image to a reasonable max edge for its bucket, re-encodes as
- * WebP (smaller than JPEG, broad browser support), and stashes the
- * original in a hidden `.originals/` sibling so reruns are safe and
- * the source files can always be recovered.
+ * WebP (smaller than JPEG, broad browser support), and moves the
+ * original to `drawing-originals/<bucket>/` at the project root. That
+ * folder is outside `public/` and git-ignored, so phone photos (and any
+ * location data in them) are never served or committed. The output
+ * WebP files carry no metadata.
  *
  * Skips:
  *   - Files starting with `.` (already-hidden / OS metadata)
  *   - SVG (already vector, no benefit)
  *   - Images already optimised on a previous run (matched via content
- *     hash in `.optimized.json`)
+ *     hash in `scripts/drawings-manifest.json`)
  *
  * Runs automatically before `next build` via the `prebuild` script in
  * package.json. Also runnable on demand:
@@ -33,7 +35,14 @@ const BUCKETS = {
 }
 
 const RASTER = /\.(png|jpe?g|webp)$/i
-const MANIFEST_PATH = path.join(ROOT, '.optimized.json')
+const ORIGINALS_ROOT = path.join(process.cwd(), 'drawing-originals')
+// Kept in git so a fresh checkout (and the Vercel build) skips files that
+// are already optimised instead of re-encoding them.
+const MANIFEST_PATH = path.join(
+  process.cwd(),
+  'scripts',
+  'drawings-manifest.json',
+)
 
 if (!fs.existsSync(ROOT)) {
   console.log(`[optimize-drawings] no folder at ${ROOT} — skipping`)
@@ -57,7 +66,7 @@ function hashFile(filepath) {
 for (const [bucket, settings] of Object.entries(BUCKETS)) {
   const bucketDir = path.join(ROOT, bucket)
   if (!fs.existsSync(bucketDir)) continue
-  const originalsDir = path.join(bucketDir, '.originals')
+  const originalsDir = path.join(ORIGINALS_ROOT, bucket)
 
   const files = fs
     .readdirSync(bucketDir)
@@ -96,7 +105,7 @@ for (const [bucket, settings] of Object.entries(BUCKETS)) {
     await img.toFile(tmpPath)
     const newSize = fs.statSync(tmpPath).size
 
-    // Move the source file into .originals/ so the bucket folder
+    // Move the source file out of public/ so the bucket folder
     // only ever holds optimised webp files (and so re-runs don't
     // see the source twice). Skip the move if the source IS the
     // optimised output (already-webp file we just re-encoded).

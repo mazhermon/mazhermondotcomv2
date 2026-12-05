@@ -38,7 +38,7 @@ The site launched on 5 December 2026 in the "Atelier" design: bone and ink, a se
 ## Process
 
 1. Maz collects 5–10 reference sites or images (colour, type, mood) and notes what they like about each.
-2. Claude mocks up 2–3 directions from those on a design canvas: the home first screen and one sub-page each.
+2. Mock up 2–3 directions from those on a design canvas: the home first screen and one sub-page each.
 3. Maz picks one, or mixes them.
 4. Apply it: consolidate tokens, then go route by route behind a branch with preview deploys, re-recording screenshots per route.
 5. Review, then ship.

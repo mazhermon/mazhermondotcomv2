@@ -2,8 +2,8 @@
 # ─────────────────────────────────────────────────────────────
 # If this commit touches any raw image files inside the drawing
 # folders, optimise them in place first. We re-stage the result so
-# the commit captures the converted .webp and the moved-to-.originals/
-# source files in one go.
+# the commit captures the converted .webp and the updated manifest.
+# The source photos move to drawing-originals/, which is git-ignored.
 #
 # Hash-based skipping inside the optimiser means this is cheap when
 # no new images need processing.
@@ -16,7 +16,7 @@ if git diff --cached --name-only --diff-filter=AM -z \
 then
     echo "[husky] new drawings detected — optimising…"
     node scripts/optimize-drawings.mjs || exit $?
-    git add -A public/img/drawing-table
+    git add -A public/img/drawing-table scripts/drawings-manifest.json
 fi
 
 # Quality gate

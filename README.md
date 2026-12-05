@@ -35,6 +35,15 @@ These run automatically:
 - **CI** (`.github/workflows/ci.yml`): formatting, type check, lint, unit tests with coverage, then a production build and the Playwright smoke and interaction tests on Chromium.
 - **Dependabot** (`.github/dependabot.yml`): weekly dependency updates, minor and patch grouped into one PR.
 
+## Adding drawings
+
+The `/drawing` page and the home page's featured drawing read whatever is in `public/img/drawing-table/large/`, sorted by filename. No code change is needed.
+
+1. Put a JPG or PNG in `public/img/drawing-table/large/` (export HEIC photos as JPEG first).
+2. Commit it. The pre-commit hook resizes it, converts it to WebP with no metadata, and updates `scripts/drawings-manifest.json`. `yarn optimize-images` does the same on demand.
+
+The source photo moves to `drawing-originals/`, which is outside `public/` and git-ignored, so camera details and location data are never published. The `.svg` files in that folder are page ornaments, not drawings.
+
 ## Layout
 
 ```
@@ -45,6 +54,7 @@ src/lib/            content data, structured data (JSON-LD), pure helpers
 src/__tests__/      unit tests
 e2e/                Playwright tests
 public/llms.txt     summary for AI search engines
+scripts/            drawing optimiser
 ```
 
 ## Deploying

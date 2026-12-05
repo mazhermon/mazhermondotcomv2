@@ -61,3 +61,17 @@ next-env.d.ts
 
 # Claude Code runtime lock
 .claude/scheduled_tasks.lock
+
+# Local working notes and AI tooling (kept on disk, not in the repo)
+/.agents/
+/.claude/
+/skills-lock.json
+/.impeccable.md
+/maztemp/
+/docs/*
+!/docs/redesign-brief.md
+!/docs/launch-review-2026-12-04.md
+!/docs/launch-audit-2026-06-04.md
+
+# Source photos for the drawings (may hold location data)
+/drawing-originals/
