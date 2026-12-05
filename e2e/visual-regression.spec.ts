@@ -1,50 +1,53 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
-// fixme: these snapshots (April 2026) predate the home redesign: the face
-// now greets with a random mood and different colour schemes. Re-record
-// with `yarn e2e e2e/visual-regression.spec.ts --update-snapshots` once
-// the design pass settles, pinning the greeting mood first.
-test.describe.fixme('Visual regression', () => {
-  test('default state — happy mood, original scheme', async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('svg')
-    // Wait for fonts to load
-    await page.waitForTimeout(1000)
+/* Screenshot checks for the launch design: the first screen of each route
+ * and the home face in two moods. Live canvases (WebGL, the dot face) and
+ * third-party players are masked, since they never render the same twice.
+ * Snapshots are per browser and per OS, so they are a local check.
+ * After an intended visual change, re-record with:
+ *   yarn e2e e2e/visual-regression.spec.ts --update-snapshots */
 
-    await expect(page.locator('[data-mood]')).toHaveScreenshot(
-      'face-happy-original.png',
-      { maxDiffPixelRatio: 0.01 },
-    )
-  })
-
-  test('sad mood', async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('svg')
-    await page.waitForTimeout(1000)
-
-    await page
-      .locator('[data-region="eye"][tabindex="0"]')
-      .dispatchEvent('click')
-    await page.waitForTimeout(500)
-
-    await expect(page.locator('[data-mood]')).toHaveScreenshot(
-      'face-sad-original.png',
-      { maxDiffPixelRatio: 0.01 },
-    )
-  })
-
-  test('after first cheek click — warm sunset scheme', async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('svg')
-    await page.waitForTimeout(1000)
-
-    await page.locator('[data-region="cheek"]').first().click({ force: true })
-    // Wait for flip animation to complete
-    await page.waitForTimeout(2000)
-
-    await expect(page.locator('[data-mood]')).toHaveScreenshot(
-      'face-happy-warm-sunset.png',
-      { maxDiffPixelRatio: 0.01 },
-    )
-  })
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Keep the "better with sound" popover out of the shots.
+  await page.addInitScript(() =>
+    sessionStorage.setItem('mh:sound-nudge', 'dismissed'),
+  )
 })
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator('[data-pending]')).toHaveCount(0)
+}
+
+const shot = (page: Page) => ({
+  mask: [page.locator('canvas'), page.locator('iframe')],
+  animations: 'disabled' as const,
+  maxDiffPixelRatio: 0.02,
+})
+
+const face = (page: Page) =>
+  page.getByRole('group', { name: /Interactive face illustration/ })
+
+for (const [label, id] of [
+  ['happy', 'happy'],
+  ['pensive', 'sad'],
+] as const) {
+  test(`home hero, ${label}`, async ({ page }) => {
+    await page.goto('/')
+    await settle(page)
+    await page.getByRole('radio', { name: label }).click()
+    await expect(face(page)).toHaveAttribute('data-mood', id)
+    await page.waitForTimeout(600)
+    await expect(page).toHaveScreenshot(`home-${label}.png`, shot(page))
+  })
+}
+
+for (const route of ['code', 'music', 'mazmatics', 'drawing']) {
+  test(`/${route} first screen`, async ({ page }) => {
+    await page.goto(`/${route}`)
+    await settle(page)
+    await page.waitForTimeout(600)
+    await expect(page).toHaveScreenshot(`${route}.png`, shot(page))
+  })
+}

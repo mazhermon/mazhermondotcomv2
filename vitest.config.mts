@@ -35,9 +35,9 @@ export default defineConfig({
       // coverage can only go up. Raise these when you add tests.
       // The big remaining gap is LifeFigure.tsx (WebGL sim, ~1k lines).
       thresholds: {
-        statements: 53,
-        branches: 47,
-        functions: 57,
+        statements: 54,
+        branches: 48,
+        functions: 58,
         lines: 55,
       },
     },

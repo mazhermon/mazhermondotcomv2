@@ -52,6 +52,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }]
   },
+  async redirects() {
+    // The previous mazhermon.com had a /posts/ blog stub; send old links home.
+    return [{ source: '/posts/:path*', destination: '/', permanent: true }]
+  },
 }
 
 export default nextConfig

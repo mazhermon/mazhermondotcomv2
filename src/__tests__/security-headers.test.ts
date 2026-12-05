@@ -78,3 +78,14 @@ describe('security headers', () => {
     expect(p['script-src']).not.toContain("'unsafe-eval'")
   })
 })
+
+describe('redirects', () => {
+  it("sends the old site's /posts/ links home permanently", async () => {
+    const rules = (await nextConfig.redirects?.()) ?? []
+    expect(rules).toContainEqual({
+      source: '/posts/:path*',
+      destination: '/',
+      permanent: true,
+    })
+  })
+})

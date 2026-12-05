@@ -24,7 +24,7 @@ Port 3010 rather than 3000, which is usually taken by another local app.
 | `yarn lint`          | ESLint (Next core-web-vitals + TypeScript rules)                                                        |
 | `yarn test`          | Vitest in watch mode                                                                                    |
 | `yarn test:coverage` | The whole unit suite with coverage; fails if coverage drops below the thresholds in `vitest.config.mts` |
-| `yarn e2e`           | Playwright: smoke, face interactions and visual regression across Chromium, Firefox and WebKit          |
+| `yarn e2e`           | Playwright: smoke, face interactions and screenshot checks across Chromium, Firefox and WebKit          |
 | `yarn format`        | Prettier: format everything                                                                             |
 | `yarn verify`        | Formatting check, type check, lint (zero warnings) and unit tests with coverage                         |
 
