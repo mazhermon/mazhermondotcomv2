@@ -21,16 +21,23 @@ fi
 
 # Quality gate
 # ─────────────────────────────────────────────────────────────
-# Fast checks on every commit: the whole project type-checks, and the
-# staged files lint clean and their related unit tests pass. The full
-# suite with coverage thresholds runs on pre-push.
+# Fast checks on every commit: the staged files are Prettier-formatted,
+# the whole project type-checks, and the staged code lints clean and its
+# related unit tests pass. The full suite with coverage runs on pre-push.
+ALL_STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -n "$ALL_STAGED" ]; then
+    echo "[husky] formatting…"
+    echo "$ALL_STAGED" | tr '\n' '\0' | xargs -0 npx prettier --check --ignore-unknown \
+        || { echo "[husky] run 'yarn format' and re-stage"; exit 1; }
+fi
+
 echo "[husky] type check…"
 npx tsc --noEmit || exit $?
 
-STAGED=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|tsx|js|mjs)$' || true)
-if [ -n "$STAGED" ]; then
+CODE=$(echo "$ALL_STAGED" | grep -E '\.(ts|tsx|mts|js|mjs|cjs)$' || true)
+if [ -n "$CODE" ]; then
     echo "[husky] lint staged files…"
-    echo "$STAGED" | xargs npx eslint --max-warnings=0 --no-warn-ignored || exit $?
+    echo "$CODE" | tr '\n' '\0' | xargs -0 npx eslint --max-warnings=0 --no-warn-ignored || exit $?
     echo "[husky] unit tests related to staged files…"
-    echo "$STAGED" | xargs npx vitest related --run --passWithNoTests || exit $?
+    echo "$CODE" | tr '\n' '\0' | xargs -0 npx vitest related --run --passWithNoTests || exit $?
 fi

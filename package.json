@@ -22,7 +22,7 @@
     "prepare": "husky",
     "typecheck": "tsc --noEmit",
     "test:coverage": "vitest run --coverage",
-    "verify": "yarn typecheck && yarn lint --max-warnings=0 && yarn test:coverage"
+    "verify": "yarn format:check && yarn typecheck && yarn lint --max-warnings=0 && yarn test:coverage"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

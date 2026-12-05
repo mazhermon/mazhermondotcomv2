@@ -23,6 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --frozen-lockfile
+      - run: yarn format:check
       - run: yarn typecheck
       - run: yarn lint --max-warnings=0
       - run: yarn test:coverage

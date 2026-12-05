@@ -25,13 +25,14 @@ Port 3010 rather than 3000, which is usually taken by another local app.
 | `yarn test`          | Vitest in watch mode                                                                                    |
 | `yarn test:coverage` | The whole unit suite with coverage; fails if coverage drops below the thresholds in `vitest.config.mts` |
 | `yarn e2e`           | Playwright: smoke, face interactions and visual regression across Chromium, Firefox and WebKit          |
-| `yarn verify`        | Type check, lint (zero warnings) and unit tests with coverage                                           |
+| `yarn format`        | Prettier: format everything                                                                             |
+| `yarn verify`        | Formatting check, type check, lint (zero warnings) and unit tests with coverage                         |
 
 These run automatically:
 
-- **pre-commit** (Husky): optimises any new drawing images, type-checks the project, then lints the staged files (zero warnings) and runs the unit tests related to them.
+- **pre-commit** (Husky): optimises any new drawing images, checks the staged files are formatted, type-checks the project, then lints the staged files (zero warnings) and runs the unit tests related to them.
 - **pre-push**: `yarn verify`.
-- **CI** (`.github/workflows/ci.yml`): type check, lint, unit tests with coverage, then a production build and the Playwright smoke and interaction tests on Chromium.
+- **CI** (`.github/workflows/ci.yml`): formatting, type check, lint, unit tests with coverage, then a production build and the Playwright smoke and interaction tests on Chromium.
 - **Dependabot** (`.github/dependabot.yml`): weekly dependency updates, minor and patch grouped into one PR.
 
 ## Layout
