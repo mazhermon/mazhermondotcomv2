@@ -1,11 +1,19 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import nextConfig from '../../next.config'
 
-async function headersFor() {
-  const rules = (await nextConfig.headers?.()) ?? []
+async function headersFor(config = nextConfig) {
+  const rules = (await config.headers?.()) ?? []
   const all = rules.find((r) => r.source === '/(.*)')
   return Object.fromEntries((all?.headers ?? []).map((h) => [h.key, h.value]))
 }
+
+async function loadConfig(env: Record<string, string>) {
+  vi.resetModules()
+  for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v)
+  return (await import('../../next.config')).default
+}
+
+afterEach(() => vi.unstubAllEnvs())
 
 function csp(value: string) {
   return Object.fromEntries(
@@ -37,7 +45,21 @@ describe('security headers', () => {
     expect(p['object-src']).toEqual(["'none'"])
     expect(p['frame-ancestors']).toEqual(["'none'"])
     expect(p['base-uri']).toEqual(["'self'"])
-    expect(p).toHaveProperty('upgrade-insecure-requests')
+  })
+
+  it('upgrades insecure requests on Vercel only (Safari applies it to localhost)', async () => {
+    const onVercel = csp(
+      (await headersFor(await loadConfig({ VERCEL: '1' })))[
+        'Content-Security-Policy'
+      ],
+    )
+    expect(onVercel).toHaveProperty('upgrade-insecure-requests')
+    const local = csp(
+      (await headersFor(await loadConfig({ VERCEL: '' })))[
+        'Content-Security-Policy'
+      ],
+    )
+    expect(local).not.toHaveProperty('upgrade-insecure-requests')
   })
 
   it('only allows the two music players to be framed', async () => {

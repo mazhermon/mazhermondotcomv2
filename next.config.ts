@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next'
 
 const isDev = process.env.NODE_ENV === 'development'
+// Set on Vercel builds. Safari applies upgrade-insecure-requests to
+// http://localhost too, which breaks `next start` locally, so that
+// directive is only sent where the site is served over HTTPS.
+const onVercel = Boolean(process.env.VERCEL)
 
 /**
  * Content Security Policy.
@@ -26,7 +30,7 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  'upgrade-insecure-requests',
+  ...(onVercel ? ['upgrade-insecure-requests'] : []),
 ].join('; ')
 
 const securityHeaders = [

@@ -59,3 +59,16 @@ test('unknown routes get the branded 404 with a way back', async ({ page }) => {
     page.getByRole('link', { name: /Back to the folio/ }),
   ).toBeVisible()
 })
+
+test('the dot figure renders its WebGL canvas', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/code')
+  // Loaded lazily once the page is idle and the figure is near the viewport.
+  const canvas = page.locator('figure canvas')
+  await expect(canvas).toBeVisible({ timeout: 15_000 })
+  const box = await canvas.boundingBox()
+  expect(box?.width).toBeGreaterThan(100)
+  expect(box?.height).toBeGreaterThan(100)
+  expect(errors).toEqual([])
+})
