@@ -58,3 +58,6 @@ next-env.d.ts
 
 # archived design-iteration screenshots (local only)
 /.design-archive/
+
+# Claude Code runtime lock
+.claude/scheduled_tasks.lock

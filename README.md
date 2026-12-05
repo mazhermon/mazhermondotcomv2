@@ -49,4 +49,10 @@ public/llms.txt     summary for AI search engines
 
 ## Deploying
 
-Hosted on Vercel.
+Hosted on Vercel (project `mazhermondotcomv2`), live at https://mazhermon.com; `www` redirects to the apex with a 308.
+
+After a deploy, run the smoke and face tests against the live site:
+
+```bash
+E2E_BASE_URL=https://mazhermon.com yarn e2e e2e/smoke.spec.ts e2e/face-interactions.spec.ts
+```
