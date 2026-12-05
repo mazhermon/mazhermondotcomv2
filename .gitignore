@@ -75,3 +75,6 @@ next-env.d.ts
 
 # Source photos for the drawings (may hold location data)
 /drawing-originals/
+
+# impeccable plugin cache
+/.impeccable/
