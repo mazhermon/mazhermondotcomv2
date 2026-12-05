@@ -15,10 +15,11 @@ const cheeks = (page: Page) =>
   page.getByRole('button', { name: 'Change colour scheme' })
 const announcer = (page: Page) => page.locator('#face-announcer')
 
-async function selectMood(page: Page, mood: string) {
-  await moodButton(page, mood).click()
-  await expect(moodButton(page, mood)).toHaveAttribute('aria-checked', 'true')
-  await expect(face(page)).toHaveAttribute('data-mood', mood)
+/** Click the button labelled `label`; the face's data-mood is the id. */
+async function selectMood(page: Page, label: string, id: string) {
+  await moodButton(page, label).click()
+  await expect(moodButton(page, label)).toHaveAttribute('aria-checked', 'true')
+  await expect(face(page)).toHaveAttribute('data-mood', id)
 }
 
 test.beforeEach(async ({ page }) => {
@@ -30,18 +31,18 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('mood buttons set the expression', async ({ page }) => {
-  await selectMood(page, 'sad')
-  await selectMood(page, 'happy')
+  await selectMood(page, 'pensive', 'sad')
+  await selectMood(page, 'happy', 'happy')
 })
 
 test('clicking the eyes moves to the next expression and announces it', async ({
   page,
 }) => {
-  await selectMood(page, 'happy')
+  await selectMood(page, 'happy', 'happy')
   // SVG <g> regions don't take Playwright's centre-point click reliably.
   await eyes(page).dispatchEvent('click')
   await expect(face(page)).toHaveAttribute('data-mood', 'sad')
-  await expect(announcer(page)).toHaveText('Expression changed to sad')
+  await expect(announcer(page)).toHaveText('Expression changed to pensive')
 })
 
 test('clicking a cheek changes the colour scheme and announces it', async ({
@@ -52,17 +53,27 @@ test('clicking a cheek changes the colour scheme and announces it', async ({
 })
 
 test('the eyes work from the keyboard', async ({ page }) => {
-  await selectMood(page, 'happy')
+  await selectMood(page, 'happy', 'happy')
   await eyes(page).focus()
   await page.keyboard.press('Enter')
   await expect(face(page)).toHaveAttribute('data-mood', 'sad')
+})
+
+test('the dotty switch swaps the face drawing and back', async ({ page }) => {
+  const dotty = page.getByRole('switch', { name: 'Dotty face' })
+  await dotty.click()
+  await expect(dotty).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('canvas').first()).toBeVisible()
+  await dotty.click()
+  await expect(dotty).toHaveAttribute('aria-checked', 'false')
+  await expect(face(page)).toBeVisible()
 })
 
 test('controls still work with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await expect(page.locator('[data-pending]')).toHaveCount(0)
-  await selectMood(page, 'grumpy')
+  await selectMood(page, 'critical', 'grumpy')
   await eyes(page).dispatchEvent('click')
   await expect(face(page)).toHaveAttribute('data-mood', 'thinking')
 })

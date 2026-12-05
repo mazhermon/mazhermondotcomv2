@@ -1,6 +1,15 @@
 import { MOODS } from '@/lib/types'
 import type { Mood } from '@/lib/types'
 
+/** The word shown and announced for each mood. The ids stay short and
+ *  stable for code; these are the words a visitor sees and hears. */
+export const MOOD_LABEL: Record<Mood, string> = {
+  happy: 'happy',
+  sad: 'pensive',
+  grumpy: 'critical',
+  thinking: 'considering',
+}
+
 export function getNextMood(current: Mood): Mood {
   const index = MOODS.indexOf(current)
   return MOODS[(index + 1) % MOODS.length]

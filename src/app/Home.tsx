@@ -30,6 +30,7 @@ const FaceParticles2D = dynamic(
 import MusicEmbed from '@/components/music/MusicEmbed'
 import { getSoundTheme } from '@/components/face/sound-themes'
 import { MOOD_PRESETS } from '@/components/face/mood-presets'
+import { MOOD_LABEL } from '@/components/face/moods'
 import { useFaceAudio } from '@/components/face/use-face-audio'
 import { useAudioGate, useSectionAudio } from '@/components/audio/AudioGate'
 import type { Mood } from '@/lib/types'
@@ -56,12 +57,7 @@ const MOOD_SCHEME: Record<Mood, number> = {
   thinking: 10, // Ink Muted
 }
 
-const MOOD_TEXT: Record<Mood, string> = {
-  happy: 'happy',
-  sad: 'pensive',
-  grumpy: 'critical',
-  thinking: 'considering',
-}
+const MOOD_TEXT = MOOD_LABEL
 
 const MOODS: Mood[] = ['happy', 'sad', 'grumpy', 'thinking']
 
@@ -316,38 +312,28 @@ function MoodAndViewControls({
               }}
             >
               <span className={styles.moodButtonDot} aria-hidden="true" />
-              <span className={styles.moodButtonText}>{m}</span>
+              <span className={styles.moodButtonText}>{MOOD_LABEL[m]}</span>
             </button>
           )
         })}
       </div>
 
-      <div
-        className={styles.viewControls}
-        role="radiogroup"
-        aria-label="Face render mode"
+      <button
+        type="button"
+        role="switch"
+        aria-checked={view === 'particles2d'}
+        className={styles.viewSwitch}
+        onClick={() =>
+          onViewChange(view === 'particles2d' ? 'sketch' : 'particles2d')
+        }
+        onPointerEnter={() => onViewIntent?.('particles2d')}
+        onFocus={() => onViewIntent?.('particles2d')}
       >
-        {([['particles2d', 'dotty']] as const).map(([v, label]) => {
-          const active = view === v
-          return (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              className={styles.moodButton}
-              data-active={active || undefined}
-              data-variant="view"
-              onClick={() => onViewChange(v)}
-              onPointerEnter={() => onViewIntent?.(v)}
-              onFocus={() => onViewIntent?.(v)}
-            >
-              <span className={styles.moodButtonDot} aria-hidden="true" />
-              <span className={styles.moodButtonText}>{label}</span>
-            </button>
-          )
-        })}
-      </div>
+        <span className={styles.viewSwitchTrack} aria-hidden="true">
+          <span className={styles.viewSwitchKnob} />
+        </span>
+        Dotty face
+      </button>
     </div>
   )
 }

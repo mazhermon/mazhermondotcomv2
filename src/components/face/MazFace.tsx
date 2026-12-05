@@ -11,7 +11,7 @@ import gsap from 'gsap'
 import styles from './MazFace.module.css'
 import type { Mood, FaceRegion } from '@/lib/types'
 import { getRegionFromTarget } from './face-regions'
-import { getNextMood, MOOD_TRANSFORMS } from './moods'
+import { getNextMood, MOOD_LABEL, MOOD_TRANSFORMS } from './moods'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
 import { useMoodAnimation } from './use-mood-animation'
@@ -158,7 +158,7 @@ export default function MazFace({
         const nextMood = getNextMood(mood)
         onMoodChange(nextMood)
         playNote(0)
-        announce(`Expression changed to ${nextMood}`)
+        announce(`Expression changed to ${MOOD_LABEL[nextMood]}`)
       }
     },
     [

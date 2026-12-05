@@ -366,6 +366,73 @@
   opacity: 1;
 }
 
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+/* The dotty face is a different way of drawing the face, not a fifth mood,
+   so it's an on/off switch set apart from the mood buttons. */
+.viewSwitch {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0.35rem 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-size: 0.92rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.viewSwitchTrack {
+  position: relative;
+  width: 2.1rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  transition: background-color 0.18s ease;
+}
+
+.viewSwitchKnob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.15rem - 6px);
+  height: calc(1.15rem - 6px);
+  border-radius: 50%;
+  background: var(--ink);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.viewSwitch[aria-checked='true'] .viewSwitchTrack {
+  background: var(--ink);
+}
+
+.viewSwitch[aria-checked='true'] .viewSwitchKnob {
+  background: var(--bone);
+  transform: translateX(0.95rem);
+}
+
+.viewSwitch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewSwitchTrack,
+  .viewSwitchKnob {
+    transition: none;
+  }
+}
+
 .heroNote {
   font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
   font-size: 0.98rem;
