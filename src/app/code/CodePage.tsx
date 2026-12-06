@@ -437,16 +437,28 @@ function SpotlightRow({ project }: { project: CodeProject }) {
           <span className="visually-hidden">Built with: </span>
           {project.stack.join(' · ')}
         </p>
-        {project.liveUrl && (
-          <a
-            className={styles.cta}
-            href={project.liveUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Try {shortName} <span aria-hidden="true">↗</span>
-          </a>
-        )}
+        <div className={styles.ctaRow}>
+          {project.liveUrl && (
+            <a
+              className={styles.cta}
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Try {shortName} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              className={styles.cta}
+              href={project.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              The code on GitHub <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
       </div>
       <figure className={styles.spotlightShot}>
         <Image

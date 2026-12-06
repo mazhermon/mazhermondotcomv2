@@ -6,8 +6,10 @@ import { spotlightCodeProjects } from '@/lib/projects'
 describe('code spotlights', () => {
   const spotlights = spotlightCodeProjects()
 
-  it('includes HitMe', () => {
-    expect(spotlights.map((p) => p.id)).toContain('hitme')
+  it('includes HitMe and 9cups', () => {
+    expect(spotlights.map((p) => p.id)).toEqual(
+      expect.arrayContaining(['hitme', '9cups-site']),
+    )
   })
 
   it.each(spotlights.map((p) => [p.title, p] as const))(

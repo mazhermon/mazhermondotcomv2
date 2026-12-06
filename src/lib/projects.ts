@@ -192,9 +192,32 @@ export const CODE_PROJECTS: CodeProject[] = [
     summary:
       'The home of my DJ alias. One play button, a WebGL landscape that moves with the music, and a four-stem mixer so you can pull Catching a Feeling apart yourself.',
     tags: ['music'],
-    stack: ['Next.js', 'React', 'Three.js', 'React Three Fiber', 'Web Audio'],
+    stack: [
+      'Next.js 16',
+      'React 19',
+      'Three.js / React Three Fiber',
+      'Web Audio',
+      'Vitest',
+      'Playwright',
+    ],
     liveUrl: 'https://9cups.mazhermon.com/',
     repoUrl: 'https://github.com/mazhermon/9cupsWebsite',
+    spotlight: {
+      image: {
+        src: '/img/code/9cups.webp',
+        alt: 'The 9cups stem mixer playing Catching a Feeling: a violet-washed photo of leaves on the left; on the right the 9CUPS wordmark, toggles for bass, drums, main and vox, and an orange and violet wireframe landscape rising with the music.',
+        width: 1600,
+        height: 1000,
+      },
+      lede: 'The home of my DJ alias. Press play and a wireframe landscape starts moving with the music. Open the mixer and you can pull my track Catching a Feeling apart stem by stem, then head off to stream or buy it.',
+      highlights: [
+        'Four stems (bass, drums, main and vox) play sample-locked through the Web Audio API, so they stay in time however you mute and unmute them.',
+        'The WebGL terrain is driven by the live audio, not a recording of it.',
+        'On the landing page, the loop plays through giant knockout type.',
+        'Built to a written brand system for colour, type and motion.',
+      ],
+      palette: { background: '#1d1030', ink: '#f0ebe0', accent: '#d4aaee' },
+    },
   },
 ]
 
