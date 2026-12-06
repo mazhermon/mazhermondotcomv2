@@ -9,7 +9,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // Locally, cap parallel browsers: with more, WebKit can't keep up with the
+  // face animation's frames and clicks time out waiting for "stable".
+  workers: process.env.CI ? 1 : 3,
   reporter: 'html',
   use: {
     // 3000 is taken by the Mazmatics app locally — use a dedicated port.
