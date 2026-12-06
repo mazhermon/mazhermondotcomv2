@@ -28,7 +28,7 @@ function node() {
   const n = { connect: vi.fn(() => n), disconnect: vi.fn() }
   return n
 }
-class FakeAudioContext {
+class FakeAudioContext extends EventTarget {
   state = 'running'
   sampleRate = 8000
   destination = node()
@@ -69,6 +69,7 @@ class FakeAudioContext {
     return osc
   }
   resume = vi.fn()
+  suspend = vi.fn()
   close = vi.fn()
 }
 

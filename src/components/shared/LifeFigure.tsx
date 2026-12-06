@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './LifeFigure.module.css'
+import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
 
 silenceThreeClockDeprecation()
 
@@ -235,7 +236,7 @@ class LifeAudio {
             .webkitAudioContext
         : null
     if (!AC) return null
-    this.ctx = new AC()
+    this.ctx = pauseWhenHidden(new AC())
     this.master = this.ctx.createGain()
     this.master.gain.value = 0.18
     this.master.connect(this.ctx.destination)

@@ -3,6 +3,7 @@
 import { useRef, useCallback } from 'react'
 import type { SoundTheme } from '@/lib/types'
 import type { Mood } from '@/lib/types'
+import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
 
 export interface FaceAudio {
   /**
@@ -226,7 +227,7 @@ export function useFaceAudio(theme: SoundTheme, mood: Mood) {
   // can never sound in the previous mood.
   const ensureAudio = useCallback(() => {
     if (!ctxRef.current) {
-      ctxRef.current = new AudioContext()
+      ctxRef.current = pauseWhenHidden(new AudioContext())
     }
     // Browser autoplay policies start AudioContexts in "suspended" until
     // a user gesture. Call resume() lazily so the first click / hover

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
 
 /* ── Tiny house-organ-style synth ───────────────────────────
    One voice per playNote() call. Each voice is a sum of three
@@ -131,7 +132,7 @@ export function useSynth() {
         .webkitAudioContext
     if (!AudioCtx) return null
 
-    const ctx = new AudioCtx()
+    const ctx = pauseWhenHidden(new AudioCtx())
     const master = ctx.createGain()
     master.gain.value = 0.7
 

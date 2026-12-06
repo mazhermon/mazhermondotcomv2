@@ -13,6 +13,7 @@ import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './CodeFigure.module.css'
+import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
 
 silenceThreeClockDeprecation()
 
@@ -590,7 +591,7 @@ function useCollisionBlip() {
     const Ctor = w.AudioContext ?? w.webkitAudioContext
     if (!Ctor) return
     if (!ctxRef.current) {
-      const ctx = new Ctor()
+      const ctx = pauseWhenHidden(new Ctor())
       const delay = ctx.createDelay(0.5)
       delay.delayTime.value = 0.11 // fast tap
       const fb = ctx.createGain()
