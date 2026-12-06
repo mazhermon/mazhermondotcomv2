@@ -68,6 +68,20 @@ describe('CodePage', () => {
     )
   })
 
+  it('gives 9cups its own row, linking to the site and its code', () => {
+    renderPage()
+    const row = within(screen.getByRole('region', { name: '9cups website' }))
+    expect(row.getByRole('img', { name: /9cups/i })).toBeInTheDocument()
+    expect(row.getByRole('link', { name: /try 9cups/i })).toHaveAttribute(
+      'href',
+      'https://9cups.mazhermon.com/',
+    )
+    expect(row.getByRole('link', { name: /code on GitHub/i })).toHaveAttribute(
+      'href',
+      'https://github.com/mazhermon/9cupsWebsite',
+    )
+  })
+
   it('puts the spotlight rows above the mazhermon.com case study', () => {
     renderPage()
     const hitme = screen.getByRole('region', { name: 'HitMe chord suggester' })
