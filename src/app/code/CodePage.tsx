@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import LazyLifeFigure from '@/components/shared/LazyLifeFigure'
+import Image from 'next/image'
 import Link from 'next/link'
 import SiteNav from '@/components/layout/SiteNav'
 import { useAudioGate } from '@/components/audio/AudioGate'
@@ -17,6 +18,7 @@ const MusicGrid = dynamic(() => import('@/components/home/MusicGrid'), {
 import {
   CODE_PROJECTS,
   featuredCodeProject,
+  spotlightCodeProjects,
   type CodeProject,
   type ProjectStatus,
 } from '@/lib/projects'
@@ -39,7 +41,10 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
 const ACCENT = '#C25A1A'
 
 const FEATURED = featuredCodeProject()
-const OTHERS = CODE_PROJECTS.filter((p) => p.id !== FEATURED?.id)
+const SPOTLIGHTS = spotlightCodeProjects()
+const OTHERS = CODE_PROJECTS.filter(
+  (p) => p.id !== FEATURED?.id && !p.spotlight,
+)
 
 /* Only the listed projects feed the filter — the featured case study sits
  * above the list, so its stack would just add chips that match nothing. */
@@ -294,19 +299,36 @@ export default function CodePage() {
                   </li>
                 ))}
               </ul>
-              {featured.liveUrl && (
-                <a
-                  className={styles.cta}
-                  href={featured.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  See it live <span aria-hidden="true">↗</span>
-                </a>
-              )}
+              <div className={styles.ctaRow}>
+                {featured.liveUrl && (
+                  <a
+                    className={styles.cta}
+                    href={featured.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    See it live <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {featured.repoUrl && (
+                  <a
+                    className={styles.cta}
+                    href={featured.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    The code on GitHub <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             </div>
           </section>
         )}
+
+        {/* ── Spotlights: projects with a row of their own ── */}
+        {SPOTLIGHTS.map((p) => (
+          <SpotlightRow key={p.id} project={p} />
+        ))}
 
         {/* ── Index ─────────────────────────────────── */}
         <section
@@ -378,6 +400,65 @@ export default function CodePage() {
         <p className={styles.footFin}>· FIN ·</p>
       </footer>
     </div>
+  )
+}
+
+function SpotlightRow({ project }: { project: CodeProject }) {
+  const spotlight = project.spotlight
+  if (!spotlight) return null
+  const headingId = `spotlight-${project.id}`
+  const shortName = project.title.split(' ')[0]
+  return (
+    <section
+      className={styles.spotlight}
+      aria-labelledby={headingId}
+      style={
+        {
+          '--spot-bg': spotlight.palette.background,
+          '--spot-ink': spotlight.palette.ink,
+          '--accent': spotlight.palette.accent,
+        } as React.CSSProperties
+      }
+    >
+      <div className={styles.spotlightText}>
+        <p className={styles.spotlightKicker}>
+          {project.year} · {STATUS_LABEL[project.status].toLowerCase()}
+        </p>
+        <h2 id={headingId} className={styles.spotlightTitle}>
+          {project.title}
+        </h2>
+        <p className={styles.spotlightLede}>{spotlight.lede}</p>
+        <ul className={styles.spotlightHighlights}>
+          {spotlight.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+        <p className={styles.spotlightStack}>
+          <span className="visually-hidden">Built with: </span>
+          {project.stack.join(' · ')}
+        </p>
+        {project.liveUrl && (
+          <a
+            className={styles.cta}
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Try {shortName} <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+      <figure className={styles.spotlightShot}>
+        <Image
+          src={spotlight.image.src}
+          alt={spotlight.image.alt}
+          width={spotlight.image.width}
+          height={spotlight.image.height}
+          sizes="(max-width: 960px) 100vw, 55vw"
+          className={styles.spotlightImage}
+        />
+      </figure>
+    </section>
   )
 }
 

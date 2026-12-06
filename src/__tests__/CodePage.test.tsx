@@ -45,12 +45,37 @@ describe('CodePage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('lists every non-featured project, HitMe first', () => {
+  it('lists every project that has no section of its own', () => {
     renderPage()
     const titles = listedTitles()
-    expect(titles[0]).toBe('HitMe chord suggester')
-    expect(titles).toHaveLength(CODE_PROJECTS.filter((p) => !p.featured).length)
+    expect(titles).toHaveLength(
+      CODE_PROJECTS.filter((p) => !p.featured && !p.spotlight).length,
+    )
     expect(titles).not.toContain('mazhermon.com')
+    expect(titles).not.toContain('HitMe chord suggester')
+  })
+
+  it('gives HitMe its own row with a screenshot, highlights and a way to try it', () => {
+    renderPage()
+    const row = within(
+      screen.getByRole('region', { name: 'HitMe chord suggester' }),
+    )
+    expect(row.getByRole('img', { name: /HitMe/ })).toBeInTheDocument()
+    expect(row.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+    expect(row.getByRole('link', { name: /try HitMe/i })).toHaveAttribute(
+      'href',
+      'https://hitme.mazhermon.com/',
+    )
+  })
+
+  it('links the featured case study to its code on GitHub', () => {
+    renderPage()
+    const featured = within(
+      screen.getByRole('region', { name: 'mazhermon.com.' }),
+    )
+    expect(
+      featured.getByRole('link', { name: /code on GitHub/i }),
+    ).toHaveAttribute('href', 'https://github.com/mazhermon/mazhermondotcomv2')
   })
 
   it('filters the list by tag, and All resets it', () => {
@@ -67,7 +92,9 @@ describe('CodePage', () => {
     ])
 
     fireEvent.click(filters.getByRole('button', { name: 'All' }))
-    expect(listedTitles()[0]).toBe('HitMe chord suggester')
+    expect(listedTitles()).toHaveLength(
+      CODE_PROJECTS.filter((p) => !p.featured && !p.spotlight).length,
+    )
   })
 
   it('the figure sound button is named by its visible text and toggles sound', () => {
