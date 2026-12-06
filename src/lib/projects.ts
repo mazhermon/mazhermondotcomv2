@@ -39,6 +39,20 @@ export interface CodeProject extends ProjectBase {
   liveUrl?: string
   repoUrl?: string
   caseStudy?: { problem: string; approach: string; outcome: string }
+  /** Gives the project its own full-width row on /code, with a screenshot,
+   *  instead of a line in the list. */
+  spotlight?: CodeSpotlight
+}
+
+export interface CodeSpotlight {
+  /** Screenshot under /public, with its intrinsic size for next/image. */
+  image: { src: string; alt: string; width: number; height: number }
+  /** What it does, in a few sentences. */
+  lede: string
+  /** Three or four things worth noticing. */
+  highlights: string[]
+  /** Section colours: background and text, plus the link accent. */
+  palette: { background: string; ink: string; accent: string }
 }
 
 export interface MusicProject extends ProjectBase {
@@ -97,7 +111,7 @@ export const CODE_PROJECTS: CodeProject[] = [
       'Playwright',
     ],
     liveUrl: 'https://mazhermon.com',
-    // repoUrl omitted until the code is pushed — the GitHub repo is empty.
+    repoUrl: 'https://github.com/mazhermon/mazhermondotcomv2',
     caseStudy: {
       problem:
         'Portfolio sites tend to be read once and forgotten. I wanted mine to be something you play with, and to show the kind of front-end work I love: animation, interaction and sound.',
@@ -116,8 +130,32 @@ export const CODE_PROJECTS: CodeProject[] = [
     summary:
       'A songwriting tool. Punch in a chord progression, hit Suggest, and swap in substitutions that make music-theory sense, flavoured jazz, folk, pop or house. Plays back and exports MIDI.',
     tags: ['music', 'tool'],
-    stack: ['Next.js'],
+    stack: [
+      'Next.js 16',
+      'React 19',
+      'TypeScript',
+      'Web Audio',
+      'tonal',
+      'Vitest',
+      'Playwright',
+    ],
     liveUrl: 'https://hitme.mazhermon.com/',
+    spotlight: {
+      image: {
+        src: '/img/code/hitme.webp',
+        alt: 'HitMe showing a four-chord progression in C major: A minor 9, D flat 9, A minor 9 and F major 9, with the first two labelled as diatonic third and tritone substitutions.',
+        width: 1600,
+        height: 1013,
+      },
+      lede: "A songwriting tool I built for myself. Type a progression as numbers (I, V, VI, IV), and it spells out the real chords in any key. Press Suggest and it swaps in one or two substitutions that make music-theory sense, so you can hear options you wouldn't have reached for.",
+      highlights: [
+        'Genre presets change the rules: jazz reaches for tritone subs and secondary dominants, house for planed minor 9 stabs, folk for suspensions.',
+        'Every substitution is labelled, and clicking the label explains why it works.',
+        'Each chord can be swapped, locked, revoiced or played on its own, with guitar and piano diagrams.',
+        'Plays back through a Web Audio synth and exports MIDI to drop into Logic or Ableton.',
+      ],
+      palette: { background: '#26332a', ink: '#eef1ea', accent: '#8fd6b4' },
+    },
   },
   {
     id: 'nzstats',
@@ -401,6 +439,11 @@ export const MUSIC_PROJECTS: MusicProject[] = [
 // ──────────────────────────────────────────────────────────────────────
 
 /** The featured code project (hero treatment on /code). */
+/** Projects with a row of their own on /code, in list order. */
+export function spotlightCodeProjects(): CodeProject[] {
+  return CODE_PROJECTS.filter((p) => p.spotlight)
+}
+
 export function featuredCodeProject(): CodeProject | undefined {
   return CODE_PROJECTS.find((p) => p.featured) ?? CODE_PROJECTS[0]
 }
