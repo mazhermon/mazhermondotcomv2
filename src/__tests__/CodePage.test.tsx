@@ -68,6 +68,16 @@ describe('CodePage', () => {
     )
   })
 
+  it('puts the spotlight rows above the mazhermon.com case study', () => {
+    renderPage()
+    const hitme = screen.getByRole('region', { name: 'HitMe chord suggester' })
+    const featured = screen.getByRole('region', { name: 'mazhermon.com.' })
+    expect(
+      hitme.compareDocumentPosition(featured) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('links the featured case study to its code on GitHub', () => {
     renderPage()
     const featured = within(

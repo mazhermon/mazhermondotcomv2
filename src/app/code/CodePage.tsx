@@ -261,6 +261,11 @@ export default function CodePage() {
           </div>
         </section>
 
+        {/* ── Spotlights: projects with a row of their own ── */}
+        {SPOTLIGHTS.map((p) => (
+          <SpotlightRow key={p.id} project={p} />
+        ))}
+
         {/* ── Featured case study ──────────────────── */}
         {featured && featured.caseStudy && (
           <section
@@ -324,11 +329,6 @@ export default function CodePage() {
             </div>
           </section>
         )}
-
-        {/* ── Spotlights: projects with a row of their own ── */}
-        {SPOTLIGHTS.map((p) => (
-          <SpotlightRow key={p.id} project={p} />
-        ))}
 
         {/* ── Index ─────────────────────────────────── */}
         <section
