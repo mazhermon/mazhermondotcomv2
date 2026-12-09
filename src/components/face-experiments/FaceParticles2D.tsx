@@ -17,7 +17,16 @@ interface Particle {
   /** css color string for fillStyle */
   color: string
   phase: number
+  /** Wander direction, nudged a little every frame like an ant's. */
+  heading: number
 }
+
+/* Pointer swarm, in face (viewBox) units: dots within POINTER_R of the
+ * pointer scatter outwards and swirl around it, then spring home. */
+const POINTER_R = 70
+const POINTER_PUSH = 2.4
+const POINTER_SWIRL = 0.9
+const WANDER = 0.12
 
 export interface FaceParticles2DProps {
   /** How many particles to aim for. Capped by the count of non-transparent
@@ -61,6 +70,7 @@ export default function FaceParticles2D({
   const [ready, setReady] = useState(false)
   const startedAtRef = useRef(0)
   const clickRef = useRef<{ at: number; cx: number; cy: number } | null>(null)
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)
   // Skip the per-particle draw while the canvas is off screen (the rAF keeps
   // ticking cheaply so it resumes instantly).
   const visibleRef = useRef(true)
@@ -87,6 +97,7 @@ export default function FaceParticles2D({
           ty: t.y,
           color: rgbToCss(t.rgb),
           phase: Math.random() * Math.PI * 2,
+          heading: Math.random() * Math.PI * 2,
         }
       }
       particlesRef.current = pool
@@ -129,23 +140,41 @@ export default function FaceParticles2D({
         : null
     io?.observe(canvas)
 
-    const onClick = (e: MouseEvent) => {
+    const toFace = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect()
-      const sx = e.clientX - rect.left
-      const sy = e.clientY - rect.top
       const scale = Math.min(
         rect.width / FACE_VIEWBOX.w,
         rect.height / FACE_VIEWBOX.h,
       )
       const offsetX = (rect.width - FACE_VIEWBOX.w * scale) / 2
       const offsetY = (rect.height - FACE_VIEWBOX.h * scale) / 2 + yOffset
-      clickRef.current = {
-        at: performance.now(),
-        cx: (sx - offsetX) / scale,
-        cy: (sy - offsetY) / scale,
+      return {
+        x: (e.clientX - rect.left - offsetX) / scale,
+        y: (e.clientY - rect.top - offsetY) / scale,
       }
     }
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    const onClick = (e: MouseEvent) => {
+      const { x, y } = toFace(e)
+      clickRef.current = { at: performance.now(), cx: x, cy: y }
+    }
+    const onPointerMove = (e: PointerEvent) => {
+      pointerRef.current = toFace(e)
+    }
+    const onPointerLeave = () => {
+      pointerRef.current = null
+    }
     canvas.addEventListener('click', onClick)
+    if (!reducedMotion) {
+      canvas.addEventListener('pointermove', onPointerMove)
+      canvas.addEventListener('pointerdown', onPointerMove)
+      canvas.addEventListener('pointerleave', onPointerLeave)
+      canvas.addEventListener('pointercancel', onPointerLeave)
+      canvas.addEventListener('pointerup', onPointerLeave)
+    }
 
     const tick = () => {
       raf = requestAnimationFrame(tick)
@@ -181,6 +210,29 @@ export default function FaceParticles2D({
         p.vx = (p.vx + dx * stiffness + driftX * 0.1) * damping
         p.vy = (p.vy + dy * stiffness + driftY * 0.1) * damping
 
+        if (!reducedMotion) {
+          // Ant-like wander: a heading that drifts a little each frame, held
+          // close to home by the spring above.
+          p.heading += (Math.random() - 0.5) * 0.6
+          p.vx += Math.cos(p.heading) * WANDER
+          p.vy += Math.sin(p.heading) * WANDER
+
+          const pointer = pointerRef.current
+          if (pointer) {
+            const px = p.x - pointer.x
+            const py = p.y - pointer.y
+            const d2 = px * px + py * py
+            if (d2 < POINTER_R * POINTER_R) {
+              const dist = Math.sqrt(d2) + 0.001
+              const near = 1 - dist / POINTER_R
+              const push = near * near * POINTER_PUSH
+              const swirl = near * POINTER_SWIRL
+              p.vx += (px / dist) * push - (py / dist) * swirl
+              p.vy += (py / dist) * push + (px / dist) * swirl
+            }
+          }
+        }
+
         if (click && clickAge < 0.6) {
           const ix = p.x - click.cx
           const iy = p.y - click.cy
@@ -215,6 +267,11 @@ export default function FaceParticles2D({
       ro.disconnect()
       io?.disconnect()
       canvas.removeEventListener('click', onClick)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerdown', onPointerMove)
+      canvas.removeEventListener('pointerleave', onPointerLeave)
+      canvas.removeEventListener('pointercancel', onPointerLeave)
+      canvas.removeEventListener('pointerup', onPointerLeave)
     }
   }, [ready, radius, filter, yOffset])
 
@@ -228,6 +285,8 @@ export default function FaceParticles2D({
         display: 'block',
         cursor: 'crosshair',
         background: 'transparent',
+        // Sideways drags stir the dots; vertical swipes still scroll.
+        touchAction: 'pan-y',
       }}
     />
   )
