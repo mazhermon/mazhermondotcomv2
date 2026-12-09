@@ -46,6 +46,11 @@ interface MusicEmbedProps {
    * title is already shown just above.
    */
   facade?: 'card' | 'player'
+  /**
+   * With loadOn='view', how far ahead of the viewport to load the player
+   * (an IntersectionObserver rootMargin). Default '300px'.
+   */
+  loadAhead?: string
 }
 
 /* Static, decorative waveform for the 'player' facade — deterministic so
@@ -101,6 +106,7 @@ export default function MusicEmbed({
   bandcampLinkHex,
   loadOn = 'view',
   facade = 'card',
+  loadAhead = '300px',
 }: MusicEmbedProps) {
   const bandcampEmbed =
     bandcampEmbedId && bandcampEmbedType
@@ -117,8 +123,10 @@ export default function MusicEmbed({
   // Load the third-party iframe when the embed scrolls near the viewport —
   // players are ready to play without a click. The facade is the pre-load
   // placeholder; clicking it forces an immediate load (fallback / impatient
-  // users). No third-party weight until the embed is within 300px of view.
-  const [wrapRef, inView] = useInView<HTMLDivElement>({ rootMargin: '300px' })
+  // users). No third-party weight until the embed is within `loadAhead`.
+  const [wrapRef, inView] = useInView<HTMLDivElement>({
+    rootMargin: loadAhead,
+  })
   const [forced, setForced] = useState(false)
   const loaded = (loadOn === 'view' && inView) || forced
   if (hasPlayer) {

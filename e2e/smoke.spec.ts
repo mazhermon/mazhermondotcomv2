@@ -29,6 +29,19 @@ for (const { path, title } of ROUTES) {
   })
 }
 
+for (const { path } of ROUTES) {
+  test(`${path} doesn't scroll sideways on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    const { scroll, view } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      view: document.documentElement.clientWidth,
+    }))
+    expect(scroll).toBeLessThanOrEqual(view)
+  })
+}
+
 test('skip link is the first tab stop and targets main', async ({
   page,
   browserName,

@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AudioGateProvider } from '@/components/audio/AudioGate'
 import Home from '@/app/Home'
 
+declare global {
+  var __triggerIntersect: (el: Element, isIntersecting: boolean) => void
+}
+
 /* Keep this render deterministic, or coverage drifts between runs:
  *  - the home page picks a random greeting mood on mount (pinned below to
  *    "thinking", so the face's animated recolour path always runs);
@@ -55,5 +59,20 @@ describe('Home hero music section', () => {
         name: /Catching a Feeling by 9cups/,
       }),
     ).toBeInTheDocument()
+  })
+  it('loads the player as the visitor nears it, so one tap plays', () => {
+    render(
+      <AudioGateProvider>
+        <Home drawings={[]} />
+      </AudioGateProvider>,
+    )
+    act(() => vi.advanceTimersByTime(2000))
+    const facade = screen.getByRole('button', {
+      name: /Catching a Feeling by 9cups/,
+    })
+    const wrapper = facade.parentElement as Element
+    act(() => globalThis.__triggerIntersect(wrapper, true))
+    const player = screen.getByTitle(/9cups — Catching a Feeling/)
+    expect(player.getAttribute('src')).toContain('auto_play=false')
   })
 })

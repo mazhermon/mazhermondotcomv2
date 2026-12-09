@@ -37,52 +37,14 @@
   background: var(--bone);
   color: var(--ink);
   min-height: 100dvh;
+  /* Belt and braces: nothing on the page may scroll it sideways. clip (not
+     hidden) so it doesn't create a scroll container. */
+  overflow-x: clip;
   font-family:
     var(--font-bricolage), 'Bricolage Grotesque', system-ui, sans-serif;
 }
 
 /* ── Shared primitives ───────────────────────────────────── */
-
-.plateRow {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.2rem;
-}
-
-.plate {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.36em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 0;
-}
-
-.pixelStamp {
-  display: inline-grid;
-  gap: 1px;
-  color: var(--ink);
-}
-
-/* Per-section accent — small painted swatch in the plate row.
-   Only the featured content carries colour; typography stays subdued. */
-.accentDot {
-  width: 14px;
-  height: 14px;
-  background: var(--accent, transparent);
-  border-radius: 1px;
-  margin-left: auto;
-  display: inline-block;
-  flex-shrink: 0;
-  box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08) inset;
-}
-
-.pixel {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 
 .linkArrow {
   display: inline-block;
@@ -94,12 +56,42 @@
 .hero {
   min-height: calc(100dvh - var(--nav-h, 56px));
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: clamp(2rem, 6vw, 6rem);
+  /* Wide: face on the left across every row, words stacked on the right and
+     centred as a block by the two flexible rows. */
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    'face .'
+    'face intro'
+    'face controls'
+    'face more'
+    'face .';
+  column-gap: clamp(2rem, 6vw, 6rem);
+  row-gap: 1.2rem;
   padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
-  align-items: center;
   background: var(--bone-warm);
   transition: background 0.6s ease;
+}
+
+.heroIntro {
+  grid-area: intro;
+}
+.heroStage {
+  grid-area: face;
+}
+.heroControls {
+  grid-area: controls;
+}
+.heroMore {
+  grid-area: more;
+}
+.heroIntro,
+.heroControls,
+.heroMore {
+  max-width: 38ch;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
 }
 
 .hero[data-mood='happy'] {
@@ -116,9 +108,19 @@
 }
 
 @media (max-width: 920px) {
+  /* Phone and tablet: one column, name → face → moods → about, so the mood
+     buttons sit just under the face. */
   .hero {
-    grid-template-columns: 1fr;
-    padding: 3rem 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'intro' 'face' 'controls' 'more';
+    row-gap: 1.5rem;
+    padding: 2rem 1.25rem 3rem;
+  }
+  .heroIntro,
+  .heroControls,
+  .heroMore {
+    max-width: none;
   }
 }
 
@@ -145,7 +147,10 @@
  * canvas (not just the rendered content) so any overflow extends naturally
  * above into the hero's negative space without clipping inside the canvas. */
 .dustLift {
-  transform: translateY(-50px);
+  /* Lines up the dotty face with the line drawing. A share of its own
+     height (about 50px on desktop), so a small phone face isn't pushed up
+     into the name above it. */
+  transform: translateY(-7%);
   width: 100%;
   height: 100%;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -228,13 +233,6 @@
   }
 }
 
-.heroLabel {
-  max-width: 38ch;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
-}
-
 .heroTitle {
   font-family: var(--font-dm-serif), 'DM Serif Display', Georgia, serif;
   font-weight: 400;
@@ -261,10 +259,7 @@
 }
 
 .moodWordEyebrow {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
   color: var(--ink-soft);
 }
 
@@ -307,10 +302,12 @@
 
 /* ── Mood controls ───────────────────────────────────────── */
 
+/* A 2×2 grid of equal buttons reads better than a ragged wrap. */
 .moodControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: min(100%, 24rem);
 }
 
 .moodButton {
@@ -323,8 +320,9 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   padding: 0.55rem 0.85rem;
+  min-height: 44px;
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.55rem;
   transition:
@@ -373,62 +371,44 @@
   gap: 0.85rem;
 }
 
-/* The dotty face is a different way of drawing the face, not a fifth mood,
-   so it's an on/off switch set apart from the mood buttons. */
-.viewSwitch {
+/* Lines / Dots: a small two-way segmented choice under the moods. */
+.styleControls {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+}
+
+.styleButton {
   appearance: none;
   border: 0;
-  background: none;
-  padding: 0.35rem 0;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
-  font-size: 0.92rem;
+  background: transparent;
   color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  min-height: 44px;
+  min-width: 5rem;
+  padding: 0 1rem;
   cursor: pointer;
-}
-
-.viewSwitchTrack {
-  position: relative;
-  width: 2.1rem;
-  height: 1.15rem;
-  border-radius: 999px;
-  border: 1px solid var(--ink);
-  transition: background-color 0.18s ease;
-}
-
-.viewSwitchKnob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: calc(1.15rem - 6px);
-  height: calc(1.15rem - 6px);
-  border-radius: 50%;
-  background: var(--ink);
   transition:
-    transform 0.18s ease,
-    background-color 0.18s ease;
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
-.viewSwitch[aria-checked='true'] .viewSwitchTrack {
+.styleButton + .styleButton {
+  border-left: 1px solid var(--ink);
+}
+
+.styleButton[data-active] {
   background: var(--ink);
+  color: var(--bone);
 }
 
-.viewSwitch[aria-checked='true'] .viewSwitchKnob {
-  background: var(--bone);
-  transform: translateX(0.95rem);
-}
-
-.viewSwitch:focus-visible {
+.styleButton:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewSwitchTrack,
-  .viewSwitchKnob {
+  .styleButton {
     transition: none;
   }
 }
@@ -478,7 +458,10 @@
 .gallery {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  /* minmax(0, …): a plain fr track can't shrink below its content, which
+     pushed the music plate past a phone's edge and let the page scroll
+     sideways. */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: clamp(2rem, 6vw, 6rem);
   padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
   align-items: center;
@@ -486,7 +469,7 @@
 }
 
 .galleryFlip {
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
 }
 
 .galleryFlip .galleryStage {
@@ -500,7 +483,7 @@
 @media (max-width: 880px) {
   .gallery,
   .galleryFlip {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 4rem 1.5rem;
   }
   .galleryFlip .galleryStage,
@@ -889,6 +872,9 @@
   .releasePlate,
   .bookStage {
     width: 100%;
+  }
+  .releasePlate {
+    padding: 1.75rem 1.25rem;
   }
   /* Room for the ghost numeral above the (now full-width) plate. */
   .galleryStage {

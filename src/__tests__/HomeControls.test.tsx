@@ -29,6 +29,11 @@ vi.mock('@gsap/react', () => ({
   }),
 }))
 
+// The dotty face is a canvas drawing; jsdom has no canvas, so stand it in.
+vi.mock('@/components/face-experiments/FaceParticles2D', () => ({
+  default: () => <div data-testid="dotty-face" />,
+}))
+
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   vi.spyOn(Math, 'random').mockReturnValue(0.5)
@@ -76,12 +81,46 @@ describe('Home face controls', () => {
     )
   })
 
-  it('offers the dotty face as an on/off switch, apart from the moods', () => {
+  it('introduces the moods with a plain label', () => {
     renderHome()
-    const dotty = screen.getByRole('switch', { name: 'Dotty face' })
-    expect(dotty).toHaveAttribute('aria-checked', 'false')
+    const group = screen.getByRole('radiogroup', { name: 'Select mood' })
+    const label = screen.getByText('Currently feeling')
     expect(
-      screen.getByRole('radiogroup', { name: 'Select mood' }).contains(dotty),
+      label.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('puts the mood buttons straight after the face', () => {
+    renderHome()
+    const face = screen.getByRole('group', {
+      name: /Interactive face illustration/,
+    })
+    const moods = screen.getByRole('radiogroup', { name: 'Select mood' })
+    const title = screen.getByRole('heading', { level: 1 })
+    // Reading order (and the phone layout): name, face, then the moods.
+    expect(
+      title.compareDocumentPosition(face) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      face.compareDocumentPosition(moods) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('offers the face as lines or dots, apart from the moods', async () => {
+    renderHome()
+    const style = screen.getByRole('radiogroup', { name: 'Face style' })
+    const lines = screen.getByRole('radio', { name: 'Lines' })
+    const dots = screen.getByRole('radio', { name: 'Dots' })
+    expect(style).toContainElement(lines)
+    expect(lines).toHaveAttribute('aria-checked', 'true')
+    expect(dots).toHaveAttribute('aria-checked', 'false')
+    expect(
+      screen.getByRole('radiogroup', { name: 'Select mood' }).contains(dots),
     ).toBe(false)
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    await user.click(dots)
+    expect(dots).toHaveAttribute('aria-checked', 'true')
+    expect(lines).toHaveAttribute('aria-checked', 'false')
   })
 })

@@ -35,6 +35,7 @@ import { useFaceAudio } from '@/components/face/use-face-audio'
 import { useAudioGate, useSectionAudio } from '@/components/audio/AudioGate'
 import type { Mood } from '@/lib/types'
 import { drawingText } from '@/lib/drawing-text'
+import { DESKTOP_DUST, dustForWidth } from '@/lib/dust-size'
 import styles from './Home.module.css'
 
 gsap.registerPlugin(useGSAP)
@@ -238,7 +239,7 @@ function MoodWord({
 
   return (
     <p className={styles.moodWord} aria-live="polite">
-      <span className={styles.moodWordEyebrow}>FEELING</span>
+      <span className={styles.moodWordEyebrow}>Currently feeling</span>
       <span
         ref={wordRef}
         className={styles.moodWordText}
@@ -318,28 +319,42 @@ function MoodAndViewControls({
         })}
       </div>
 
-      <button
-        type="button"
-        role="switch"
-        aria-checked={view === 'particles2d'}
-        className={styles.viewSwitch}
-        onClick={() =>
-          onViewChange(view === 'particles2d' ? 'sketch' : 'particles2d')
-        }
-        onPointerEnter={() => onViewIntent?.('particles2d')}
-        onFocus={() => onViewIntent?.('particles2d')}
+      {/* Lines or dots is how the face is drawn, not a fifth mood, so it's
+          its own two-way choice, set apart from the moods. */}
+      <div
+        className={styles.styleControls}
+        role="radiogroup"
+        aria-label="Face style"
       >
-        <span className={styles.viewSwitchTrack} aria-hidden="true">
-          <span className={styles.viewSwitchKnob} />
-        </span>
-        Dotty face
-      </button>
+        {(
+          [
+            ['sketch', 'Lines'],
+            ['particles2d', 'Dots'],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={view === v}
+            className={styles.styleButton}
+            data-active={view === v || undefined}
+            onClick={() => onViewChange(v)}
+            onPointerEnter={
+              v === 'sketch' ? undefined : () => onViewIntent?.(v)
+            }
+            onFocus={v === 'sketch' ? undefined : () => onViewIntent?.(v)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
 
 /* ── FaceLoader — shown in the face frame while a dust view loads ──
- * A 5×5 pixel grid (same language as PixelStamp) pulsing outward from
+ * A 5×5 pixel grid pulsing outward from
  * the centre, like dust gathering. Fades in after a short beat so an
  * already-preloaded view never flashes it. */
 
@@ -365,59 +380,6 @@ function FaceLoader({ label }: { label: string }) {
     </div>
   )
 }
-
-/* ── PixelStamp — small monochrome pixel-art ornament ────────────
- *  Sparse texture replacing the splat decorations.                  */
-
-interface PixelStampProps {
-  pattern: readonly number[]
-  color?: string
-  cell?: number
-}
-
-function PixelStamp({
-  pattern,
-  color = 'currentColor',
-  cell = 6,
-}: PixelStampProps) {
-  return (
-    <span
-      className={styles.pixelStamp}
-      style={{
-        gridTemplateColumns: `repeat(5, ${cell}px)`,
-        gridTemplateRows: `repeat(5, ${cell}px)`,
-      }}
-      aria-hidden="true"
-    >
-      {pattern.map((on, i) => (
-        <span
-          key={i}
-          className={styles.pixel}
-          style={{
-            background: on ? color : 'transparent',
-            opacity: on === 2 ? 0.55 : on === 3 ? 0.25 : 1,
-          }}
-        />
-      ))}
-    </span>
-  )
-}
-
-const STAMP_HERO = [
-  3, 2, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3,
-] as const
-const STAMP_CODE = [
-  0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0,
-] as const
-const STAMP_MUSIC = [
-  1, 0, 1, 0, 1, 0, 2, 1, 2, 0, 1, 1, 1, 1, 1, 0, 2, 1, 2, 0, 1, 0, 1, 0, 1,
-] as const
-const STAMP_DRAWING = [
-  3, 3, 2, 1, 1, 3, 2, 1, 1, 2, 2, 1, 1, 2, 3, 1, 1, 2, 3, 3, 1, 2, 3, 3, 0,
-] as const
-const STAMP_MAZMATICS = [
-  1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1,
-] as const
 
 /* ── Page ─────────────────────────────────────────────────────── */
 
@@ -459,21 +421,25 @@ export default function Home({ drawings = [] }: HomeProps) {
     if (v !== 'sketch') void preloadDust(v)
   }, [])
   const moodTimerRef = useRef<number | null>(null)
-  const [dust2D, setDust2D] = useState<DustSettings>({
-    count: 10500,
-    radius: 1.8,
-  })
+  const faceFrameRef = useRef<HTMLDivElement>(null)
+  const [dust2D, setDust2D] = useState<DustSettings>(DESKTOP_DUST)
   const colourIndex = MOOD_SCHEME[mood]
   // Sound follows the mood you picked (`mood`), not the delayed face
   // expression (`faceMood`) — the mood word plays its phrase immediately,
   // so keying off faceMood made it sound in the previous mood.
   const soundIndex = MOOD_PRESETS[mood].soundIndex
-  const { playNote } = useFaceAudio(getSoundTheme(soundIndex), mood)
+  const { playNote, unlock } = useFaceAudio(getSoundTheme(soundIndex), mood)
 
   // Register audio sections + check gate state.
   useSectionAudio('hero', heroRef)
   useSectionAudio('music', musicRef)
   const gate = useAudioGate()
+
+  // iOS only starts audio inside a tap, so wake it on any touch in the hero
+  // (the mood word's notes come a tick later, from its animation).
+  const unlockHeroAudio = useCallback(() => {
+    if (gate.canPlay('hero')) unlock()
+  }, [gate, unlock])
 
   // Gated play — face hover / mood word only sounds in hero + when on.
   const gatedPlayNote = useCallback(
@@ -491,6 +457,12 @@ export default function Home({ drawings = [] }: HomeProps) {
     (next: FaceView) => {
       if (next === view) return
       setReadyView(null)
+      if (next === 'particles2d' && faceFrameRef.current) {
+        // Fewer, smaller dots on a small face, so it looks the same.
+        setDust2D(
+          dustForWidth(faceFrameRef.current.getBoundingClientRect().width),
+        )
+      }
       setView(next)
       if (!gate.canPlay('hero')) return
       const cue = next === 'particles2d' ? [0, 2, 4] : [4, 2, 0]
@@ -549,10 +521,26 @@ export default function Home({ drawings = [] }: HomeProps) {
           ref={heroRef}
           className={styles.hero}
           data-mood={mood}
+          onPointerDown={unlockHeroAudio}
           aria-label="Maz Hermon — hero"
         >
+          {/* Grid areas put these side by side on wide screens (face left,
+              words right) and stack them on phones as name → face → moods
+              → about, so the mood buttons sit just under the face. */}
+          <div className={styles.heroIntro}>
+            <h1 className={styles.heroTitle}>
+              Maz Hermon, <br />
+              <span className={styles.heroTitleSub}>at home.</span>
+            </h1>
+          </div>
+
           <div className={styles.heroStage}>
-            <div className={styles.faceFrame} data-view={view} key={view}>
+            <div
+              ref={faceFrameRef}
+              className={styles.faceFrame}
+              data-view={view}
+              key={view}
+            >
               {view === 'sketch' && (
                 <MazFace
                   heroRef={heroRef}
@@ -580,17 +568,7 @@ export default function Home({ drawings = [] }: HomeProps) {
             </div>
           </div>
 
-          <aside className={styles.heroLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>—</p>
-              <PixelStamp pattern={STAMP_HERO} />
-            </div>
-
-            <h1 className={styles.heroTitle}>
-              Maz Hermon, <br />
-              <span className={styles.heroTitleSub}>at home.</span>
-            </h1>
-
+          <div className={styles.heroControls}>
             <MoodWord
               mood={mood}
               settled={moodSettled}
@@ -616,7 +594,9 @@ export default function Home({ drawings = [] }: HomeProps) {
                 />
               </div>
             )}
+          </div>
 
+          <div className={styles.heroMore}>
             <p className={styles.heroNote}>
               Web developer by day, music maker by night, dad all the time. This
               is where everything I make lives. Some of it&apos;s better with{' '}
@@ -641,7 +621,7 @@ export default function Home({ drawings = [] }: HomeProps) {
                 <dd>04 chapters</dd>
               </div>
             </dl>
-          </aside>
+          </div>
         </section>
 
         {/* ── § I — Code (stone surface) ───────────────────────── */}
@@ -661,11 +641,6 @@ export default function Home({ drawings = [] }: HomeProps) {
             </div>
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>I</p>
-              <PixelStamp pattern={STAMP_CODE} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 01 · CODE</p>
             <h2 className={styles.galleryTitle}>A Generative Grid.</h2>
             <p className={styles.galleryMedium}>
@@ -707,23 +682,22 @@ export default function Home({ drawings = [] }: HomeProps) {
                 Single · 138&nbsp;bpm · 2026
               </p>
               <div className={styles.releaseEmbed}>
+                {/* Loaded a screen ahead (about when the hero scrolls away),
+                    so the SoundCloud player is ready and one tap plays.
+                    Waiting for a tap meant a second tap on phones, where
+                    autoplay is blocked. */}
                 <MusicEmbed
                   alias="9cups"
                   title="Catching a Feeling"
                   soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
                   big
-                  loadOn="click"
+                  loadAhead="100% 0px"
                   facade="player"
                 />
               </div>
             </article>
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>II</p>
-              <PixelStamp pattern={STAMP_MUSIC} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 02 · MUSIC</p>
             <h2 className={styles.galleryTitle}>
               Five aliases, several records.
@@ -798,11 +772,6 @@ export default function Home({ drawings = [] }: HomeProps) {
             </figure>
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>III</p>
-              <PixelStamp pattern={STAMP_MAZMATICS} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 03 · MAZMATICS</p>
             <h2 className={styles.galleryTitle}>Past the wobble.</h2>
             <p className={styles.galleryMedium}>
@@ -854,11 +823,6 @@ export default function Home({ drawings = [] }: HomeProps) {
             )}
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>IV</p>
-              <PixelStamp pattern={STAMP_DRAWING} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 04 · DRAWING</p>
             <h2 className={styles.galleryTitle}>Loose Sheets.</h2>
             <p className={styles.galleryMedium}>Pen · paper · ongoing</p>
