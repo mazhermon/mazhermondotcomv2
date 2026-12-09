@@ -9,24 +9,70 @@ const STORAGE_KEY = 'mh:sound-nudge'
  * or after a pause if they stay put playing with the face. */
 const SHOW_DELAY_MS = 9000
 const SHOW_SCROLL_PX = 160
+/* After "Not now", wait this long before one gentle reminder. */
+const REMINDER_AFTER_MS = 15 * 60 * 1000
 
-/* A one-per-session nudge inviting the visitor to turn on sound. Dismissing it
- * (or enabling sound through it) writes a sessionStorage flag so it never
- * returns until a new browser session. Non-modal: it does not trap focus. */
+type Phase = 'first' | 'reminder' | 'done'
+interface Stored {
+  dismissals: number
+  at: number
+}
+
+function readStored(): Stored {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    const parsed = raw ? (JSON.parse(raw) as Partial<Stored>) : null
+    if (parsed && typeof parsed.dismissals === 'number') {
+      return { dismissals: parsed.dismissals, at: Number(parsed.at) || 0 }
+    }
+  } catch {
+    /* unreadable or blocked storage: treat as a first visit */
+  }
+  return { dismissals: 0, at: 0 }
+}
+
+function writeStored(value: Stored) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+  } catch {
+    /* private mode: it may show again on the next load, which is fine */
+  }
+}
+
+function phaseFor(stored: Stored): Phase {
+  if (stored.dismissals === 0) return 'first'
+  if (stored.dismissals === 1) return 'reminder'
+  return 'done'
+}
+
+/* A nudge inviting the visitor to turn on sound. It shows once; after "Not
+ * now" it comes back a single time, 15 minutes later, worded as a reminder,
+ * and then never again. Turning sound on ends it for good. Remembered in
+ * localStorage. Non-modal: it does not trap focus. */
 export default function SoundNudge() {
   const { enabled, setEnabled } = useAudioGate()
   const [visible, setVisible] = useState(false)
-  // Mount guard: decide visibility only on the client, after first paint, so
-  // SSR markup (nothing) matches and there's no hydration mismatch.
-  const decidedRef = useRef(false)
+  // Decided on the client after first paint, so SSR markup (nothing) matches.
+  const [phase, setPhase] = useState<Phase | null>(null)
+  const storedRef = useRef<Stored>({ dismissals: 0, at: 0 })
 
   useEffect(() => {
-    if (decidedRef.current) return
-    decidedRef.current = true
-    if (typeof window === 'undefined') return
-    if (enabled) return
-    if (sessionStorage.getItem(STORAGE_KEY) === 'dismissed') return
+    storedRef.current = readStored()
+    setPhase(phaseFor(storedRef.current))
+  }, [])
+
+  useEffect(() => {
+    if (!phase || phase === 'done' || enabled || visible) return
     const show = () => setVisible(true)
+
+    if (phase === 'reminder') {
+      const wait = storedRef.current.at + REMINDER_AFTER_MS - Date.now()
+      if (wait > 0) {
+        const t = window.setTimeout(show, wait)
+        return () => window.clearTimeout(t)
+      }
+    }
+
     const onScroll = () => {
       if (window.scrollY > SHOW_SCROLL_PX) show()
     }
@@ -36,20 +82,25 @@ export default function SoundNudge() {
       window.clearTimeout(t)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [enabled])
+  }, [phase, enabled, visible])
 
   const dismiss = () => {
-    setVisible(false)
-    try {
-      sessionStorage.setItem(STORAGE_KEY, 'dismissed')
-    } catch {
-      /* private mode — fine, it just may reappear next load */
+    const next = {
+      dismissals: storedRef.current.dismissals + 1,
+      at: Date.now(),
     }
+    storedRef.current = next
+    writeStored(next)
+    setVisible(false)
+    setPhase(phaseFor(next))
   }
 
   const enable = () => {
     setEnabled(true)
-    dismiss()
+    storedRef.current = { dismissals: 2, at: Date.now() }
+    writeStored(storedRef.current)
+    setVisible(false)
+    setPhase('done')
   }
 
   if (!visible) return null
@@ -80,10 +131,21 @@ export default function SoundNudge() {
         </svg>
       </button>
 
-      <p className={styles.eyebrow}>PSST —</p>
+      <p className={styles.eyebrow}>
+        {phase === 'reminder' ? 'Psst, just a reminder' : 'Psst'}
+      </p>
       <p className={styles.body}>
-        This site <strong>makes noises</strong>. Good ones, mostly. Click the
-        face, change its mood, have a poke around.
+        {phase === 'reminder' ? (
+          <>
+            The sound&apos;s still off. The face, the moods and the music all
+            play with it on.
+          </>
+        ) : (
+          <>
+            This site <strong>makes noises</strong>. Good ones, mostly. Click
+            the face, change its mood, have a poke around.
+          </>
+        )}
       </p>
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={enable}>

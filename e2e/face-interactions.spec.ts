@@ -59,13 +59,12 @@ test('the eyes work from the keyboard', async ({ page }) => {
   await expect(face(page)).toHaveAttribute('data-mood', 'sad')
 })
 
-test('the dotty switch swaps the face drawing and back', async ({ page }) => {
-  const dotty = page.getByRole('switch', { name: 'Dotty face' })
+test('the dotty mood draws the face in dots, and back', async ({ page }) => {
+  const dotty = page.getByRole('radio', { name: 'dotty' })
   await dotty.click()
   await expect(dotty).toHaveAttribute('aria-checked', 'true')
   await expect(page.locator('canvas').first()).toBeVisible()
-  await dotty.click()
-  await expect(dotty).toHaveAttribute('aria-checked', 'false')
+  await page.getByRole('radio', { name: 'happy' }).click()
   await expect(face(page)).toBeVisible()
 })
 

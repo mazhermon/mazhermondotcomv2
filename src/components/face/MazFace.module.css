@@ -100,6 +100,12 @@
   transform-origin: 222.625px 217.095px;
 }
 
+/* A click or tap focuses the face's parts too; only keyboard focus should
+   show a ring, or a box hangs around the face after every tap. */
+.faceContainer :focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* Accessibility: focus indicators for interactive regions */
 .faceContainer [data-region]:focus-visible {
   outline: 3px solid var(--primary);

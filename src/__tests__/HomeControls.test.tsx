@@ -29,6 +29,11 @@ vi.mock('@gsap/react', () => ({
   }),
 }))
 
+// The dotty face is a canvas drawing; jsdom has no canvas, so stand it in.
+vi.mock('@/components/face-experiments/FaceParticles2D', () => ({
+  default: () => <div data-testid="dotty-face" />,
+}))
+
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   vi.spyOn(Math, 'random').mockReturnValue(0.5)
@@ -55,7 +60,13 @@ describe('Home face controls', () => {
     const names = Array.from(group.querySelectorAll('[role="radio"]')).map(
       (b) => b.textContent,
     )
-    expect(names).toEqual(['happy', 'pensive', 'critical', 'considering'])
+    expect(names).toEqual([
+      'happy',
+      'pensive',
+      'critical',
+      'considering',
+      'dotty',
+    ])
     expect(screen.getByRole('radio', { name: 'considering' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -76,12 +87,72 @@ describe('Home face controls', () => {
     )
   })
 
-  it('offers the dotty face as an on/off switch, apart from the moods', () => {
+  it('introduces the moods with a plain label', () => {
     renderHome()
-    const dotty = screen.getByRole('switch', { name: 'Dotty face' })
-    expect(dotty).toHaveAttribute('aria-checked', 'false')
+    const group = screen.getByRole('radiogroup', { name: 'Select mood' })
+    const label = screen.getByText('Currently feeling')
     expect(
-      screen.getByRole('radiogroup', { name: 'Select mood' }).contains(dotty),
-    ).toBe(false)
+      label.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('puts the mood buttons straight after the face', () => {
+    renderHome()
+    const face = screen.getByRole('group', {
+      name: /Interactive face illustration/,
+    })
+    const moods = screen.getByRole('radiogroup', { name: 'Select mood' })
+    const title = screen.getByRole('heading', { level: 1 })
+    // Reading order (and the phone layout): name, face, then the moods.
+    expect(
+      title.compareDocumentPosition(face) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      face.compareDocumentPosition(moods) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('dotty is a mood that draws the face in dots, with its sliders', async () => {
+    renderHome()
+    const dotty = screen.getByRole('radio', { name: 'dotty' })
+    expect(dotty).toHaveAttribute('aria-checked', 'false')
+    expect(screen.queryByRole('slider', { name: /dust count/i })).toBeNull()
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    await user.click(dotty)
+    expect(dotty).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'considering' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    )
+    expect(screen.getByTestId('dotty-face')).toBeInTheDocument()
+    expect(screen.getAllByRole('slider')).toHaveLength(2)
+
+    await user.click(screen.getByRole('radio', { name: 'happy' }))
+    expect(screen.queryByTestId('dotty-face')).toBeNull()
+    expect(screen.queryAllByRole('slider')).toHaveLength(0)
+  })
+})
+
+describe('Home code figure', () => {
+  it('can be widened to the full page width and back', async () => {
+    renderHome()
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const wide = screen.getByRole('button', { name: /full width/i })
+    expect(wide).toHaveAttribute('aria-pressed', 'false')
+    const section = wide.closest('section')!
+    expect(section).not.toHaveAttribute('data-wide')
+
+    await user.click(wide)
+    expect(wide).toHaveAttribute('aria-pressed', 'true')
+    expect(section).toHaveAttribute('data-wide')
+
+    await user.click(wide)
+    expect(section).not.toHaveAttribute('data-wide')
+  })
+
+  it('quietly invites you to click the dots', () => {
+    renderHome()
+    expect(screen.getByText(/click it, if you can/i)).toBeInTheDocument()
   })
 })

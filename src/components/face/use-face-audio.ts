@@ -254,5 +254,12 @@ export function useFaceAudio(theme: SoundTheme, mood: Mood) {
     [ensureAudio],
   )
 
-  return { playNote }
+  /* Start (or resume) the context now. Call it from a tap: iOS only lets
+   * audio start inside a user gesture, and the mood word's notes come from
+   * an animation timeline a tick later, outside the gesture. */
+  const unlock = useCallback(() => {
+    ensureAudio()
+  }, [ensureAudio])
+
+  return { playNote, unlock }
 }

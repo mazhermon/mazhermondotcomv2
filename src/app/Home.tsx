@@ -35,6 +35,7 @@ import { useFaceAudio } from '@/components/face/use-face-audio'
 import { useAudioGate, useSectionAudio } from '@/components/audio/AudioGate'
 import type { Mood } from '@/lib/types'
 import { drawingText } from '@/lib/drawing-text'
+import { DESKTOP_DUST, dustForWidth } from '@/lib/dust-size'
 import styles from './Home.module.css'
 
 gsap.registerPlugin(useGSAP)
@@ -57,7 +58,10 @@ const MOOD_SCHEME: Record<Mood, number> = {
   thinking: 10, // Ink Muted
 }
 
-const MOOD_TEXT = MOOD_LABEL
+/* "dotty" sits with the moods as a button and a word, but it's a way of
+ * drawing the face (in dots), not one of the face's expressions. */
+type MoodWordKey = Mood | 'dotty'
+const MOOD_TEXT: Record<MoodWordKey, string> = { ...MOOD_LABEL, dotty: 'dotty' }
 
 const MOODS: Mood[] = ['happy', 'sad', 'grumpy', 'thinking']
 
@@ -95,7 +99,8 @@ type MoodAnim = (
 
 /* Seconds between letters (and notes) per mood. Shared with handleMood so
  * the face's expression change can land on the phrase's final note. */
-const MOOD_STRIDE: Record<Mood, number> = {
+const MOOD_STRIDE: Record<MoodWordKey, number> = {
+  dotty: 0.09,
   happy: 0.075, // bouncy rising fanfare
   sad: 0.18, // slow falling lament
   grumpy: 0.07,
@@ -107,7 +112,27 @@ function phraseEndMs(mood: Mood): number {
   return (MOOD_TEXT[mood].length - 1) * MOOD_STRIDE[mood] * 1000
 }
 
-const MOOD_ANIMS: Record<Mood, MoodAnim> = {
+const MOOD_ANIMS: Record<MoodWordKey, MoodAnim> = {
+  // Letters gather in from scattered dots, like the face.
+  dotty: (letters, playNote) => {
+    const tl = gsap.timeline()
+    const stride = MOOD_STRIDE.dotty
+    letters.forEach((letter, i) => {
+      const t = i * stride
+      tl.call(() => playNote(i, letters.length), [], t)
+      tl.fromTo(
+        letter,
+        {
+          x: (i % 2 ? 1 : -1) * (18 + i * 6),
+          y: (i % 3) * 14 - 14,
+          scale: 0.2,
+          opacity: 0,
+        },
+        { x: 0, y: 0, scale: 1, opacity: 1, ease: 'power3.out', duration: 0.6 },
+        t,
+      )
+    })
+  },
   // Happy/grumpy/thinking finish in ~1.5s; sad is deliberately slower.
   // Strides scale inverse-ish with letter count so "considering" doesn't drag.
   happy: (letters, playNote) => {
@@ -195,7 +220,7 @@ function MoodWord({
   settled,
   playNote,
 }: {
-  mood: Mood
+  mood: MoodWordKey
   /** False until the initial (random) mood has been picked after hydration. */
   settled: boolean
   playNote: (i: number, total?: number) => void
@@ -238,7 +263,7 @@ function MoodWord({
 
   return (
     <p className={styles.moodWord} aria-live="polite">
-      <span className={styles.moodWordEyebrow}>FEELING</span>
+      <span className={styles.moodWordEyebrow}>Currently feeling</span>
       <span
         ref={wordRef}
         className={styles.moodWordText}
@@ -316,30 +341,26 @@ function MoodAndViewControls({
             </button>
           )
         })}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={view === 'particles2d'}
+          className={styles.moodButton}
+          data-active={view === 'particles2d' || undefined}
+          onClick={() => onViewChange('particles2d')}
+          onPointerEnter={() => onViewIntent?.('particles2d')}
+          onFocus={() => onViewIntent?.('particles2d')}
+        >
+          <span className={styles.moodButtonDot} aria-hidden="true" />
+          <span className={styles.moodButtonText}>dotty</span>
+        </button>
       </div>
-
-      <button
-        type="button"
-        role="switch"
-        aria-checked={view === 'particles2d'}
-        className={styles.viewSwitch}
-        onClick={() =>
-          onViewChange(view === 'particles2d' ? 'sketch' : 'particles2d')
-        }
-        onPointerEnter={() => onViewIntent?.('particles2d')}
-        onFocus={() => onViewIntent?.('particles2d')}
-      >
-        <span className={styles.viewSwitchTrack} aria-hidden="true">
-          <span className={styles.viewSwitchKnob} />
-        </span>
-        Dotty face
-      </button>
     </div>
   )
 }
 
 /* ── FaceLoader — shown in the face frame while a dust view loads ──
- * A 5×5 pixel grid (same language as PixelStamp) pulsing outward from
+ * A 5×5 pixel grid pulsing outward from
  * the centre, like dust gathering. Fades in after a short beat so an
  * already-preloaded view never flashes it. */
 
@@ -365,59 +386,6 @@ function FaceLoader({ label }: { label: string }) {
     </div>
   )
 }
-
-/* ── PixelStamp — small monochrome pixel-art ornament ────────────
- *  Sparse texture replacing the splat decorations.                  */
-
-interface PixelStampProps {
-  pattern: readonly number[]
-  color?: string
-  cell?: number
-}
-
-function PixelStamp({
-  pattern,
-  color = 'currentColor',
-  cell = 6,
-}: PixelStampProps) {
-  return (
-    <span
-      className={styles.pixelStamp}
-      style={{
-        gridTemplateColumns: `repeat(5, ${cell}px)`,
-        gridTemplateRows: `repeat(5, ${cell}px)`,
-      }}
-      aria-hidden="true"
-    >
-      {pattern.map((on, i) => (
-        <span
-          key={i}
-          className={styles.pixel}
-          style={{
-            background: on ? color : 'transparent',
-            opacity: on === 2 ? 0.55 : on === 3 ? 0.25 : 1,
-          }}
-        />
-      ))}
-    </span>
-  )
-}
-
-const STAMP_HERO = [
-  3, 2, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3,
-] as const
-const STAMP_CODE = [
-  0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0,
-] as const
-const STAMP_MUSIC = [
-  1, 0, 1, 0, 1, 0, 2, 1, 2, 0, 1, 1, 1, 1, 1, 0, 2, 1, 2, 0, 1, 0, 1, 0, 1,
-] as const
-const STAMP_DRAWING = [
-  3, 3, 2, 1, 1, 3, 2, 1, 1, 2, 2, 1, 1, 2, 3, 1, 1, 2, 3, 3, 1, 2, 3, 3, 0,
-] as const
-const STAMP_MAZMATICS = [
-  1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1,
-] as const
 
 /* ── Page ─────────────────────────────────────────────────────── */
 
@@ -459,21 +427,25 @@ export default function Home({ drawings = [] }: HomeProps) {
     if (v !== 'sketch') void preloadDust(v)
   }, [])
   const moodTimerRef = useRef<number | null>(null)
-  const [dust2D, setDust2D] = useState<DustSettings>({
-    count: 10500,
-    radius: 1.8,
-  })
+  const faceFrameRef = useRef<HTMLDivElement>(null)
+  const [dust2D, setDust2D] = useState<DustSettings>(DESKTOP_DUST)
   const colourIndex = MOOD_SCHEME[mood]
   // Sound follows the mood you picked (`mood`), not the delayed face
   // expression (`faceMood`) — the mood word plays its phrase immediately,
   // so keying off faceMood made it sound in the previous mood.
   const soundIndex = MOOD_PRESETS[mood].soundIndex
-  const { playNote } = useFaceAudio(getSoundTheme(soundIndex), mood)
+  const { playNote, unlock } = useFaceAudio(getSoundTheme(soundIndex), mood)
 
   // Register audio sections + check gate state.
   useSectionAudio('hero', heroRef)
   useSectionAudio('music', musicRef)
   const gate = useAudioGate()
+
+  // iOS only starts audio inside a tap, so wake it on any touch in the hero
+  // (the mood word's notes come a tick later, from its animation).
+  const unlockHeroAudio = useCallback(() => {
+    if (gate.canPlay('hero')) unlock()
+  }, [gate, unlock])
 
   // Gated play — face hover / mood word only sounds in hero + when on.
   const gatedPlayNote = useCallback(
@@ -491,6 +463,12 @@ export default function Home({ drawings = [] }: HomeProps) {
     (next: FaceView) => {
       if (next === view) return
       setReadyView(null)
+      if (next === 'particles2d' && faceFrameRef.current) {
+        // Fewer, smaller dots on a small face, so it looks the same.
+        setDust2D(
+          dustForWidth(faceFrameRef.current.getBoundingClientRect().width),
+        )
+      }
       setView(next)
       if (!gate.canPlay('hero')) return
       const cue = next === 'particles2d' ? [0, 2, 4] : [4, 2, 0]
@@ -538,6 +516,8 @@ export default function Home({ drawings = [] }: HomeProps) {
   }, [])
 
   const featuredDrawing = drawings[0]
+  // The code figure can take the whole page width; off by default.
+  const [codeWide, setCodeWide] = useState(false)
 
   return (
     <div className={styles.shell}>
@@ -549,50 +529,69 @@ export default function Home({ drawings = [] }: HomeProps) {
           ref={heroRef}
           className={styles.hero}
           data-mood={mood}
+          onPointerDown={unlockHeroAudio}
           aria-label="Maz Hermon — hero"
         >
-          <div className={styles.heroStage}>
-            <div className={styles.faceFrame} data-view={view} key={view}>
-              {view === 'sketch' && (
-                <MazFace
-                  heroRef={heroRef}
-                  mood={faceMood}
-                  colourIndex={colourIndex}
-                  onMoodChange={handleMood}
-                  playNote={gatedPlayNote}
-                />
-              )}
-              {view === 'particles2d' && (
-                <div
-                  className={styles.dustLift}
-                  data-ready={readyView === view || undefined}
-                >
-                  <FaceParticles2D
-                    count={dust2D.count}
-                    radius={dust2D.radius}
-                    onReady={onDotty2DReady}
-                  />
-                </div>
-              )}
-              {view !== 'sketch' && readyView !== view && (
-                <FaceLoader label="dotty" />
-              )}
-            </div>
-          </div>
-
-          <aside className={styles.heroLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>—</p>
-              <PixelStamp pattern={STAMP_HERO} />
-            </div>
-
+          {/* Grid areas put these side by side on wide screens (face left,
+              words right) and stack them on phones as name → face → moods
+              → about, so the mood buttons sit just under the face. */}
+          <div className={styles.heroIntro}>
             <h1 className={styles.heroTitle}>
               Maz Hermon, <br />
               <span className={styles.heroTitleSub}>at home.</span>
             </h1>
+          </div>
 
+          <div className={styles.heroStage}>
+            <div className={styles.faceWrap}>
+              <div
+                ref={faceFrameRef}
+                className={styles.faceFrame}
+                data-view={view}
+                key={view}
+              >
+                {view === 'sketch' && (
+                  <MazFace
+                    heroRef={heroRef}
+                    mood={faceMood}
+                    colourIndex={colourIndex}
+                    onMoodChange={handleMood}
+                    playNote={gatedPlayNote}
+                  />
+                )}
+                {view === 'particles2d' && (
+                  <div
+                    className={styles.dustLift}
+                    data-ready={readyView === view || undefined}
+                  >
+                    <FaceParticles2D
+                      count={dust2D.count}
+                      radius={dust2D.radius}
+                      onReady={onDotty2DReady}
+                    />
+                  </div>
+                )}
+                {view !== 'sketch' && readyView !== view && (
+                  <FaceLoader label="dotty" />
+                )}
+              </div>
+              {/* Dot count and size, laid over the face's corner so they read
+                  as part of it. Only in the dotty mood. */}
+              {view === 'particles2d' && (
+                <div className={styles.dustOverlay}>
+                  <DustControls
+                    threeD={false}
+                    value={dust2D}
+                    onChange={setDust2D}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.heroControls}>
             <MoodWord
-              mood={mood}
+              mood={view === 'particles2d' ? 'dotty' : mood}
               settled={moodSettled}
               playNote={gatedPlayNote}
             />
@@ -605,18 +604,9 @@ export default function Home({ drawings = [] }: HomeProps) {
               onViewIntent={handleViewIntent}
               onEngage={handleControlsEngaged}
             />
+          </div>
 
-            {view === 'particles2d' && (
-              <div className={styles.dustRow}>
-                <p className={styles.dustLabel}>DUST · 2D</p>
-                <DustControls
-                  threeD={false}
-                  value={dust2D}
-                  onChange={setDust2D}
-                />
-              </div>
-            )}
-
+          <div className={styles.heroMore}>
             <p className={styles.heroNote}>
               Web developer by day, music maker by night, dad all the time. This
               is where everything I make lives. Some of it&apos;s better with{' '}
@@ -641,13 +631,14 @@ export default function Home({ drawings = [] }: HomeProps) {
                 <dd>04 chapters</dd>
               </div>
             </dl>
-          </aside>
+          </div>
         </section>
 
         {/* ── § I — Code (stone surface) ───────────────────────── */}
         <section
           className={styles.gallery}
           data-tone="stone"
+          data-wide={codeWide || undefined}
           style={{ '--accent': '#C25A1A' } as React.CSSProperties}
         >
           <div className={styles.galleryStage}>
@@ -657,15 +648,32 @@ export default function Home({ drawings = [] }: HomeProps) {
               aria-hidden="true"
             />
             <div className={styles.codeFigure}>
-              <LazyLifeFigure showZoom />
+              {/* Remount at the new size: the WebGL scene doesn't redraw
+                  cleanly when its frame changes shape mid-run. */}
+              <LazyLifeFigure key={codeWide ? 'wide' : 'square'} showZoom />
+            </div>
+            <div className={styles.codeFigureBar}>
+              <p className={styles.codeFigureHint}>
+                Catch a dot and click it, if you can.
+              </p>
+              <button
+                type="button"
+                className={styles.codeFigureWide}
+                aria-pressed={codeWide}
+                onClick={() => setCodeWide((w) => !w)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  {codeWide ? (
+                    <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" />
+                  ) : (
+                    <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" />
+                  )}
+                </svg>
+                Full width
+              </button>
             </div>
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>I</p>
-              <PixelStamp pattern={STAMP_CODE} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 01 · CODE</p>
             <h2 className={styles.galleryTitle}>A Generative Grid.</h2>
             <p className={styles.galleryMedium}>
@@ -707,23 +715,22 @@ export default function Home({ drawings = [] }: HomeProps) {
                 Single · 138&nbsp;bpm · 2026
               </p>
               <div className={styles.releaseEmbed}>
+                {/* Loaded a screen ahead (about when the hero scrolls away),
+                    so the SoundCloud player is ready and one tap plays.
+                    Waiting for a tap meant a second tap on phones, where
+                    autoplay is blocked. */}
                 <MusicEmbed
                   alias="9cups"
                   title="Catching a Feeling"
                   soundcloudUrl="https://soundcloud.com/dj9cups/catching-a-feeling"
                   big
-                  loadOn="click"
+                  loadAhead="100% 0px"
                   facade="player"
                 />
               </div>
             </article>
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>II</p>
-              <PixelStamp pattern={STAMP_MUSIC} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 02 · MUSIC</p>
             <h2 className={styles.galleryTitle}>
               Five aliases, several records.
@@ -798,11 +805,6 @@ export default function Home({ drawings = [] }: HomeProps) {
             </figure>
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>III</p>
-              <PixelStamp pattern={STAMP_MAZMATICS} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 03 · MAZMATICS</p>
             <h2 className={styles.galleryTitle}>Past the wobble.</h2>
             <p className={styles.galleryMedium}>
@@ -854,11 +856,6 @@ export default function Home({ drawings = [] }: HomeProps) {
             )}
           </div>
           <aside className={styles.galleryLabel}>
-            <div className={styles.plateRow}>
-              <p className={styles.plate}>IV</p>
-              <PixelStamp pattern={STAMP_DRAWING} />
-              <span className={styles.accentDot} aria-hidden="true" />
-            </div>
             <p className={styles.galleryEyebrow}>§ 04 · DRAWING</p>
             <h2 className={styles.galleryTitle}>Loose Sheets.</h2>
             <p className={styles.galleryMedium}>Pen · paper · ongoing</p>

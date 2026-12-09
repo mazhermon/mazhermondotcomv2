@@ -99,4 +99,21 @@ describe('pauseWhenHidden', () => {
     const ctx = new FakeContext()
     expect(track(ctx)).toBe(ctx)
   })
+  it("asks iOS to treat the site's sound as media, so the silent switch doesn't mute it", async () => {
+    const session = { type: 'auto' }
+    Object.defineProperty(navigator, 'audioSession', {
+      value: session,
+      configurable: true,
+    })
+    const track = await load()
+    track(new FakeContext())
+    expect(session.type).toBe('playback')
+    Reflect.deleteProperty(navigator, 'audioSession')
+  })
+
+  it('still works in browsers without an audio session API', async () => {
+    const track = await load()
+    const ctx = new FakeContext()
+    expect(() => track(ctx)).not.toThrow()
+  })
 })

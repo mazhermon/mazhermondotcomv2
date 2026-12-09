@@ -62,7 +62,7 @@ export default function MazFace({
     () => false,
   )
 
-  const { triggerFlip, getColourIndex } = useFaceAnimation({
+  const { triggerFlip } = useFaceAnimation({
     containerRef,
     heroRef,
     reducedMotion,
@@ -143,32 +143,48 @@ export default function MazFace({
     // hoveredGroupRef intentionally omitted from deps — ref identity is stable across renders
   }, [reducedMotion])
 
-  // Shared interaction logic
+  // Which note a tapped part plays: its place in the face's layer order, or
+  // the next note along for taps between parts, so repeat taps make a tune.
+  const tapNoteRef = useRef(0)
+  const noteFor = useCallback((target: Element) => {
+    const i = FLIP_GROUP_ORDER.findIndex((cls) =>
+      target.closest(`.${CSS.escape(cls)}`),
+    )
+    if (i >= 0) return i
+    tapNoteRef.current = (tapNoteRef.current + 1) % FLIP_GROUP_ORDER.length
+    return tapNoteRef.current
+  }, [])
+
+  // Shared interaction logic. Every tap does something: the eyes, brows and
+  // mouth change the mood; anything else (cheeks, hair, glasses, the space
+  // around the face) changes the colours.
   const handleInteraction = useCallback(
     (target: Element) => {
       const region: FaceRegion | null = getRegionFromTarget(target)
-      if (!region) return
 
       if (!hasInteracted) setHasInteracted(true)
 
-      if (region === 'cheek') {
-        triggerFlip(getColourIndex())
-        announce('Colour scheme changed')
-      } else if (region === 'eye' || region === 'mouth') {
+      if (region === 'eye' || region === 'mouth') {
         const nextMood = getNextMood(mood)
         onMoodChange(nextMood)
         playNote(0)
         announce(`Expression changed to ${MOOD_LABEL[nextMood]}`)
+      } else {
+        // No index: move on to the next palette. (Passing the current index
+        // re-applied the colours already showing, so cheek taps looked dead.)
+        triggerFlip()
+        playNote(noteFor(target))
+        announce('Colour scheme changed')
       }
     },
     [
       hasInteracted,
       mood,
-      getColourIndex,
       triggerFlip,
       onMoodChange,
       playNote,
       announce,
+      noteFor,
     ],
   )
 
@@ -341,7 +357,7 @@ export default function MazFace({
             />
           </g>
         </g>
-        <g className="rest_mouth">
+        <g className="rest_mouth" data-region="mouth">
           <path
             className="cls-7 rest_mouth_default"
             d="M246.5,260.6h-9s-14-2-16-1-10.56,2.38-11.28,2.19-9.72-1.19-10.72-1.19h-7l-6,1-5-2h6s20,0,24,1,9-4,20-2S246.5,260.6,246.5,260.6Z"
