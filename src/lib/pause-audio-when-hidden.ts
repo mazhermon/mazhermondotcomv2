@@ -10,11 +10,25 @@
  *
  * Embedded SoundCloud and Bandcamp players aren't covered on purpose:
  * they're music players, and people expect those to keep playing in a
- * background tab. */
+ * background tab.
+ *
+ * It also asks for a 'playback' audio session where the browser has one
+ * (Safari on iOS 17+). Without it iOS treats Web Audio as ringer sound, so
+ * the silent switch mutes the face while SoundCloud, which is media, still
+ * plays. */
 
 const tracked = new Set<AudioContext>()
 const pausedByUs = new WeakSet<AudioContext>()
 let listening = false
+
+interface AudioSessionNavigator {
+  audioSession?: { type: string }
+}
+
+function playAsMedia() {
+  const session = (navigator as Navigator & AudioSessionNavigator).audioSession
+  if (session && session.type !== 'playback') session.type = 'playback'
+}
 
 function silence(ctx: AudioContext) {
   pausedByUs.add(ctx)
@@ -36,6 +50,7 @@ function onVisibilityChange() {
 
 export function pauseWhenHidden<T extends AudioContext>(ctx: T): T {
   if (typeof document === 'undefined') return ctx
+  playAsMedia()
   tracked.add(ctx)
   ctx.addEventListener('statechange', () => {
     if (ctx.state === 'closed') tracked.delete(ctx)

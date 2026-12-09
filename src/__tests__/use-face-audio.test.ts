@@ -147,3 +147,28 @@ describe('createFaceAudio', () => {
     ])
   })
 })
+
+describe('useFaceAudio unlock', () => {
+  it('creates and resumes the audio context straight away, inside the tap', async () => {
+    const { renderHook } = await import('@testing-library/react')
+    const { useFaceAudio } = await import('@/components/face/use-face-audio')
+    const resume = vi.fn(async () => {})
+    const created: unknown[] = []
+    class FakeCtx extends EventTarget {
+      state = 'suspended'
+      resume = resume
+      suspend = vi.fn()
+      constructor() {
+        super()
+        created.push(this)
+      }
+    }
+    vi.stubGlobal('AudioContext', FakeCtx)
+    const { result } = renderHook(() => useFaceAudio(DEFAULT_THEME, 'happy'))
+    expect(created).toHaveLength(0)
+    result.current.unlock()
+    expect(created).toHaveLength(1)
+    expect(resume).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
+  })
+})
