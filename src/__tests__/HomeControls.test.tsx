@@ -60,7 +60,13 @@ describe('Home face controls', () => {
     const names = Array.from(group.querySelectorAll('[role="radio"]')).map(
       (b) => b.textContent,
     )
-    expect(names).toEqual(['happy', 'pensive', 'critical', 'considering'])
+    expect(names).toEqual([
+      'happy',
+      'pensive',
+      'critical',
+      'considering',
+      'dotty',
+    ])
     expect(screen.getByRole('radio', { name: 'considering' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -106,21 +112,47 @@ describe('Home face controls', () => {
     ).toBeTruthy()
   })
 
-  it('offers the face as lines or dots, apart from the moods', async () => {
+  it('dotty is a mood that draws the face in dots, with its sliders', async () => {
     renderHome()
-    const style = screen.getByRole('radiogroup', { name: 'Face style' })
-    const lines = screen.getByRole('radio', { name: 'Lines' })
-    const dots = screen.getByRole('radio', { name: 'Dots' })
-    expect(style).toContainElement(lines)
-    expect(lines).toHaveAttribute('aria-checked', 'true')
-    expect(dots).toHaveAttribute('aria-checked', 'false')
-    expect(
-      screen.getByRole('radiogroup', { name: 'Select mood' }).contains(dots),
-    ).toBe(false)
+    const dotty = screen.getByRole('radio', { name: 'dotty' })
+    expect(dotty).toHaveAttribute('aria-checked', 'false')
+    expect(screen.queryByRole('slider', { name: /dust count/i })).toBeNull()
 
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    await user.click(dots)
-    expect(dots).toHaveAttribute('aria-checked', 'true')
-    expect(lines).toHaveAttribute('aria-checked', 'false')
+    await user.click(dotty)
+    expect(dotty).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'considering' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    )
+    expect(screen.getByTestId('dotty-face')).toBeInTheDocument()
+    expect(screen.getAllByRole('slider')).toHaveLength(2)
+
+    await user.click(screen.getByRole('radio', { name: 'happy' }))
+    expect(screen.queryByTestId('dotty-face')).toBeNull()
+    expect(screen.queryAllByRole('slider')).toHaveLength(0)
+  })
+})
+
+describe('Home code figure', () => {
+  it('can be widened to the full page width and back', async () => {
+    renderHome()
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const wide = screen.getByRole('button', { name: /full width/i })
+    expect(wide).toHaveAttribute('aria-pressed', 'false')
+    const section = wide.closest('section')!
+    expect(section).not.toHaveAttribute('data-wide')
+
+    await user.click(wide)
+    expect(wide).toHaveAttribute('aria-pressed', 'true')
+    expect(section).toHaveAttribute('data-wide')
+
+    await user.click(wide)
+    expect(section).not.toHaveAttribute('data-wide')
+  })
+
+  it('quietly invites you to click the dots', () => {
+    renderHome()
+    expect(screen.getByText(/click it, if you can/i)).toBeInTheDocument()
   })
 })

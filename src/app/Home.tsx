@@ -58,7 +58,10 @@ const MOOD_SCHEME: Record<Mood, number> = {
   thinking: 10, // Ink Muted
 }
 
-const MOOD_TEXT = MOOD_LABEL
+/* "dotty" sits with the moods as a button and a word, but it's a way of
+ * drawing the face (in dots), not one of the face's expressions. */
+type MoodWordKey = Mood | 'dotty'
+const MOOD_TEXT: Record<MoodWordKey, string> = { ...MOOD_LABEL, dotty: 'dotty' }
 
 const MOODS: Mood[] = ['happy', 'sad', 'grumpy', 'thinking']
 
@@ -96,7 +99,8 @@ type MoodAnim = (
 
 /* Seconds between letters (and notes) per mood. Shared with handleMood so
  * the face's expression change can land on the phrase's final note. */
-const MOOD_STRIDE: Record<Mood, number> = {
+const MOOD_STRIDE: Record<MoodWordKey, number> = {
+  dotty: 0.09,
   happy: 0.075, // bouncy rising fanfare
   sad: 0.18, // slow falling lament
   grumpy: 0.07,
@@ -108,7 +112,27 @@ function phraseEndMs(mood: Mood): number {
   return (MOOD_TEXT[mood].length - 1) * MOOD_STRIDE[mood] * 1000
 }
 
-const MOOD_ANIMS: Record<Mood, MoodAnim> = {
+const MOOD_ANIMS: Record<MoodWordKey, MoodAnim> = {
+  // Letters gather in from scattered dots, like the face.
+  dotty: (letters, playNote) => {
+    const tl = gsap.timeline()
+    const stride = MOOD_STRIDE.dotty
+    letters.forEach((letter, i) => {
+      const t = i * stride
+      tl.call(() => playNote(i, letters.length), [], t)
+      tl.fromTo(
+        letter,
+        {
+          x: (i % 2 ? 1 : -1) * (18 + i * 6),
+          y: (i % 3) * 14 - 14,
+          scale: 0.2,
+          opacity: 0,
+        },
+        { x: 0, y: 0, scale: 1, opacity: 1, ease: 'power3.out', duration: 0.6 },
+        t,
+      )
+    })
+  },
   // Happy/grumpy/thinking finish in ~1.5s; sad is deliberately slower.
   // Strides scale inverse-ish with letter count so "considering" doesn't drag.
   happy: (letters, playNote) => {
@@ -196,7 +220,7 @@ function MoodWord({
   settled,
   playNote,
 }: {
-  mood: Mood
+  mood: MoodWordKey
   /** False until the initial (random) mood has been picked after hydration. */
   settled: boolean
   playNote: (i: number, total?: number) => void
@@ -317,37 +341,19 @@ function MoodAndViewControls({
             </button>
           )
         })}
-      </div>
-
-      {/* Lines or dots is how the face is drawn, not a fifth mood, so it's
-          its own two-way choice, set apart from the moods. */}
-      <div
-        className={styles.styleControls}
-        role="radiogroup"
-        aria-label="Face style"
-      >
-        {(
-          [
-            ['sketch', 'Lines'],
-            ['particles2d', 'Dots'],
-          ] as const
-        ).map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            role="radio"
-            aria-checked={view === v}
-            className={styles.styleButton}
-            data-active={view === v || undefined}
-            onClick={() => onViewChange(v)}
-            onPointerEnter={
-              v === 'sketch' ? undefined : () => onViewIntent?.(v)
-            }
-            onFocus={v === 'sketch' ? undefined : () => onViewIntent?.(v)}
-          >
-            {label}
-          </button>
-        ))}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={view === 'particles2d'}
+          className={styles.moodButton}
+          data-active={view === 'particles2d' || undefined}
+          onClick={() => onViewChange('particles2d')}
+          onPointerEnter={() => onViewIntent?.('particles2d')}
+          onFocus={() => onViewIntent?.('particles2d')}
+        >
+          <span className={styles.moodButtonDot} aria-hidden="true" />
+          <span className={styles.moodButtonText}>dotty</span>
+        </button>
       </div>
     </div>
   )
@@ -510,6 +516,8 @@ export default function Home({ drawings = [] }: HomeProps) {
   }, [])
 
   const featuredDrawing = drawings[0]
+  // The code figure can take the whole page width; off by default.
+  const [codeWide, setCodeWide] = useState(false)
 
   return (
     <div className={styles.shell}>
@@ -535,42 +543,55 @@ export default function Home({ drawings = [] }: HomeProps) {
           </div>
 
           <div className={styles.heroStage}>
-            <div
-              ref={faceFrameRef}
-              className={styles.faceFrame}
-              data-view={view}
-              key={view}
-            >
-              {view === 'sketch' && (
-                <MazFace
-                  heroRef={heroRef}
-                  mood={faceMood}
-                  colourIndex={colourIndex}
-                  onMoodChange={handleMood}
-                  playNote={gatedPlayNote}
-                />
-              )}
+            <div className={styles.faceWrap}>
+              <div
+                ref={faceFrameRef}
+                className={styles.faceFrame}
+                data-view={view}
+                key={view}
+              >
+                {view === 'sketch' && (
+                  <MazFace
+                    heroRef={heroRef}
+                    mood={faceMood}
+                    colourIndex={colourIndex}
+                    onMoodChange={handleMood}
+                    playNote={gatedPlayNote}
+                  />
+                )}
+                {view === 'particles2d' && (
+                  <div
+                    className={styles.dustLift}
+                    data-ready={readyView === view || undefined}
+                  >
+                    <FaceParticles2D
+                      count={dust2D.count}
+                      radius={dust2D.radius}
+                      onReady={onDotty2DReady}
+                    />
+                  </div>
+                )}
+                {view !== 'sketch' && readyView !== view && (
+                  <FaceLoader label="dotty" />
+                )}
+              </div>
+              {/* Dot count and size, laid over the face's corner so they read
+                  as part of it. Only in the dotty mood. */}
               {view === 'particles2d' && (
-                <div
-                  className={styles.dustLift}
-                  data-ready={readyView === view || undefined}
-                >
-                  <FaceParticles2D
-                    count={dust2D.count}
-                    radius={dust2D.radius}
-                    onReady={onDotty2DReady}
+                <div className={styles.dustOverlay}>
+                  <DustControls
+                    threeD={false}
+                    value={dust2D}
+                    onChange={setDust2D}
                   />
                 </div>
-              )}
-              {view !== 'sketch' && readyView !== view && (
-                <FaceLoader label="dotty" />
               )}
             </div>
           </div>
 
           <div className={styles.heroControls}>
             <MoodWord
-              mood={mood}
+              mood={view === 'particles2d' ? 'dotty' : mood}
               settled={moodSettled}
               playNote={gatedPlayNote}
             />
@@ -583,17 +604,6 @@ export default function Home({ drawings = [] }: HomeProps) {
               onViewIntent={handleViewIntent}
               onEngage={handleControlsEngaged}
             />
-
-            {view === 'particles2d' && (
-              <div className={styles.dustRow}>
-                <p className={styles.dustLabel}>DUST · 2D</p>
-                <DustControls
-                  threeD={false}
-                  value={dust2D}
-                  onChange={setDust2D}
-                />
-              </div>
-            )}
           </div>
 
           <div className={styles.heroMore}>
@@ -628,6 +638,7 @@ export default function Home({ drawings = [] }: HomeProps) {
         <section
           className={styles.gallery}
           data-tone="stone"
+          data-wide={codeWide || undefined}
           style={{ '--accent': '#C25A1A' } as React.CSSProperties}
         >
           <div className={styles.galleryStage}>
@@ -637,7 +648,29 @@ export default function Home({ drawings = [] }: HomeProps) {
               aria-hidden="true"
             />
             <div className={styles.codeFigure}>
-              <LazyLifeFigure showZoom />
+              {/* Remount at the new size: the WebGL scene doesn't redraw
+                  cleanly when its frame changes shape mid-run. */}
+              <LazyLifeFigure key={codeWide ? 'wide' : 'square'} showZoom />
+            </div>
+            <div className={styles.codeFigureBar}>
+              <p className={styles.codeFigureHint}>
+                Catch a dot and click it, if you can.
+              </p>
+              <button
+                type="button"
+                className={styles.codeFigureWide}
+                aria-pressed={codeWide}
+                onClick={() => setCodeWide((w) => !w)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  {codeWide ? (
+                    <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" />
+                  ) : (
+                    <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" />
+                  )}
+                </svg>
+                Full width
+              </button>
             </div>
           </div>
           <aside className={styles.galleryLabel}>

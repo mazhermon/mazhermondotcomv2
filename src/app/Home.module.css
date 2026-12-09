@@ -58,7 +58,7 @@
   display: grid;
   /* Wide: face on the left across every row, words stacked on the right and
      centred as a block by the two flexible rows. */
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   grid-template-rows: 1fr auto auto auto 1fr;
   grid-template-areas:
     'face .'
@@ -94,6 +94,32 @@
   gap: 1.2rem;
 }
 
+/* Dot sliders over the face's lower-left corner (beside the shoulder). */
+.dustOverlay {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: min(17rem, 70%);
+  padding: 0.5rem 0.75rem 0.6rem;
+  background: color-mix(in srgb, var(--bone-warm) 88%, transparent);
+  border: 1px solid var(--rule);
+}
+
+.dustOverlay > * {
+  margin-top: 0;
+}
+
+/* The fifth mood button (dotty) takes the whole last row. */
+.moodButton:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* The mood word and its buttons belong together: keep them close. */
+.heroControls {
+  gap: 0.75rem;
+}
+
 .hero[data-mood='happy'] {
   background: #f1ece0;
 }
@@ -114,8 +140,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-template-areas: 'intro' 'face' 'controls' 'more';
-    row-gap: 1.5rem;
-    padding: 2rem 1.25rem 3rem;
+    row-gap: 1rem;
+    padding: 1.5rem 1.25rem 3rem;
   }
   .heroIntro,
   .heroControls,
@@ -130,9 +156,17 @@
   position: relative;
 }
 
+/* Holds the face and, in the dotty mood, its sliders laid over a corner. */
+.faceWrap {
+  position: relative;
+  /* Fill its column (the whole width on a phone), up to most of the
+     screen's height. */
+  width: min(100%, 88vmin, 960px);
+}
+
 .faceFrame {
   position: relative; /* anchors the dust loader overlay */
-  width: min(78vmin, 840px);
+  width: 100%;
   aspect-ratio: 1;
   display: grid;
   place-items: stretch;
@@ -369,48 +403,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.85rem;
-}
-
-/* Lines / Dots: a small two-way segmented choice under the moods. */
-.styleControls {
-  display: inline-flex;
-  border: 1px solid var(--ink);
-}
-
-.styleButton {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.92rem;
-  min-height: 44px;
-  min-width: 5rem;
-  padding: 0 1rem;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-
-.styleButton + .styleButton {
-  border-left: 1px solid var(--ink);
-}
-
-.styleButton[data-active] {
-  background: var(--ink);
-  color: var(--bone);
-}
-
-.styleButton:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .styleButton {
-    transition: none;
-  }
 }
 
 .heroNote {
@@ -667,6 +659,83 @@
 .codeFigure > * {
   width: 100% !important;
   height: 100% !important;
+}
+
+/* Under the figure: a quiet hint, and the full-width toggle. */
+.codeFigureBar {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: min(72vmin, 780px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.codeFigureHint {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.codeFigureWide {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ink-faint);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.codeFigureWide svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.codeFigureWide:hover,
+.codeFigureWide[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
+.codeFigureWide:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Full width: the figure spans the section, the words drop below it. */
+.gallery[data-wide] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gallery[data-wide] .codeFigure,
+.gallery[data-wide] .codeFigureBar {
+  max-width: none;
+}
+
+.gallery[data-wide] .codeFigure {
+  aspect-ratio: auto;
+  height: min(80vh, 900px);
+  overflow: hidden;
+}
+
+/* The figure is square by default; when wide, let it take the frame's
+   shape so nothing is cropped (wrapper > figure root). */
+.gallery[data-wide] .codeFigure > * > * {
+  aspect-ratio: auto;
+  height: 100%;
 }
 
 /* ── § II Music stage ─────────────────────────────────────── */
