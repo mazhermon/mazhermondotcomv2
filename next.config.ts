@@ -50,7 +50,17 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }]
+    return [
+      { source: '/(.*)', headers: securityHeaders },
+      // Keep every other host (the *.vercel.app aliases and previews) out of
+      // search, so only mazhermon.com gets indexed. The canonical tags already
+      // point there; this is the stronger signal.
+      {
+        source: '/(.*)',
+        missing: [{ type: 'host', value: 'mazhermon.com' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+    ]
   },
   async redirects() {
     // The previous mazhermon.com had a /posts/ blog stub; send old links home.

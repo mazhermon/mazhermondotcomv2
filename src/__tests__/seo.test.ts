@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
+import nextConfig from '../../next.config'
 
 const LAUNCH_ROUTES = ['/', '/code', '/music', '/mazmatics', '/drawing']
 
@@ -53,5 +54,15 @@ describe('sitemap.xml', () => {
       expect(e).not.toHaveProperty('changeFrequency')
       expect(e).not.toHaveProperty('priority')
     }
+  })
+})
+
+describe('hosts other than mazhermon.com', () => {
+  it('are kept out of search', async () => {
+    const rules = await nextConfig.headers!()
+    const noindex = rules.find((r) =>
+      r.headers.some((h) => h.key === 'X-Robots-Tag' && h.value === 'noindex'),
+    )
+    expect(noindex?.missing).toEqual([{ type: 'host', value: 'mazhermon.com' }])
   })
 })
