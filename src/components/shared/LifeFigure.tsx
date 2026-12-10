@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './LifeFigure.module.css'
-import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
+import { pauseWhenHidden, wakeAudio } from '@/lib/pause-audio-when-hidden'
 import { hitRadius, nearestWithin, piecesForBreak } from '@/lib/dot-hit'
 
 silenceThreeClockDeprecation()
@@ -333,7 +333,7 @@ class LifeAudio {
 
   resume() {
     const ctx = this.ensure()
-    if (ctx && ctx.state === 'suspended') ctx.resume()
+    if (ctx) wakeAudio(ctx)
   }
 }
 

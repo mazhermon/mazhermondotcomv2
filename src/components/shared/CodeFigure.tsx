@@ -13,7 +13,7 @@ import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './CodeFigure.module.css'
-import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
+import { pauseWhenHidden, wakeAudio } from '@/lib/pause-audio-when-hidden'
 
 silenceThreeClockDeprecation()
 
@@ -604,7 +604,7 @@ function useCollisionBlip() {
       delayInRef.current = delay
     }
     const ctx = ctxRef.current
-    if (ctx.state === 'suspended') ctx.resume()
+    wakeAudio(ctx)
 
     const i = noteIdxRef.current
     noteIdxRef.current = (i + 1) % COLLISION_NOTES.length
