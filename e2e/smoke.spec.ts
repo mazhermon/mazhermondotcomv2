@@ -42,6 +42,18 @@ for (const { path } of ROUTES) {
   })
 }
 
+test('the drawing page shows only drawings, no table props', async ({
+  page,
+}) => {
+  await page.goto('/drawing')
+  await expect(
+    page.locator(
+      'img[src*="cookie"], img[src*="art-supplies"], img[src*="coffee"], img[src*="vase"]',
+    ),
+  ).toHaveCount(0)
+  await expect(page.locator('main img').first()).toBeVisible()
+})
+
 test('skip link is the first tab stop and targets main', async ({
   page,
   browserName,

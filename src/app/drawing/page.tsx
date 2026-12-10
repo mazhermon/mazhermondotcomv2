@@ -59,6 +59,10 @@ function readBucket(folder: string, size: Size): Drawing[] {
 
 /* ── Decoration cut-outs (photo placeholders) ───────────────── */
 
+/* Hidden for now: the vase, coffee, cookie and pens look unresolved next to
+ * the drawings. Flip this to bring them back between compositions. */
+const SHOW_DECOR = false
+
 const DECOR_SRC: Record<DecorType, string> = {
   vase: '/img/drawing-table/vase-flowers.svg',
   coffee: '/img/drawing-table/coffee-cup.svg',
@@ -214,6 +218,7 @@ export default function DrawingPage() {
           <ScrollGallery>
             {blocks.map((block, i) => {
               if (block.kind === 'interlude') {
+                if (!SHOW_DECOR) return null
                 return (
                   <Interlude
                     key={`int-${i}`}
