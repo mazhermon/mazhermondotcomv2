@@ -15,6 +15,7 @@ import { getNextMood, MOOD_LABEL, MOOD_TRANSFORMS } from './moods'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
 import { useMoodAnimation } from './use-mood-animation'
+import { useBlink } from './use-blink'
 
 interface MazFaceProps {
   heroRef?: React.RefObject<HTMLElement | null>
@@ -92,6 +93,7 @@ export default function MazFace({
   })
 
   useMoodAnimation({ containerRef, mood, reducedMotion })
+  useBlink({ containerRef, reducedMotion })
 
   // When mood changes, lock pupils to the mood's preset direction for 5 seconds
   const eyeLockMountedRef = useRef(false)
@@ -146,6 +148,7 @@ export default function MazFace({
   // Which note a tapped part plays: its place in the face's layer order, or
   // the next note along for taps between parts, so repeat taps make a tune.
   const tapNoteRef = useRef(0)
+  const offFeatureTapsRef = useRef(0)
   const noteFor = useCallback((target: Element) => {
     const i = FLIP_GROUP_ORDER.findIndex((cls) =>
       target.closest(`.${CSS.escape(cls)}`),
@@ -157,7 +160,7 @@ export default function MazFace({
 
   // Shared interaction logic. Every tap does something: the eyes, brows and
   // mouth change the mood; anything else (cheeks, hair, glasses, the space
-  // around the face) changes the colours.
+  // around the face) alternates between new colours and a new mood.
   const handleInteraction = useCallback(
     (target: Element) => {
       const region: FaceRegion | null = getRegionFromTarget(target)
@@ -168,6 +171,13 @@ export default function MazFace({
         const nextMood = getNextMood(mood)
         onMoodChange(nextMood)
         playNote(0)
+        announce(`Expression changed to ${MOOD_LABEL[nextMood]}`)
+      } else if (offFeatureTapsRef.current++ % 2 === 1) {
+        // Every second tap away from the features changes the expression,
+        // so the face doesn't only ever change colour.
+        const nextMood = getNextMood(mood)
+        onMoodChange(nextMood)
+        playNote(noteFor(target))
         announce(`Expression changed to ${MOOD_LABEL[nextMood]}`)
       } else {
         // No index: move on to the next palette. (Passing the current index
@@ -496,6 +506,29 @@ export default function MazFace({
               rightPupilRef.current = el
             }}
           />
+        </g>
+        {/* Eyelids for the blink: ellipses over each eye, sized to cover
+            both sets of eye whites (rest and smile) and the pupils, in the
+            skin colour, hidden (scaleY 0) until useBlink drops them. */}
+        <g className="blink_lids" aria-hidden="true" pointerEvents="none">
+          <g className="blink_lid">
+            <ellipse
+              className="cls-4"
+              cx="172.7"
+              cy="167.3"
+              rx="20.5"
+              ry="11.5"
+            />
+          </g>
+          <g className="blink_lid">
+            <ellipse
+              className="cls-4"
+              cx="250.3"
+              cy="165.8"
+              rx="19"
+              ry="11.5"
+            />
+          </g>
         </g>
         <g className="smile_eyes" data-region="eye">
           <path

@@ -6,8 +6,19 @@ import MazFace from '@/components/face/MazFace'
 const mockGsapTo = vi.hoisted(() => vi.fn())
 const mockTriggerFlip = vi.hoisted(() => vi.fn())
 
+const mockGsapSet = vi.hoisted(() => vi.fn())
+const mockTimelineTo = vi.hoisted(() => vi.fn())
+
 vi.mock('gsap', () => ({
-  default: { to: mockGsapTo, registerPlugin: vi.fn() },
+  default: {
+    to: mockGsapTo,
+    set: mockGsapSet,
+    timeline: () => {
+      const tl = { to: (...args: unknown[]) => (mockTimelineTo(...args), tl) }
+      return tl
+    },
+    registerPlugin: vi.fn(),
+  },
 }))
 
 vi.mock('@/components/face/use-face-animation', () => ({
@@ -97,6 +108,19 @@ describe('MazFace taps', () => {
     expect(onMoodChange).not.toHaveBeenCalled()
   })
 
+  it('a second tap away from the features changes the expression', () => {
+    const { container, onMoodChange } = setup()
+    const hair = container.querySelector('.hair')!
+    fireEvent.click(hair)
+    expect(onMoodChange).not.toHaveBeenCalled()
+    fireEvent.click(hair)
+    expect(onMoodChange).toHaveBeenCalledWith('sad')
+    // ...and the one after that goes back to colours.
+    mockTriggerFlip.mockClear()
+    fireEvent.click(hair)
+    expect(mockTriggerFlip).toHaveBeenCalledTimes(1)
+  })
+
   it.each([
     ['the mouth', '.rest_mouth'],
     ['an eye', '.smile_eyes'],
@@ -105,5 +129,30 @@ describe('MazFace taps', () => {
     fireEvent.click(container.querySelector(selector)!)
     expect(onMoodChange).toHaveBeenCalledWith('sad')
     expect(playNote).toHaveBeenCalled()
+  })
+})
+
+describe('MazFace blink', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    mockTimelineTo.mockClear()
+  })
+
+  it('blinks every few seconds, with lids drawn in the skin colour', () => {
+    vi.useFakeTimers()
+    const { container } = render(<MazFace {...defaultProps} />)
+    const lids = container.querySelectorAll('.blink_lid')
+    expect(lids).toHaveLength(2)
+    expect(container.querySelector('.blink_lids')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    expect(mockTimelineTo).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(8000)
+    const blinked = mockTimelineTo.mock.calls.some(
+      ([target]) =>
+        Array.isArray(target) || (target as NodeList).length !== undefined,
+    )
+    expect(blinked).toBe(true)
   })
 })

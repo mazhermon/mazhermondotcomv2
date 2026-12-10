@@ -1,11 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { silenceThreeClockDeprecation } from '@/lib/silence-three-clock-warning'
 import styles from './LifeFigure.module.css'
 import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
+import { hitRadius, nearestWithin, piecesForBreak } from '@/lib/dot-hit'
 
 silenceThreeClockDeprecation()
 
@@ -345,6 +346,9 @@ class SilentAudio extends LifeAudio {
 
 /* ── Drag rotation ────────────────────────────────────────────── */
 
+/** Break the dot nearest a tap at (x, y) px inside the canvas. */
+type TapBreaker = (x: number, y: number) => void
+
 interface DragRotation {
   rotX: number
   rotY: number
@@ -358,6 +362,7 @@ interface DragRotation {
 
 const DRAG_RAD_PER_PX = 0.005
 const THROW_GAIN = 1.6
+const TAP_SLOP_PX = 8 // a press that moves less than this is a tap
 const THROW_MAX = 6
 const AUTO_ROT_Y = 0.18 // base angular velocity when idle
 const AUTO_ROT_X = 0.05
@@ -378,6 +383,7 @@ interface SimProps {
   initialDotCount: number
   onPopulationChange: (n: number) => void
   dragRef: React.RefObject<DragRotation>
+  tapRef: React.RefObject<TapBreaker | null>
   themeFreqs: number[]
   lineColor: string
   lineOpacity: number
@@ -389,6 +395,7 @@ function Sim({
   initialDotCount,
   onPopulationChange,
   dragRef,
+  tapRef,
   themeFreqs,
   lineColor,
   lineOpacity,
@@ -733,20 +740,39 @@ function Sim({
     [],
   )
 
-  const handleInstanceClick = useCallback(
-    (e: ThreeEvent<MouseEvent>) => {
-      e.stopPropagation()
-      const slot = e.instanceId
-      if (slot == null) return
+  // Taps break the nearest dot within a generous radius on screen: the dots
+  // are small and always moving, so exact hits took far too many tries.
+  const { camera, size } = useThree()
+  const breakAt = useCallback<TapBreaker>(
+    (x, y) => {
+      const group = groupRef.current
+      if (!group) return
       audio.resume()
       const dots = dotsRef.current
-      const dotId = slotDotId.current[slot]
-      if (dotId < 0) return
-      const dot = dots.find((d) => d.id === dotId)
-      if (!dot || !dot.alive) return
-      const targetGen = Math.max(0, dot.gen - 1)
-      const pieces = 2 + Math.floor(Math.random() * 2) // 2 or 3
       const verts = shape.vertices
+      const v = new THREE.Vector3()
+      const onScreen = dots.map((d) => {
+        const va = verts[d.current]
+        const vb = verts[d.next]
+        v.set(
+          va[0] + (vb[0] - va[0]) * d.t,
+          va[1] + (vb[1] - va[1]) * d.t,
+          va[2] + (vb[2] - va[2]) * d.t,
+        )
+        v.applyMatrix4(group.matrixWorld).project(camera)
+        // Dots behind the camera plane can't be tapped.
+        if (v.z > 1) return { x: Infinity, y: Infinity }
+        return {
+          x: ((v.x + 1) / 2) * size.width,
+          y: ((1 - v.y) / 2) * size.height,
+        }
+      })
+      const hit = nearestWithin(onScreen, x, y, hitRadius(size.width))
+      if (hit < 0) return
+      const dot = dots[hit]
+      if (!dot.alive) return
+      const targetGen = Math.max(0, dot.gen - 1)
+      const pieces = piecesForBreak()
       const adjacency = shape.adjacency
       dot.alive = false
       audio.clickBreak(dot.gen)
@@ -776,8 +802,14 @@ function Sim({
       }
       onPopulationChange(dots.length)
     },
-    [audio, shape, onPopulationChange],
+    [audio, shape, onPopulationChange, camera, size],
   )
+  useEffect(() => {
+    tapRef.current = breakAt
+    return () => {
+      tapRef.current = null
+    }
+  }, [tapRef, breakAt])
 
   return (
     <group ref={groupRef}>
@@ -793,7 +825,6 @@ function Sim({
         ref={meshRef}
         args={[dotGeometry, dotMaterial, MAX_DOTS]}
         frustumCulled={false}
-        onClick={handleInstanceClick}
       />
     </group>
   )
@@ -910,6 +941,8 @@ export default function LifeFigure({
   // screen, so a mid-page canvas doesn't burn GPU/CPU while you read the rest
   // of the page. Starts active so it paints immediately on mount.
   const wrapRef = useRef<HTMLDivElement>(null)
+  const tapRef = useRef<TapBreaker | null>(null)
+  const downAtRef = useRef<{ x: number; y: number } | null>(null)
   const [active, setActive] = useState(true)
   useEffect(() => {
     const el = wrapRef.current
@@ -958,19 +991,20 @@ export default function LifeFigure({
     lastDy: 0,
   })
 
-  const handlePointerDown = useCallback(() => {
-    audio.resume()
-    // Do NOT call setPointerCapture here — capturing on the wrapper div
-    // redirects pointerup away from the canvas, so R3F's raycaster never
-    // fires onClick on the instancedMesh and dot-break stops working.
-    const drag = dragRef.current
-    drag.active = true
-    drag.bonusVelX = 0
-    drag.bonusVelY = 0
-    drag.lastMoveTime = performance.now()
-    drag.lastDx = 0
-    drag.lastDy = 0
-  }, [audio])
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      audio.resume()
+      downAtRef.current = { x: e.clientX, y: e.clientY }
+      const drag = dragRef.current
+      drag.active = true
+      drag.bonusVelX = 0
+      drag.bonusVelY = 0
+      drag.lastMoveTime = performance.now()
+      drag.lastDx = 0
+      drag.lastDy = 0
+    },
+    [audio],
+  )
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1004,7 +1038,29 @@ export default function LifeFigure({
     drag.active = false
     drag.lastDx = 0
     drag.lastDy = 0
+    downAtRef.current = null
   }, [])
+
+  // A press that barely moved is a tap: break the nearest dot. Anything
+  // longer is a drag to spin the shape.
+  const handlePointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const down = downAtRef.current
+      const wrap = wrapRef.current
+      // Only presses on the scene itself, not on the zoom slider.
+      const onScene = (e.target as Element).tagName === 'CANVAS'
+      if (down && wrap && tapRef.current && onScene) {
+        const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y)
+        if (moved < TAP_SLOP_PX) {
+          const canvas = wrap.querySelector('canvas') ?? wrap
+          const r = canvas.getBoundingClientRect()
+          tapRef.current(e.clientX - r.left, e.clientY - r.top)
+        }
+      }
+      handlePointerEnd()
+    },
+    [handlePointerEnd],
+  )
 
   return (
     <div
@@ -1012,7 +1068,7 @@ export default function LifeFigure({
       className={`${styles.root}${fill ? ` ${styles.fill}` : ''}${className ? ` ${className}` : ''}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
+      onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerEnd}
     >
       <Canvas
@@ -1035,6 +1091,7 @@ export default function LifeFigure({
           initialDotCount={initialDotCount}
           onPopulationChange={handlePop}
           dragRef={dragRef}
+          tapRef={tapRef}
           themeFreqs={themeFreqs}
           lineColor={lineColor}
           lineOpacity={lineOpacity}
