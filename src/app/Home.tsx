@@ -650,7 +650,11 @@ export default function Home({ drawings = [] }: HomeProps) {
             <div className={styles.codeFigure}>
               {/* Remount at the new size: the WebGL scene doesn't redraw
                   cleanly when its frame changes shape mid-run. */}
-              <LazyLifeFigure key={codeWide ? 'wide' : 'square'} showZoom />
+              <LazyLifeFigure
+                key={codeWide ? 'wide' : 'square'}
+                showZoom
+                initialDotCount={codeWide ? 48 : 32}
+              />
             </div>
             <div className={styles.codeFigureBar}>
               <p className={styles.codeFigureHint}>

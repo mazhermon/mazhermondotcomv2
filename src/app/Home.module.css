@@ -455,7 +455,8 @@
      sideways. */
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: clamp(2rem, 6vw, 6rem);
-  padding: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem);
+  --gallery-pad-x: clamp(2rem, 6vw, 6rem);
+  padding: clamp(3rem, 6vw, 6rem) var(--gallery-pad-x);
   align-items: center;
   position: relative;
 }
@@ -476,7 +477,8 @@
   .gallery,
   .galleryFlip {
     grid-template-columns: minmax(0, 1fr);
-    padding: 4rem 1.5rem;
+    --gallery-pad-x: 1.5rem;
+    padding: 4rem var(--gallery-pad-x);
   }
   .galleryFlip .galleryStage,
   .galleryFlip .galleryLabel {
@@ -648,7 +650,7 @@
   /* The code animation is a headline act — give it real estate. Fills the
      stage column up to a generous cap (was 620px). */
   width: 100%;
-  max-width: min(72vmin, 780px);
+  max-width: min(80vmin, 860px);
   aspect-ratio: 1;
   display: grid;
   place-items: stretch;
@@ -666,7 +668,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: min(72vmin, 780px);
+  max-width: min(80vmin, 860px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -715,7 +717,8 @@
   outline-offset: 2px;
 }
 
-/* Full width: the figure spans the section, the words drop below it. */
+/* Full width: the figure runs edge to edge, out through the section's
+   padding, nearly a screen tall; the words drop below it. */
 .gallery[data-wide] {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -727,7 +730,10 @@
 
 .gallery[data-wide] .codeFigure {
   aspect-ratio: auto;
-  height: min(80vh, 900px);
+  width: calc(100% + 2 * var(--gallery-pad-x));
+  margin-inline: calc(-1 * var(--gallery-pad-x));
+  height: min(92svh, 1100px);
+  border-inline: 0;
   overflow: hidden;
 }
 
