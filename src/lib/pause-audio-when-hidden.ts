@@ -30,6 +30,16 @@ function playAsMedia() {
   if (session && session.type !== 'playback') session.type = 'playback'
 }
 
+/** Start a context that isn't running, from a tap or before a note.
+ *  Checks for anything but running or closed, not just 'suspended':
+ *  Safari on iOS also has 'interrupted' (after a call, Siri, the lock
+ *  screen or another app taking the audio), and a context left there stays
+ *  silent until the page reloads. */
+export function wakeAudio(ctx: AudioContext) {
+  const state = ctx.state as string
+  if (state !== 'running' && state !== 'closed') void ctx.resume()
+}
+
 function silence(ctx: AudioContext) {
   pausedByUs.add(ctx)
   void ctx.suspend()
@@ -41,9 +51,9 @@ function onVisibilityChange() {
       tracked.delete(ctx)
     } else if (document.hidden) {
       if (ctx.state === 'running') silence(ctx)
-    } else if (pausedByUs.has(ctx)) {
+    } else if (pausedByUs.has(ctx) || (ctx.state as string) === 'interrupted') {
       pausedByUs.delete(ctx)
-      void ctx.resume()
+      wakeAudio(ctx)
     }
   }
 }

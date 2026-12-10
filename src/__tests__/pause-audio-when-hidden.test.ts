@@ -117,3 +117,46 @@ describe('pauseWhenHidden', () => {
     expect(() => track(ctx)).not.toThrow()
   })
 })
+
+describe('wakeAudio', () => {
+  async function loadWake() {
+    vi.resetModules()
+    const mod = await import('@/lib/pause-audio-when-hidden')
+    return (ctx: FakeContext) => mod.wakeAudio(ctx as unknown as AudioContext)
+  }
+
+  it.each(['suspended', 'interrupted'])(
+    'restarts a context that is %s',
+    async (state) => {
+      const wake = await loadWake()
+      const ctx = new FakeContext()
+      // 'interrupted' is Safari-only: iOS sets it after a call, Siri, the
+      // lock screen or another app taking the audio.
+      ctx.state = state as AudioContextState
+      wake(ctx)
+      expect(ctx.resume).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('leaves running and closed contexts alone', async () => {
+    const wake = await loadWake()
+    for (const state of ['running', 'closed'] as const) {
+      const ctx = new FakeContext()
+      ctx.state = state
+      wake(ctx)
+      expect(ctx.resume).not.toHaveBeenCalled()
+    }
+  })
+})
+
+it('restarts a context iOS interrupted while the tab was away', async () => {
+  const track = await load()
+  const ctx = new FakeContext()
+  track(ctx)
+  setHidden(true)
+  await settle()
+  ctx.state = 'interrupted' as AudioContextState
+  ctx.resume.mockClear()
+  setHidden(false)
+  expect(ctx.resume).toHaveBeenCalledTimes(1)
+})

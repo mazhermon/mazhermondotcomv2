@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { pauseWhenHidden } from '@/lib/pause-audio-when-hidden'
+import { pauseWhenHidden, wakeAudio } from '@/lib/pause-audio-when-hidden'
 
 /* ── Tiny house-organ-style synth ───────────────────────────
    One voice per playNote() call. Each voice is a sum of three
@@ -191,7 +191,7 @@ export function useSynth() {
       const r = ensureCtx()
       if (!r) return
       const { ctx, master } = r
-      if (ctx.state === 'suspended') void ctx.resume()
+      wakeAudio(ctx)
 
       const settings = settingsRef.current
       const { sine, saw, square } = settings
