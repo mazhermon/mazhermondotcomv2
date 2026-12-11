@@ -47,6 +47,8 @@ export default function MazFace({
   playNote,
 }: MazFaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  // Which eye whites show: the smile set when happy, the rest set otherwise.
+  const eyeShape = mood === 'happy' ? 'Smile' : 'Rest'
   const svgRef = useRef<SVGSVGElement>(null)
   const hoveredGroupRef = useRef<Element | null>(null)
 
@@ -235,11 +237,59 @@ export default function MazFace({
         onMouseLeave={handleMouseLeave}
       >
         <defs>
-          <clipPath id="leftEyeClip">
-            <ellipse cx="172.25" cy="170" rx="17" ry="9" />
+          {/* Eye shapes the pupils and blink lids are clipped to: the eye
+              whites of each expression. They sit in the pupils group's
+              space, which CSS shifts by (-3, -1) like the other smile_
+              groups, so the rest whites (unshifted) are moved by (3, 1). */}
+          <clipPath id="leftEyeSmile">
+            <path
+              d="M175.35,166.45c-8,.65-17.5,6.91-17.44,7.69s6.8,5.18,14.27,6.14a19.33,19.33,0,0,0,4.3.12,17.7,17.7,0,0,0,4.4-1,23.12,23.12,0,0,0,10-7.18C188.37,166.18,175.35,166.45,175.35,166.45Z"
+              transform="translate(0 -5.27)"
+            />
           </clipPath>
-          <clipPath id="rightEyeClip">
-            <ellipse cx="248.25" cy="169" rx="17" ry="9" />
+          <clipPath id="rightEyeSmile">
+            <path
+              d="M253.68,165.69c-8.83-2-18.87,6.94-18.87,6.94a42.61,42.61,0,0,0,12.36,6.89,19.7,19.7,0,0,0,3.88.86,14.85,14.85,0,0,0,5.52-.52,30.22,30.22,0,0,0,10.48-5.72C264.61,170.87,262.52,167.65,253.68,165.69Z"
+              transform="translate(0 -5.27)"
+            />
+          </clipPath>
+          <clipPath id="leftEyeRest">
+            <path
+              d="M187.5,172.6s-6,8.8-15,8.9-18-8.9-18-9.9,10-8,18-8C172.5,163.6,185.5,164.6,187.5,172.6Z"
+              transform="translate(3 -4.27)"
+            />
+          </clipPath>
+          <clipPath id="rightEyeRest">
+            <path
+              d="M233.5,170.6s9-10,18-9,11.43,4,14.22,7c0,0-7.22,8-15.22,8S233.5,170.6,233.5,170.6Z"
+              transform="translate(3 -4.27)"
+            />
+          </clipPath>
+          {/* The lids' clips are 10% larger, so a shut eye covers the
+              white's anti-aliased edge too. */}
+          <clipPath id="leftEyeSmileLid">
+            <path
+              d="M175.35,166.45c-8,.65-17.5,6.91-17.44,7.69s6.8,5.18,14.27,6.14a19.33,19.33,0,0,0,4.3.12,17.7,17.7,0,0,0,4.4-1,23.12,23.12,0,0,0,10-7.18C188.37,166.18,175.35,166.45,175.35,166.45Z"
+              transform="translate(0 -5.27) translate(174.4 173.5) scale(1.1) translate(-174.4 -173.5)"
+            />
+          </clipPath>
+          <clipPath id="rightEyeSmileLid">
+            <path
+              d="M253.68,165.69c-8.83-2-18.87,6.94-18.87,6.94a42.61,42.61,0,0,0,12.36,6.89,19.7,19.7,0,0,0,3.88.86,14.85,14.85,0,0,0,5.52-.52,30.22,30.22,0,0,0,10.48-5.72C264.61,170.87,262.52,167.65,253.68,165.69Z"
+              transform="translate(0 -5.27) translate(251 173) scale(1.1) translate(-251 -173)"
+            />
+          </clipPath>
+          <clipPath id="leftEyeRestLid">
+            <path
+              d="M187.5,172.6s-6,8.8-15,8.9-18-8.9-18-9.9,10-8,18-8C172.5,163.6,185.5,164.6,187.5,172.6Z"
+              transform="translate(3 -4.27) translate(171 172.5) scale(1.1) translate(-171 -172.5)"
+            />
+          </clipPath>
+          <clipPath id="rightEyeRestLid">
+            <path
+              d="M233.5,170.6s9-10,18-9,11.43,4,14.22,7c0,0-7.22,8-15.22,8S233.5,170.6,233.5,170.6Z"
+              transform="translate(3 -4.27) translate(249.6 169) scale(1.1) translate(-249.6 -169)"
+            />
           </clipPath>
         </defs>
         <g
@@ -487,47 +537,41 @@ export default function MazFace({
             transform="translate(0 -5.27)"
           />
         </g>
+        {/* Pupils, then the blink lids, inside each eye's white. The clip
+            is on the group, not the circle: a clip on the circle moves with
+            the circle's transform, so the pupils used to slide out over the
+            face. Lids drop over the pupils and never cover the lines around
+            the eye. */}
         <g className="smile_eye-pupils" data-region="eye">
-          <circle
-            cx="172.25"
-            cy="169.19"
-            r="7"
-            clipPath="url(#leftEyeClip)"
-            ref={(el) => {
-              leftPupilRef.current = el
-            }}
-          />
-          <circle
-            cx="248.25"
-            cy="168.19"
-            r="7"
-            clipPath="url(#rightEyeClip)"
-            ref={(el) => {
-              rightPupilRef.current = el
-            }}
-          />
-        </g>
-        {/* Eyelids for the blink: ellipses over each eye, sized to cover
-            both sets of eye whites (rest and smile) and the pupils, in the
-            skin colour, hidden (scaleY 0) until useBlink drops them. */}
-        <g className="blink_lids" aria-hidden="true" pointerEvents="none">
-          <g className="blink_lid">
-            <ellipse
-              className="cls-4"
-              cx="172.7"
-              cy="167.3"
-              rx="20.5"
-              ry="11.5"
+          <g clipPath={`url(#leftEye${eyeShape})`}>
+            <circle
+              cx="172.25"
+              cy="169.19"
+              r="7"
+              ref={(el) => {
+                leftPupilRef.current = el
+              }}
             />
           </g>
-          <g className="blink_lid">
-            <ellipse
-              className="cls-4"
-              cx="250.3"
-              cy="165.8"
-              rx="19"
-              ry="11.5"
+          <g clipPath={`url(#leftEye${eyeShape}Lid)`}>
+            <g className="blink_lid" aria-hidden="true">
+              <rect className="cls-4" x="150" y="152" width="46" height="32" />
+            </g>
+          </g>
+          <g clipPath={`url(#rightEye${eyeShape})`}>
+            <circle
+              cx="248.25"
+              cy="168.19"
+              r="7"
+              ref={(el) => {
+                rightPupilRef.current = el
+              }}
             />
+          </g>
+          <g clipPath={`url(#rightEye${eyeShape}Lid)`}>
+            <g className="blink_lid" aria-hidden="true">
+              <rect className="cls-4" x="228" y="150" width="46" height="32" />
+            </g>
           </g>
         </g>
         <g className="smile_eyes" data-region="eye">

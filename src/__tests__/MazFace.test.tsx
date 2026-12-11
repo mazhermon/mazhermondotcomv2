@@ -143,10 +143,7 @@ describe('MazFace blink', () => {
     const { container } = render(<MazFace {...defaultProps} />)
     const lids = container.querySelectorAll('.blink_lid')
     expect(lids).toHaveLength(2)
-    expect(container.querySelector('.blink_lids')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    )
+    lids.forEach((lid) => expect(lid).toHaveAttribute('aria-hidden', 'true'))
     expect(mockTimelineTo).not.toHaveBeenCalled()
     vi.advanceTimersByTime(8000)
     const blinked = mockTimelineTo.mock.calls.some(
@@ -155,4 +152,33 @@ describe('MazFace blink', () => {
     )
     expect(blinked).toBe(true)
   })
+})
+
+describe('MazFace eyes', () => {
+  // A clip on the pupil itself moves with the pupil's transform, which let
+  // the pupils slide out over the face. The clip belongs on a wrapper.
+  it.each([
+    ['happy', 'Smile'],
+    ['sad', 'Rest'],
+  ] as const)(
+    'keeps the pupils and lids inside the %s eye whites',
+    (mood, shape) => {
+      const { container } = render(<MazFace {...defaultProps} mood={mood} />)
+      const pupils = container.querySelectorAll('.smile_eye-pupils circle')
+      expect(pupils).toHaveLength(2)
+      const clips = Array.from(pupils).map((c) => {
+        expect(c).not.toHaveAttribute('clip-path')
+        return c.parentElement!.getAttribute('clip-path')
+      })
+      expect(clips).toEqual([`url(#leftEye${shape})`, `url(#rightEye${shape})`])
+      expect(container.querySelector(`#leftEye${shape} path`)).not.toBeNull()
+      const lidClips = Array.from(container.querySelectorAll('.blink_lid')).map(
+        (lid) => lid.parentElement!.getAttribute('clip-path'),
+      )
+      expect(lidClips).toEqual([
+        `url(#leftEye${shape}Lid)`,
+        `url(#rightEye${shape}Lid)`,
+      ])
+    },
+  )
 })
