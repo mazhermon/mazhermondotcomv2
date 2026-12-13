@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useSyncExternalStore,
+  useMemo,
 } from 'react'
 import gsap from 'gsap'
 import styles from './MazFace.module.css'
@@ -14,6 +15,23 @@ import { getRegionFromTarget } from './face-regions'
 import { getNextMood, MOOD_LABEL, MOOD_TRANSFORMS } from './moods'
 import { useFaceAnimation } from './use-face-animation'
 import { useMouseTracking } from './use-mouse-tracking'
+
+const MOOD_EYE_HOLD_MS = 2500
+
+// The pupils are drawn a little toward the nose, so looking straight ahead
+// they'd read as cross-eyed. These move each pupil to the middle of its eye
+// white for each eye shape (measured from the clip paths' centres).
+const PUPIL_REST = {
+  Smile: { left: { x: 2, y: -1 }, right: { x: 2.5, y: -0.5 } },
+  Rest: { left: { x: 1.8, y: -0.9 }, right: { x: 4, y: -3 } },
+} as const
+
+// The pupils' drawn centres, less the 3px, 1px shift the face's CSS gives
+// every smile_ group, so the eyes aim from where they appear on screen.
+const PUPIL_CENTRE = {
+  left: { x: 172.25 - 3, y: 169.19 - 1 },
+  right: { x: 248.25 - 3, y: 168.19 - 1 },
+} as const
 import { useMoodAnimation } from './use-mood-animation'
 import { useBlink } from './use-blink'
 
@@ -86,18 +104,37 @@ export default function MazFace({
     setHasInteracted(true)
   }, [colourIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const pupilRest = PUPIL_REST[eyeShape]
+  const eyeCentres = useMemo(
+    () => ({
+      left: {
+        x: PUPIL_CENTRE.left.x + pupilRest.left.x,
+        y: PUPIL_CENTRE.left.y + pupilRest.left.y,
+      },
+      right: {
+        x: PUPIL_CENTRE.right.x + pupilRest.right.x,
+        y: PUPIL_CENTRE.right.y + pupilRest.right.y,
+      },
+    }),
+    [pupilRest],
+  )
   const { leftPupilRef, rightPupilRef, lockPupils } = useMouseTracking({
     svgRef,
-    leftEyeCentre: { x: 172.25, y: 169.19 },
-    rightEyeCentre: { x: 248.25, y: 168.19 },
-    maxRadius: 4,
+    leftEyeCentre: eyeCentres.left,
+    rightEyeCentre: eyeCentres.right,
+    leftRest: pupilRest.left,
+    rightRest: pupilRest.right,
+    rangeX: 6,
+    rangeY: 3,
+    softness: 60,
     enabled: !reducedMotion,
   })
 
   useMoodAnimation({ containerRef, mood, reducedMotion })
   useBlink({ containerRef, reducedMotion })
 
-  // When mood changes, lock pupils to the mood's preset direction for 5 seconds
+  // When the mood changes, its expression holds the eyes for a moment (a
+  // sad look down, a thinking look up), then they go back to the pointer.
   const eyeLockMountedRef = useRef(false)
   useEffect(() => {
     if (!eyeLockMountedRef.current) {
@@ -105,7 +142,7 @@ export default function MazFace({
       return
     }
     const { pupils } = MOOD_TRANSFORMS[mood]
-    lockPupils(pupils.translateX, pupils.translateY, 5000)
+    lockPupils(pupils.translateX, pupils.translateY, MOOD_EYE_HOLD_MS)
   }, [mood, lockPupils])
 
   // Announce accessibility changes
